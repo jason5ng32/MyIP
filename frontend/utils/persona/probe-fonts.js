@@ -3,9 +3,7 @@
 // script each time; the table loads on first probe rather than with the
 // module, so a visitor who never opens the tool never downloads it.
 
-// Fallback faces the target is measured against. A font that exists renders
-// the samples with different metrics than the generic family it falls back to.
-const BASE_FONTS = ['monospace', 'sans-serif', 'serif'];
+import { isFontInstalled, makeFontMeasurer, measureFontBaselines } from '../font-measurer.js';
 
 // Two samples per candidate: the script sample shows whether the script
 // renders at all, the Latin sample separates fonts whose script glyphs share
@@ -38,25 +36,6 @@ const SCRIPT_SAMPLES = {
 };
 
 const LATIN_SAMPLE = 'mmmmmmmmmmlli';
-const PROBE_SIZE = 72;
-
-// measureText on a detached canvas: no DOM insertion, no reflow — a few
-// hundred measurements complete well inside one frame. Engines without
-// actualBoundingBox* degrade to width-only.
-const makeMeasurer = () => {
-    if (typeof document === 'undefined') return null;
-    const context = document.createElement('canvas').getContext('2d');
-    if (!context) return null;
-    return (font, sample) => {
-        context.font = `${PROBE_SIZE}px ${font}`;
-        const metrics = context.measureText(sample);
-        return [
-            metrics.width,
-            metrics.actualBoundingBoxAscent ?? 0,
-            metrics.actualBoundingBoxDescent ?? 0,
-        ].join('|');
-    };
-};
 
 /**
  * Probe the font markers of every writing system in the table.
@@ -65,7 +44,7 @@ const makeMeasurer = () => {
  * (the checks then report UNKNOWN rather than "no fonts installed").
  */
 export const probeFonts = async () => {
-    const measure = makeMeasurer();
+    const measure = makeFontMeasurer();
     if (!measure) return { scripts: {}, available: false };
 
     const { FONTS_BY_SCRIPT } = await import('../../data/persona-tables.js');
@@ -74,12 +53,8 @@ export const probeFonts = async () => {
         const samples = [SCRIPT_SAMPLES[script] || LATIN_SAMPLE, LATIN_SAMPLE];
         // One baseline per (base, sample) pair, shared across this script's
         // candidates.
-        const baselines = BASE_FONTS.map((base) => samples.map((sample) => measure(base, sample)));
-        // Quoting matters: an unquoted multi-word family name is invalid CSS
-        // and the whole font shorthand would be dropped silently.
-        const present = fonts.filter((font) => BASE_FONTS.some((base, baseIndex) =>
-            samples.some((sample, sampleIndex) =>
-                measure(`"${font}", ${base}`, sample) !== baselines[baseIndex][sampleIndex])));
+        const baselines = measureFontBaselines(measure, { samples });
+        const present = fonts.filter((font) => isFontInstalled(measure, font, { samples, baselines }));
         scripts[script] = { present, probed: fonts.length };
     }
     return { scripts, available: true };

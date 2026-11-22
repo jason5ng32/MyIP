@@ -129,7 +129,8 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
 - Homepage state reaches a tool page through the store, the app-events
   collectors and the command bus: a cached Home keeps its commands registered,
   so a caller dispatches in place and goes home first only when
-  `hasAppCommand()` says Home never mounted (Persona Check, Snapshot History's save).
+  `hasAppCommand()` says Home never mounted (Snapshot History's save; the
+  homepage tests a tool depends on: `utils/home-tests.js`).
 
 ### ASN Profile
 

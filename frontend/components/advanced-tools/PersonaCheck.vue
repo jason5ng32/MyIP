@@ -272,7 +272,7 @@ import { useMainStore } from '@/store';
 import { TOOL_BY_SLUG } from '@/data/tools.js';
 import { trackEvent } from '@/utils/analytics';
 import { emitAppEvent } from '@/utils/app-events.js';
-import { dispatchAppCommand, hasAppCommand, waitForAppCommand } from '@/utils/app-commands.js';
+import { runMissingHomeTests } from '@/utils/home-tests.js';
 import { authenticatedFetch, fetchErrorLabel } from '@/utils/authenticated-fetch';
 import { SERVICE_ERROR_CODE, AUTH_REASON } from '@/utils/codes/service-errors.js';
 import { buildObservation, usePersonaSnapshots } from '@/composables/use-persona-collector.js';
@@ -368,20 +368,9 @@ const requestLocation = async () => {
 const dependencyRows = computed(() => ['ipinfo', 'webrtc', 'dnsleak']
     .map((id) => ({ id, ready: Boolean(snapshots[id]) })));
 
-// The repair click dispatches only the tests that never ran, through the
-// command bus; each dispatch resolves when its test reports. The button holds
-// its running state until every dispatch settles; the per-command timeout
-// hands it back if a test never reports at all.
-const DEPENDENCY_RUN_TIMEOUT = 60 * 1000;
+// The repair click runs only the tests that never ran (utils/home-tests.js).
+// The button holds its running state until every one settles or times out.
 const runningDependencies = ref(false);
-
-// missing source id → its owner's command (all payload-free here: these
-// tests never ran, so nothing needs the refresh/reset variants).
-const DEPENDENCY_COMMANDS = {
-    ipinfo: 'ipinfo:refresh',
-    webrtc: 'webrtc:run',
-    dnsleak: 'dnsleak:run',
-};
 
 const runDependencies = async () => {
     if (runningDependencies.value) return;
@@ -389,14 +378,7 @@ const runDependencies = async () => {
     if (!missing.length) return;
     runningDependencies.value = true;
     try {
-        // The owners are homepage sections: a cached Home runs them in place;
-        // one that never mounted (direct visit) needs a trip home first.
-        const commands = missing.map((source) => DEPENDENCY_COMMANDS[source]);
-        if (!commands.every(hasAppCommand)) await router.push('/');
-        await Promise.allSettled(commands.map(async (command) => {
-            await waitForAppCommand(command, { timeoutMs: DEPENDENCY_RUN_TIMEOUT });
-            await dispatchAppCommand(command, {}, { timeoutMs: DEPENDENCY_RUN_TIMEOUT });
-        }));
+        await runMissingHomeTests(router, missing);
     } finally {
         runningDependencies.value = false;
     }
