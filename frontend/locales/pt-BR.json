@@ -1156,7 +1156,8 @@
     "AdblockTest": "Veja o que seu bloqueador de anúncios, filtro de DNS ou VPN realmente bloqueia",
     "SecurityChecklist": "Guia para proteger sua vida digital",
     "PersonaCheck": "Compare o que os sites veem com o país no qual você quer parecer local",
-    "IpBlocklist": "Veja se um IP está em listas negras de spam, abuso, proxy ou VPN"
+    "IpBlocklist": "Veja se um IP está em listas negras de spam, abuso, proxy ou VPN",
+    "CyberAtlas": "Veja qual dos 16 arquétipos cyber você é"
   },
   "macchecker": {
     "Title": "Consulta de MAC",
@@ -2431,7 +2432,8 @@
     "SecurityChecklist": "Abrir painel de checklist de segurança",
     "PersonaCheck": "Abrir painel de verificação aprofundada de persona",
     "IpBlocklist": "Abrir painel de verificação de listas negras de IP",
-    "AsnProfile": "Abrir painel de consulta de perfil de ASN"
+    "AsnProfile": "Abrir painel de consulta de perfil de ASN",
+    "CyberAtlas": "Abrir o Atlas de Arquétipos Cyber"
   },
   "page": {
     "title": "IPCheck.ing - Verifique meu IP e geolocalização - Teste de vazamento de IP - Teste de vazamento de DNS - Verificação de qualidade de IP - Teste de velocidade da rede - Caixa de ferramentas de IP tudo em um",
@@ -2503,5 +2505,8 @@
   "pwa": {
     "appDescription": "Caixa de ferramentas de IP tudo em um",
     "installDescription": "Você já usou o IPCheck.ing {count} vezes — instale-o como app para uma experiência mais fluida e acesso mais rápido."
+  },
+  "cyberatlas": {
+    "Title": "Atlas de Arquétipos Cyber"
   }
 }

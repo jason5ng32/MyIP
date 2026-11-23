@@ -1156,7 +1156,8 @@
     "AdblockTest": "Vérifiez ce que votre bloqueur de pubs, filtre DNS ou VPN bloque vraiment",
     "SecurityChecklist": "Guide pour sécuriser votre vie numérique",
     "PersonaCheck": "Comparez ce que voient les sites avec le pays dont vous voulez avoir l'air d'être un habitant",
-    "IpBlocklist": "Vérifiez si une IP figure sur des listes noires de spam, d’abus, de proxy ou de VPN"
+    "IpBlocklist": "Vérifiez si une IP figure sur des listes noires de spam, d’abus, de proxy ou de VPN",
+    "CyberAtlas": "Découvrez lequel des 16 archétypes cyber vous êtes"
   },
   "macchecker": {
     "Title": "Recherche MAC",
@@ -2431,7 +2432,8 @@
     "SecurityChecklist": "Ouvrir la Liste de sécurité",
     "PersonaCheck": "Ouvrir le panneau Vérification de persona approfondie",
     "IpBlocklist": "Ouvrir la Vérification des listes noires IP",
-    "AsnProfile": "Ouvrir le panneau Recherche de profil ASN"
+    "AsnProfile": "Ouvrir le panneau Recherche de profil ASN",
+    "CyberAtlas": "Ouvrir l'Atlas des Archétypes Cyber"
   },
   "page": {
     "title": "IPCheck.ing - Vérifier mon adresse IP et géolocalisation - Test de fuite IP - Test de fuite DNS - Vérification de la qualité IP - Test de vitesse réseau - Boîte à outils IP tout-en-un",
@@ -2503,5 +2505,8 @@
   "pwa": {
     "appDescription": "La boîte à outils IP tout-en-un",
     "installDescription": "Vous avez déjà utilisé IPCheck.ing {count} fois — installez-le comme application pour une expérience plus fluide et un accès plus rapide."
+  },
+  "cyberatlas": {
+    "Title": "Atlas des Archétypes Cyber"
   }
 }

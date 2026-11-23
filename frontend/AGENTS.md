@@ -159,6 +159,22 @@ starred. Analysis entries toggle those tokens (`toggleQueryPick`), never a tab
 switch. Anything per IP stays single-IP: a row opens the QueryIP dialog or
 links to the Blocklist tool — no bulk path to the IPCheck.ing API.
 
+### Cyber Atlas
+
+The Cyber Archetype Atlas (slug `cyberatlas`; code says `cyber-atlas` for
+the feature, `archetype` for one of the sixteen types).
+`data/cyber-atlas.js` is the registry: axes, clans, the sixteen archetypes
+and the closed signal id list (`ATLAS_SIGNAL_IDS`). The pure layer is
+`utils/features/cyber-atlas/` (probes, place, scorer, then the visuals),
+driven by `use-cyber-atlas.js`: persona snapshots (the missing homepage
+tests run through `utils/home-tests.js`), the report collector's IP section
+for anonymity codes, the Cloudflare trace and local probes. A signal weighs
+in only when its input exists (anonymity codes only from sources with an
+anonymizer verdict). New signal = an id in the registry + its probe /
+scorer branch + a label in every `locales/cyber-atlas/` pack + spec. Its
+copy is that standalone pack, loaded by the page; `?q=` opens an archetype.
+Illustrations are static WebP files, `public/cyber-atlas/<code>.webp`.
+
 ### Snapshots
 
 Browser-local, per-visit homepage records (never synced):

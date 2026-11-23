@@ -1156,7 +1156,8 @@
     "AdblockTest": "Check what your ad blocker, DNS filter or VPN actually blocks",
     "SecurityChecklist": "Guide to securing your digital life",
     "PersonaCheck": "Compare what sites see against the country you want to look local to",
-    "IpBlocklist": "See whether an IP is on spam, abuse, proxy or VPN blocklists"
+    "IpBlocklist": "See whether an IP is on spam, abuse, proxy or VPN blocklists",
+    "CyberAtlas": "See which of the 16 Cyber Archetypes you are"
   },
   "macchecker": {
     "Title": "MAC Lookup",
@@ -2431,7 +2432,8 @@
     "SecurityChecklist": "Open Security Checklist panel",
     "PersonaCheck": "Open In-depth Persona Check panel",
     "IpBlocklist": "Open IP Blocklist Check panel",
-    "AsnProfile": "Open ASN Profile Lookup panel"
+    "AsnProfile": "Open ASN Profile Lookup panel",
+    "CyberAtlas": "Navigate to Cyber Archetype Atlas"
   },
   "page": {
     "title": "IPCheck.ing - Check My IP Address and Geolocation - IP Leak Test - DNS Leak Test - IP Quality Check - Test Network Speed - All-in-one IP Toolbox",
@@ -2503,5 +2505,8 @@
   "pwa": {
     "appDescription": "All in one IP Toolbox",
     "installDescription": "You've already used IPCheck.ing {count} times — install it as an app for a smoother experience and quicker access."
+  },
+  "cyberatlas": {
+    "Title": "Cyber Archetype Atlas"
   }
 }

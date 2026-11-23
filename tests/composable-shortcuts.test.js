@@ -275,6 +275,14 @@ describe('useShortcuts()', () => {
     assert.deepEqual(calls.advancedNavigate, ['snapshots']);
   });
 
+  it('"y" opens the Cyber Archetype Atlas tool page', () => {
+    const { keyMap, calls } = loadAndGetKeyMap();
+    const entry = keyMap.findLast((e) => e.keys === 'y');
+    assert.ok(entry, '"y" key should be registered');
+    entry.action();
+    assert.deepEqual(calls.advancedNavigate, ['cyberatlas']);
+  });
+
   it('the pulse backend flag adds the pulse shortcut (key "p")', () => {
     const { keyMap, store } = loadAndGetKeyMap({ pulseBackend: true });
     const entry = keyMap.findLast((e) => e.keys === 'p');
