@@ -1,0 +1,271 @@
+// Composable driving the Cyber Archetype Atlas page: runs a participatory
+// 4-step sequential trait check (Route -> Stance -> Rig -> Craft) combining
+// homepage persona snapshots, Cloudflare trace, and permission-free local
+// browser probes, automatically reveals the visitor's archetype once all four
+// checks complete, and keeps the field-guide detail dialog synced with `?q=`.
+
+import { computed, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ATLAS_AXES, CYBER_ARCHETYPES, findArchetype } from '../data/cyber-atlas.js';
+import { runMissingHomeTests } from '../utils/home-tests.js';
+import { observeBrowser } from '../utils/persona/observe-browser.js';
+import { probeTrace } from '../utils/persona/probe-server.js';
+import { probeCosmeticAdblock, runCyberAtlasProbes } from '../utils/features/cyber-atlas/probes.js';
+import { evaluateArchetype } from '../utils/features/cyber-atlas/scorer.js';
+import { usePersonaSnapshots } from './use-persona-collector.js';
+import { useCollectedReport } from './use-report-collector.js';
+import { useActiveValue } from './use-route-active.js';
+
+const STEP_MIN_BEAT_MS = 220;
+
+const waitBeat = () => new Promise((resolve) => setTimeout(resolve, STEP_MIN_BEAT_MS));
+
+export const normalizeArchetypeCode = (raw) => findArchetype(raw)?.code ?? '';
+
+// One run in flight at a time: `cached()` returns `{ value }` once the result
+// is final, otherwise callers share the pending `run()`; `run` owns its own
+// error policy (what a failure stores, and so whether it is retried).
+export const singleFlight = ({ cached, run }) => {
+    let pending = null;
+    return async () => {
+        const hit = cached();
+        if (hit) return hit.value;
+        pending ??= run().finally(() => {
+            pending = null;
+        });
+        return pending;
+    };
+};
+
+export const useCyberAtlas = () => {
+    const route = useRoute();
+    const router = useRouter();
+    const { snapshots, missingSources } = usePersonaSnapshots();
+    // The report collector's IP section carries each card's anonymity code,
+    // which the persona snapshot does not.
+    const { sections: reportSections } = useCollectedReport();
+    const anonymityByIp = computed(() => Object.fromEntries(
+        (reportSections.ipinfo?.cards ?? [])
+            .filter((card) => card.anonymity)
+            .map((card) => [card.ip, card.anonymity]),
+    ));
+
+    // --- Local browser & trace warm-up --------------------------------------
+
+    const localProbes = ref(null);
+    const traceResult = ref(null);
+    const browserResult = ref(null);
+    const traceAttempted = ref(false);
+    // Cosmetic bait verdict, null until its own (longer) wait ends.
+    const adblockHidden = ref(null);
+
+    const ensureBrowser = () => {
+        if (!browserResult.value) {
+            browserResult.value = observeBrowser();
+        }
+        return browserResult.value;
+    };
+
+    // Trace: one attempt only — a failure is final too.
+    const ensureTrace = singleFlight({
+        cached: () => (traceAttempted.value ? { value: traceResult.value } : null),
+        run: () => probeTrace()
+            .then((result) => {
+                traceResult.value = result;
+                traceAttempted.value = true;
+                return result;
+            })
+            .catch(() => {
+                traceAttempted.value = true;
+                return null;
+            }),
+    });
+
+    // Local probes: cached once they resolve; a failure is retried next call.
+    const ensureLocalProbes = singleFlight({
+        cached: () => (localProbes.value ? { value: localProbes.value } : null),
+        run: () => runCyberAtlasProbes()
+            .then((result) => {
+                localProbes.value = result;
+                return result;
+            })
+            .catch(() => null),
+    });
+
+    // Cosmetic bait: cached once it resolves to a verdict.
+    const ensureCosmetic = singleFlight({
+        cached: () => (adblockHidden.value !== null ? { value: adblockHidden.value } : null),
+        run: () => probeCosmeticAdblock().then((hidden) => {
+            adblockHidden.value = hidden;
+            return hidden;
+        }),
+    });
+
+    // Quietly warm up local observations on setup so step clicks stay snappy;
+    // the bait check runs beside the rest and only the Stance step waits on it.
+    ensureBrowser();
+    ensureLocalProbes();
+    ensureCosmetic();
+    ensureTrace();
+
+    // --- Sequential 4-step trait check --------------------------------------
+
+    const unlockedSteps = reactive({
+        route: false,
+        stance: false,
+        rig: false,
+        craft: false,
+    });
+
+    const runningStep = ref('');
+
+    const activeStepKey = computed(() => (
+        ATLAS_AXES.find((axis) => !unlockedSteps[axis.key])?.key ?? ''
+    ));
+
+    const runMissingHomeChecks = () => runMissingHomeTests(router, missingSources.value, {
+        returnTo: '/tools/cyberatlas',
+    });
+
+    const checkStep = async (axisKey) => {
+        if (runningStep.value || axisKey !== activeStepKey.value) return;
+        runningStep.value = axisKey;
+        try {
+            if (axisKey === 'route') {
+                const runRouteWork = async () => {
+                    ensureBrowser();
+                    await Promise.allSettled([
+                        runMissingHomeChecks(),
+                        ensureTrace(),
+                        ensureLocalProbes(),
+                    ]);
+                };
+                await Promise.all([runRouteWork(), waitBeat()]);
+                if (missingSources.value.length === 0 && localProbes.value) {
+                    unlockedSteps.route = true;
+                }
+            } else if (axisKey in unlockedSteps) {
+                const runLocalWork = async () => {
+                    ensureBrowser();
+                    await Promise.all([
+                        ensureLocalProbes(),
+                        axisKey === 'stance' ? ensureCosmetic() : null,
+                    ]);
+                };
+                await Promise.all([runLocalWork(), waitBeat()]);
+                if (localProbes.value && (axisKey !== 'stance' || adblockHidden.value !== null)) {
+                    unlockedSteps[axisKey] = true;
+                }
+            }
+        } finally {
+            runningStep.value = '';
+        }
+    };
+
+    // --- Internal full evaluation & gated reveal ----------------------------
+
+    const fullEvaluation = computed(() => {
+        if (missingSources.value.length > 0 || !localProbes.value) return null;
+        const probes = localProbes.value;
+        return evaluateArchetype({
+            snapshots,
+            trace: traceResult.value,
+            browser: browserResult.value,
+            anonymityByIp: anonymityByIp.value,
+            localProbes: adblockHidden.value === null
+                ? probes
+                : { ...probes, privacy: { ...probes.privacy, adblockCosmeticHidden: adblockHidden.value } },
+        });
+    });
+
+    const stepItems = computed(() => ATLAS_AXES.map((axis, idx) => {
+        const unlocked = Boolean(unlockedSteps[axis.key]);
+        const status = unlocked
+            ? 'unlocked'
+            : (axis.key === activeStepKey.value ? 'active' : 'locked');
+        const axisEval = unlocked ? fullEvaluation.value?.axes?.[axis.key] ?? null : null;
+
+        return {
+            index: idx + 1,
+            key: axis.key,
+            low: axis.low,
+            high: axis.high,
+            status,
+            running: runningStep.value === axis.key,
+            needsHomeChecks: axis.key === 'route' && missingSources.value.length > 0,
+            result: axisEval
+                ? {
+                    letter: axisEval.letter,
+                    pct: axisEval.pct,
+                    score: axisEval.score,
+                    isHigh: axisEval.isHigh,
+                    signals: axisEval.signals,
+                }
+                : null,
+        };
+    }));
+
+    const unlockedCount = computed(() => ATLAS_AXES.reduce(
+        (count, axis) => count + (unlockedSteps[axis.key] ? 1 : 0),
+        0,
+    ));
+
+    const allStepsUnlocked = computed(() => (
+        unlockedCount.value === ATLAS_AXES.length && Boolean(fullEvaluation.value)
+    ));
+
+    const collectedLetters = computed(() => stepItems.value.map((item) => ({
+        key: item.key,
+        letter: item.result?.letter ?? '?',
+        unlocked: Boolean(item.result),
+    })));
+
+    const revealedEvaluation = computed(() => (allStepsUnlocked.value ? fullEvaluation.value : null));
+
+    // --- Field-guide detail dialog synced with `?q=` ------------------------
+
+    const inspectedCode = ref('');
+
+    const sharedQuery = useActiveValue(() => route.query.q, { pathOf: () => route.path });
+
+    watch(sharedQuery, (raw) => {
+        inspectedCode.value = normalizeArchetypeCode(raw);
+    }, { immediate: true });
+
+    const openArchetypeDetail = (code) => {
+        const normalized = normalizeArchetypeCode(code);
+        if (!normalized) return;
+        inspectedCode.value = normalized;
+        if (normalizeArchetypeCode(route.query.q) !== normalized) {
+            router.replace({ query: { ...route.query, q: normalized } });
+        }
+    };
+
+    const closeArchetypeDetail = () => {
+        inspectedCode.value = '';
+        if (!('q' in route.query)) return;
+        const nextQuery = { ...route.query };
+        delete nextQuery.q;
+        router.replace({ query: nextQuery });
+    };
+
+    const stepArchetypeDetail = (delta) => {
+        const idx = CYBER_ARCHETYPES.findIndex((item) => item.code === inspectedCode.value);
+        if (idx < 0) return;
+        const nextIndex = (idx + delta + CYBER_ARCHETYPES.length) % CYBER_ARCHETYPES.length;
+        const next = CYBER_ARCHETYPES[nextIndex];
+        if (next) openArchetypeDetail(next.code);
+    };
+
+    return {
+        stepItems,
+        unlockedCount,
+        collectedLetters,
+        checkStep,
+        revealedEvaluation,
+        inspectedCode,
+        openArchetypeDetail,
+        closeArchetypeDetail,
+        stepArchetypeDetail,
+    };
+};
