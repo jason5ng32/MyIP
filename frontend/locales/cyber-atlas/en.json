@@ -1,0 +1,278 @@
+{
+  "cyberatlas": {
+    "Note": "Every page visit sketches a distinct digital silhouette from your network route, privacy boundaries, device firepower, and browser habits. Some websites compute traits like these behind the scenes to profile you and tailor recommendations. Here we turn that digital silhouette into 4 core traits — much like the familiar MBTI personality test. Run the checks below to inspect your own silhouette and see which of the 16 Cyber Archetypes you belong to.",
+    "format": {
+      "quoted": "“{quote}”",
+      "percent": "{pct}%"
+    },
+    "steps": {
+      "title": "4-Step Trait Check",
+      "subtitle": "Click through each check to collect all 4 traits and reveal your archetype",
+      "checkButton": "Compute Trait #{step}",
+      "checkWithHomeButton": "Run Network Checks · Get Trait #1",
+      "checking": "Checking…",
+      "checkedButton": "Got Trait {letter}",
+      "lockedHint": "Complete step {prev} first"
+    },
+    "stage": {
+      "waitingBadge": "Traits Collected · {done}/4",
+      "waitingDesc": "Complete the four trait checks one by one — once all traits are collected, generate your Cyber Archetype.",
+      "myArchetypeBadge": "Your Cyber Archetype",
+      "sharePoster": "Generate Share Poster"
+    },
+    "axes": {
+      "route": {
+        "name": "Route",
+        "low": "Native",
+        "high": "Roaming",
+        "question": "Does your traffic stay rooted locally (N) or roam across borders and tunnels (R)?",
+        "lowSummary": "Exits, system clock, and DNS all point to the same home turf — a direct local connection.",
+        "highSummary": "Your traffic spans borders, tunnels, or split regional signals like a seasoned roamer."
+      },
+      "stance": {
+        "name": "Stance",
+        "low": "Open",
+        "high": "Shielded",
+        "question": "Do you browse openly for smooth compatibility (O) or raise anti-tracking shields (S)?",
+        "lowSummary": "Ad bait elements stayed visible and fingerprint readings look standard, for effortless compatibility everywhere.",
+        "highSummary": "Ad bait elements were hidden, privacy signals sent, or fingerprint readings altered — a firm defensive perimeter."
+      },
+      "rig": {
+        "name": "Rig",
+        "low": "Light",
+        "high": "Heavy",
+        "question": "Are you on an agile portable screen (L) or piloting a high-spec desktop workstation (H)?",
+        "lowSummary": "You are cruising on a sleek, portable, or touch-friendly screen built for everyday agility.",
+        "highSummary": "You are piloting a high-spec desktop cockpit with strong graphics, threads, or a high-refresh display."
+      },
+      "craft": {
+        "name": "Craft",
+        "low": "Vanilla",
+        "high": "Tinkered",
+        "question": "Is your browser clean out-of-the-box (V) or tuned with extensions and developer tools (T)?",
+        "lowSummary": "No add-on traces were detected; your browser reads close to its out-of-the-box setup.",
+        "highSummary": "Your browser shows clear hands-on tuning, from extensions and coding fonts to custom habits."
+      }
+    },
+    "signals": {
+      "multi_country_exits": "Multi-country exits",
+      "tz_exit_mismatch": "Clock ≠ exit country",
+      "lang_exit_mismatch": "Language ≠ exit country",
+      "dns_cross_border": "Cross-border DNS",
+      "webrtc_exit_mismatch": "WebRTC ≠ HTTP exit",
+      "datacenter_or_proxy_exit": "Hosting or tunnel exit",
+      "single_country_exit": "Unified local exit",
+      "tz_exit_aligned": "Clock matches exit",
+      "lang_exit_aligned": "Language matches exit",
+      "local_dns_aligned": "Local DNS resolvers",
+      "adblock_active": "Ad bait element hidden",
+      "canvas_shield": "Canvas anti-fingerprinting",
+      "webgl_masked": "Masked WebGL renderer",
+      "webrtc_blocked": "WebRTC candidates blocked",
+      "webrtc_mdns_masked": "mDNS LAN concealing",
+      "privacy_signal_on": "GPC / Do Not Track on",
+      "cookies_restricted": "Cookies restricted",
+      "open_ad_path": "Ad bait element shown",
+      "standard_canvas": "Standard Canvas profile",
+      "webrtc_open": "Direct WebRTC candidates",
+      "default_cookies": "Standard cookie storage",
+      "discrete_or_pro_gpu": "Discrete or Pro GPU",
+      "many_cpu_threads": "High-thread CPU",
+      "high_refresh_display": "High-refresh display",
+      "wide_gamut_or_hdr": "P3 / HDR wide gamut",
+      "multi_screen_desk": "Multi-monitor setup",
+      "retina_desktop_viewport": "HiDPI desktop viewport",
+      "touch_mobile_posture": "Touch-first mobile posture",
+      "compact_cpu_threads": "Compact CPU core count",
+      "standard_60hz_panel": "Standard 60Hz refresh",
+      "lightweight_gpu": "Integrated / mobile GPU",
+      "dev_or_wallet_extensions": "DevTools or Web3 extensions",
+      "utility_extensions": "Browser utility add-ons",
+      "coding_font_stack": "Developer monospace fonts",
+      "design_font_stack": "Design & studio fonts",
+      "geek_browser_flavor": "Enthusiast browser build",
+      "dark_mode_habit": "Dark color scheme",
+      "modern_dual_stack_h3": "Dual-stack IPv6 + HTTP/3",
+      "night_owl_session": "Late-night browsing",
+      "custom_ui_prefs": "Custom motion / font scale",
+      "installed_pwa": "Running as an installed app",
+      "clean_no_extensions": "No extension traces detected",
+      "system_default_fonts": "Stock system fonts",
+      "mainstream_stock_browser": "Mainstream default browser",
+      "light_default_theme": "Light default appearance"
+    },
+    "clans": {
+      "RS": {
+        "name": "Shadow Order",
+        "tagline": "Roaming × Shielded"
+      },
+      "RO": {
+        "name": "Star Voyagers",
+        "tagline": "Roaming × Open"
+      },
+      "NS": {
+        "name": "Sanctum Wardens",
+        "tagline": "Native × Shielded"
+      },
+      "NO": {
+        "name": "Golden Crown",
+        "tagline": "Native × Open"
+      }
+    },
+    "archetypes": {
+      "RSHT": {
+        "name": "Cipher Hacker",
+        "quote": "Shades on, coat sweeping — you dismantle tracking scripts midair, leaving only shifting cipher shards behind.",
+        "portrait": "Commanding a heavy desktop terminal across multi-region tunnels, you keep anti-fingerprinting and privacy shields dialed all the way up. Ad networks see nothing but scattered encrypted fragments, and even strict gates only pause to admire your cloak.",
+        "trait1": "🕶️ Anti-Print Cloak",
+        "trait2": "⌨️ Dev Terminal Mods",
+        "trait3": "🌐 Split-Tunnel Hop"
+      },
+      "RSHV": {
+        "name": "Abyssal Captain",
+        "quote": "Twenty thousand leagues beneath the surface on clean stock gear, leaving not a single ripple above.",
+        "portrait": "You fuse cross-border encrypted routes and firm privacy walls into an untouched stock browser on serious hardware. No noisy add-on clutter on this bridge — just calm, heavyweight silent running beyond any tracker's sonar.",
+        "trait1": "⚓ Silent Deep Route",
+        "trait2": "🖥️ Clean Heavy Hull",
+        "trait3": "🛡️ Zero-Noise Shield"
+      },
+      "RSLT": {
+        "name": "Secret Agent",
+        "quote": "Tuxedo crisp across every border — the gadgets up your sleeve outsmart an entire agency.",
+        "portrait": "You cross digital borders traveling light, yet keep custom add-ons, clever tweaks, and anti-tracking shields tucked neatly beneath your lapel. Polished enough for an embassy gala, elusive enough to leave trackers empty-handed.",
+        "trait1": "🎩 Borderline Stealth",
+        "trait2": "⌚ Sleeve Gadgets",
+        "trait3": "💼 Light Covert Kit"
+      },
+      "RSLV": {
+        "name": "Star Wayfarer",
+        "quote": "Drifting light across the outer web behind a quiet visor — zero bloated add-ons, zero lingering trail.",
+        "portrait": "You drift between regions on a sleek portable device, trusting built-in privacy shields over heavy add-on stacks. Minimal gear, effortless stealth, and already gone before trackers even lock onto your trail.",
+        "trait1": "🪖 Minimalist Visor",
+        "trait2": "🛡️ Native Shields",
+        "trait3": "✨ Light Solo Roam"
+      },
+      "ROHT": {
+        "name": "Portal Navigator",
+        "quote": "One swirl of the hand opens a low-latency cross-border portal straight to your multi-screen desk.",
+        "portrait": "Global routing meets a powerhouse workstation packed with developer and workflow add-ons, with open boundaries so builds, logins, and calls never break. On your mystic command deck, seamless orchestration always beats paranoia.",
+        "trait1": "🌀 Cross-Border Ring",
+        "trait2": "🛠️ Full-Stack Kit",
+        "trait3": "⚡ Multi-Screen Deck"
+      },
+      "ROHV": {
+        "name": "Starship Captain",
+        "quote": "Panoramic viewscreen set, cross-ocean 4K lane clear — full speed ahead with zero dropped frames.",
+        "portrait": "Cross-ocean bandwidth meets a flagship wide-gamut screen and an untouched stock browser built for effortless immersion. No hair-trigger blockers breaking streams, no clutter — just smooth flagship cruising across the web.",
+        "trait1": "🚀 Cross-Ocean Cruise",
+        "trait2": "🖥️ Panoramic Bridge",
+        "trait3": "✨ Stock Smoothness"
+      },
+      "ROLT": {
+        "name": "Chrono Traveler",
+        "quote": "Scarf trailing across time zones, folding an entire cloud studio into featherweight gear — one pulse and you're live.",
+        "portrait": "You roam global networks on nimble portable gear packed with clever workflow add-ons and shortcuts. Armed with a pocket frequency beacon, any Wi-Fi spot becomes your full-speed launchpad in seconds.",
+        "trait1": "🧣 Folded Cloud Kit",
+        "trait2": "📡 Signal Beacon",
+        "trait3": "🌍 Borderless Jump"
+      },
+      "ROLV": {
+        "name": "Grand Explorer",
+        "quote": "Around the global web in eighty taps — grab-and-go gear, zero patience for fussy browser flags.",
+        "portrait": "You roam across borders on a light, grab-and-go device with default browser settings wide open. Pages load cleanly, logins never complain, and your afternoons belong to exploring rather than debugging filter rules.",
+        "trait1": "🧭 80-Day Web Tour",
+        "trait2": "☀️ Zero-Friction",
+        "trait3": "🎒 Grab-and-Go"
+      },
+      "NSHT": {
+        "name": "Night Sentinel",
+        "quote": "Rooted in your home city by day, commanding a multi-screen fiber bastion by night.",
+        "portrait": "Anchored to fast local fiber on a powerhouse desktop, you wrap your browser in strict anti-tracking shields and deep custom tooling. Latency stays single-digit while uninvited third-party scripts bounce off your perimeter.",
+        "trait1": "🌃 Fiber Bastion",
+        "trait2": "🛡️ Tactical Shields",
+        "trait3": "🔧 Deep Power Mods"
+      },
+      "NSHV": {
+        "name": "Order Grandmaster",
+        "quote": "No clumsy add-on clutter — one pure native photonic blade is enough to guard the sanctum.",
+        "portrait": "You pilot high-spec hardware over a clean local connection using strong built-in privacy shields, refusing to crowd your toolbar with third-party extensions. Fast, serene, and impeccably disciplined.",
+        "trait1": "⚔️ Pure Native Blade",
+        "trait2": "💎 Serene Power Rig",
+        "trait3": "🔒 Zero-Clutter Zen"
+      },
+      "NSLT": {
+        "name": "Master Detective",
+        "quote": "Never leaves the home district — spots every tracking trick under a lens while leaving zero clues behind.",
+        "portrait": "On a sleek portable machine over a direct local connection, you pack razor-sharp anti-tracking defenses alongside precision browser tools. Small footprint, keen eye, and always two deductions ahead of ad networks.",
+        "trait1": "🔍 Precision Toolkit",
+        "trait2": "🕵️ Counter-Tracking",
+        "trait3": "📍 Home-Turf Stealth"
+      },
+      "NSLV": {
+        "name": "Sanctum Sage",
+        "quote": "White-cloaked and hidden in plain sight — trackers simply walk around your ward without a single geeky tweak.",
+        "portrait": "You browse from a light everyday device on local networks while built-in tracking protections quietly hold the perimeter. No extension drama, no tunnel hopping — just serene, undisturbed calm.",
+        "trait1": "🪄 Quiet Native Ward",
+        "trait2": "🌿 Zero-Maintenance",
+        "trait3": "🕊️ Light & Serene"
+      },
+      "NOHT": {
+        "name": "Exo Inventor",
+        "quote": "Gigabit home workshop, exo-rig firepower, and every custom tool dialed in — green-lit everywhere.",
+        "portrait": "Direct local bandwidth meets a high-refresh workstation loaded with custom fonts, dark mode, and power-user extensions. Sites trust your local signal instantly while your workshop chews through hundreds of heavy tabs.",
+        "trait1": "⚙️ Exo-Rig Cockpit",
+        "trait2": "🏠 Gigabit Workshop",
+        "trait3": "🧰 Power-User Mods"
+      },
+      "NOHV": {
+        "name": "Crown Magnate",
+        "quote": "Flagship rig on home turf, glass raised on the VIP red carpet — CAPTCHAs simply step aside.",
+        "portrait": "Flagship hardware on a direct local line with an untouched stock browser leaves nothing between you and pure speed. Checkouts, ticket drops, and high-bitrate streams wave you straight through the VIP lane.",
+        "trait1": "🥂 VIP Fast-Track",
+        "trait2": "🖥️ Flagship Display",
+        "trait3": "🟢 Trusted Stock"
+      },
+      "NOLT": {
+        "name": "Gadget Prodigy",
+        "quote": "Rooted on home turf without touching network plumbing — slinging custom hotkeys and clever add-ons at street speed.",
+        "portrait": "You keep your local line and portable gear effortless, channeling all your ingenuity into handy browser add-ons and slick workflow tricks. Upbeat, resourceful, and always one shortcut ahead.",
+        "trait1": "🥽 Clever Add-Ons",
+        "trait2": "🏠 Smooth Local Net",
+        "trait3": "⚡ Shortcut Wizard"
+      },
+      "NOLV": {
+        "name": "Grand Ambassador",
+        "quote": "Carrying the web's highest-trust passport — every server swings open its doors and skips the traffic lights.",
+        "portrait": "Direct local connection, light everyday gear, stock browser settings, zero disguise. While heavily modded browsers spar with verification puzzles, every site on earth welcomes you like an honored envoy.",
+        "trait1": "🎖️ Visa-Free Web",
+        "trait2": "☀️ Direct & Trusted",
+        "trait3": "🎫 CAPTCHA-Immune"
+      }
+    },
+    "atlas": {
+      "title": "Archetype Atlas",
+      "subtitle": "Click any card to open its archetype profile",
+      "mineTag": "Mine"
+    },
+    "atlasDialog": {
+      "title": "Archetype Profile",
+      "mineBadge": "Your Measured Archetype",
+      "codeBreakdown": "Four-Axis Makeup",
+      "prevArchetype": "Previous archetype",
+      "nextArchetype": "Next archetype"
+    },
+    "poster": {
+      "dialogTitle": "Share Archetype Poster",
+      "headerTitle": "My Cyber Archetype",
+      "themeLabel": "Poster Style",
+      "themeDark": "Cyber Dark",
+      "themeLight": "Editorial Light",
+      "showAvatar": "Show my avatar",
+      "showNickname": "Show my nickname",
+      "scanPrompt": "Scan to find your match among all 16 Cyber Archetypes",
+      "madeWith": "Made with MyIP, the open-source IP toolbox",
+      "saveImage": "Save Poster",
+      "savingImage": "Rendering…"
+    }
+  }
+}

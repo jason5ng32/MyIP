@@ -1,0 +1,278 @@
+{
+  "cyberatlas": {
+    "Note": "Chaque visite esquisse une silhouette numérique distincte à partir de votre trajet réseau, de vos limites de confidentialité, de la puissance de votre appareil et de vos habitudes de navigation. Certains sites calculent ce type de traits en coulisses pour établir votre profil et personnaliser leurs recommandations. Ici, nous transformons cette silhouette numérique en 4 traits essentiels, un peu comme le célèbre test de personnalité MBTI. Lancez les vérifications ci-dessous pour découvrir votre silhouette et savoir auquel des 16 Archétypes Cyber vous appartenez.",
+    "format": {
+      "quoted": "« {quote} »",
+      "percent": "{pct} %"
+    },
+    "steps": {
+      "title": "Vérification des traits en 4 étapes",
+      "subtitle": "Cliquez sur chaque étape pour réunir les 4 traits et révéler votre archétype",
+      "checkButton": "Calculer le trait n°{step}",
+      "checkWithHomeButton": "Lancer les tests réseau · Obtenir le trait n°1",
+      "checking": "Vérification…",
+      "checkedButton": "Trait obtenu : {letter}",
+      "lockedHint": "Complétez d’abord l’étape {prev}"
+    },
+    "stage": {
+      "waitingBadge": "Traits collectés · {done}/4",
+      "waitingDesc": "Effectuez les quatre vérifications de traits une par une — une fois tous les traits réunis, générez votre archétype cyber.",
+      "myArchetypeBadge": "Votre archétype cyber",
+      "sharePoster": "Générer l’affiche à partager"
+    },
+    "axes": {
+      "route": {
+        "name": "Trajet",
+        "low": "Local",
+        "high": "Nomade",
+        "question": "Votre trafic reste-t-il ancré localement (N) ou traverse-t-il frontières et tunnels (R) ?",
+        "lowSummary": "Vos sorties, votre horloge système et vos résolveurs DNS pointent tous vers le même territoire — une connexion locale directe.",
+        "highSummary": "Votre trafic franchit des frontières, emprunte des tunnels ou affiche des signaux régionaux décalés comme un nomade aguerri."
+      },
+      "stance": {
+        "name": "Posture",
+        "low": "Ouvert",
+        "high": "Blindé",
+        "question": "Naviguez-vous ouvertement pour une compatibilité fluide (O) ou levez-vous des boucliers anti-suivi (S) ?",
+        "lowSummary": "Les éléments appâts publicitaires sont restés visibles et les mesures d’empreinte paraissent standard, pour une compatibilité sans accroc partout.",
+        "highSummary": "Des éléments appâts publicitaires ont été masqués, des signaux de confidentialité envoyés ou des mesures d’empreinte modifiées — un périmètre défensif solide."
+      },
+      "rig": {
+        "name": "Équipement",
+        "low": "Léger",
+        "high": "Lourd",
+        "question": "Utilisez-vous un écran portable agile (L) ou pilotez-vous une station de bureau musclée (H) ?",
+        "lowSummary": "Vous filez sur un écran fin, portable ou tactile pensé pour l’agilité du quotidien.",
+        "highSummary": "Vous pilotez un cockpit de bureau musclé avec une carte graphique puissante, de nombreux cœurs ou un écran haute fréquence."
+      },
+      "craft": {
+        "name": "Réglage",
+        "low": "D’origine",
+        "high": "Bidouillé",
+        "question": "Votre navigateur reste-t-il propre d’origine (V) ou personnalisé avec des extensions et outils dev (T) ?",
+        "lowSummary": "Aucune trace d’extension n’a été détectée ; votre navigateur reste proche de sa configuration d’origine.",
+        "highSummary": "Votre navigateur porte des signes clairs de réglages sur mesure, entre extensions, polices de code et habitudes personnalisées."
+      }
+    },
+    "signals": {
+      "multi_country_exits": "Sorties multi-pays",
+      "tz_exit_mismatch": "Horloge ≠ pays de sortie",
+      "lang_exit_mismatch": "Langue ≠ pays de sortie",
+      "dns_cross_border": "DNS transfrontalier",
+      "webrtc_exit_mismatch": "WebRTC ≠ sortie HTTP",
+      "datacenter_or_proxy_exit": "Sortie hébergeur ou tunnel",
+      "single_country_exit": "Sortie locale unifiée",
+      "tz_exit_aligned": "Horloge alignée sur la sortie",
+      "lang_exit_aligned": "Langue alignée sur la sortie",
+      "local_dns_aligned": "Résolveurs DNS locaux",
+      "adblock_active": "Élément appât publicitaire masqué",
+      "canvas_shield": "Anti-empreinte Canvas",
+      "webgl_masked": "Rendu WebGL masqué",
+      "webrtc_blocked": "Candidats WebRTC bloqués",
+      "webrtc_mdns_masked": "LAN masqué via mDNS",
+      "privacy_signal_on": "GPC / Do Not Track actif",
+      "cookies_restricted": "Cookies restreints",
+      "open_ad_path": "Élément appât publicitaire affiché",
+      "standard_canvas": "Profil Canvas standard",
+      "webrtc_open": "Candidats WebRTC directs",
+      "default_cookies": "Cookies par défaut",
+      "discrete_or_pro_gpu": "GPU dédié ou Pro",
+      "many_cpu_threads": "CPU à nombreux cœurs",
+      "high_refresh_display": "Écran haute fréquence",
+      "wide_gamut_or_hdr": "Gamut large P3 / HDR",
+      "multi_screen_desk": "Configuration multi-écran",
+      "retina_desktop_viewport": "Affichage bureau HiDPI",
+      "touch_mobile_posture": "Usage mobile tactile",
+      "compact_cpu_threads": "CPU compact",
+      "standard_60hz_panel": "Écran 60 Hz standard",
+      "lightweight_gpu": "GPU intégré / mobile",
+      "dev_or_wallet_extensions": "Extensions DevTools / Web3",
+      "utility_extensions": "Extensions utilitaires",
+      "coding_font_stack": "Polices monospace dev",
+      "design_font_stack": "Polices design et studio",
+      "geek_browser_flavor": "Navigateur pour passionnés",
+      "dark_mode_habit": "Thème sombre",
+      "modern_dual_stack_h3": "Double pile IPv6 + HTTP/3",
+      "night_owl_session": "Navigation nocturne",
+      "custom_ui_prefs": "Animations / polices perso",
+      "installed_pwa": "Lancé comme application installée",
+      "clean_no_extensions": "Aucune trace d’extension détectée",
+      "system_default_fonts": "Polices système d’origine",
+      "mainstream_stock_browser": "Navigateur grand public",
+      "light_default_theme": "Thème clair par défaut"
+    },
+    "clans": {
+      "RS": {
+        "name": "Ordre des Ombres",
+        "tagline": "Nomade × Blindé"
+      },
+      "RO": {
+        "name": "Voyageurs Stellaires",
+        "tagline": "Nomade × Ouvert"
+      },
+      "NS": {
+        "name": "Gardiens du Sanctuaire",
+        "tagline": "Local × Blindé"
+      },
+      "NO": {
+        "name": "Couronne d’Or",
+        "tagline": "Local × Ouvert"
+      }
+    },
+    "archetypes": {
+      "RSHT": {
+        "name": "Cyber-Décrypteur",
+        "quote": "Derrière vos lunettes noires, vous démontez les traceurs en plein vol — ne laissant que des fragments chiffrés.",
+        "portrait": "Long manteau sombre et station de bureau lourdement armée, vous traversez des tunnels multirégionaux avec chaque bouclier anti-empreinte poussé à fond. Les régies publicitaires voient les lignes de code filer sans jamais relier deux de vos visites, même si les portails stricts s’arrêtent parfois pour scruter votre silhouette.",
+        "trait1": "🕶️ Cape Anti-Empreinte",
+        "trait2": "⌨️ Polices Dev Monospace",
+        "trait3": "🌍 Sorties Split-Tunnel"
+      },
+      "RSHV": {
+        "name": "Capitaine Abyssal",
+        "quote": "Vingt mille lieues sous les traceurs : vous commandez un navire silencieux sur un pont d’origine irréprochable.",
+        "portrait": "À la barre d’une machine imposante en croisière transfrontalière, vous associez des défenses de confidentialité fermes à un navigateur remarquablement propre et d’origine. Aucune ménagerie d’extensions bruyantes — juste une discipline de sous-marin qui glisse loin sous la surface.",
+        "trait1": "⚓ Plongée Chiffrée",
+        "trait2": "🖥️ Passerelle Sobre",
+        "trait3": "🛡️ Bouclier Zéro Bruit"
+      },
+      "RSLT": {
+        "name": "Agent Secret",
+        "quote": "Smoking impeccable d’une frontière à l’autre : les gadgets sous votre manchette déjouent toute une agence.",
+        "portrait": "Vous voyagez léger d’un pays à l’autre sur un équipement agile, tout en gardant boucliers anti-suivi et extensions de précision soigneusement dissimulés sous la veste. Assez élégant pour un hall d’hôtel, assez discret pour laisser les cookies tiers bredouilles.",
+        "trait1": "🎩 Smoking Furtif",
+        "trait2": "⌚ Gadgets de Poche",
+        "trait3": "✈️ Passeur Léger"
+      },
+      "RSLV": {
+        "name": "Marcheur Stellaire",
+        "quote": "Voyager léger d’une région à l’autre derrière une visière sobre : zéro surcharge, zéro trace dans votre sillage.",
+        "portrait": "Vous traversez les frontières sur un appareil fin et portable en vous fiant aux boucliers intégrés plutôt qu’aux bricolages complexes. Discipline minimaliste, configuration d’origine et silhouette déjà hors de portée avant que les traceurs ne chargent.",
+        "trait1": "🛡️ Casque & Bouclier",
+        "trait2": "🌌 Nomade Poids Plume",
+        "trait3": "📱 Prêt Sans Effort"
+      },
+      "ROHT": {
+        "name": "Navigateur de Portails",
+        "quote": "Un geste ouvre un portail vers le nœud le plus proche — votre bureau multi-écran relie tous les continents.",
+        "portrait": "Vous conjuguez routage mondial à faible latence et station de travail musclée chargée d’outils full-stack, en gardant le navigateur ouvert pour ne casser ni vos builds ni vos sessions. Sur votre pont de commande, la maîtrise pragmatique l’emporte toujours.",
+        "trait1": "🌀 Portails Globaux",
+        "trait2": "🛠️ Arsenal Full-Stack",
+        "trait3": "⚡ Poste Multi-Écran"
+      },
+      "ROHV": {
+        "name": "Capitaine Stellaire",
+        "quote": "Vitesse de distorsion vers le 4K HDR transocéanique — sur votre passerelle d’origine, aucune image ne décroche.",
+        "portrait": "Vous alliez bande passante transfrontalière, écran phare à large gamut et navigateur d’origine intact. Aucun filtre trop zélé pour briser un lecteur ou un lobby mondial : votre vaisseau amiral file d’un océan à l’autre avec une fluidité impeccable.",
+        "trait1": "🚀 Vitesse Distorsion",
+        "trait2": "🎬 Passerelle HDR",
+        "trait3": "✨ Fluidité d’Origine"
+      },
+      "ROLT": {
+        "name": "Chrono-Voyageur",
+        "quote": "Écharpe au vent à travers les fuseaux horaires, vous dépliez tout un studio cloud depuis un équipement poids plume.",
+        "portrait": "Vous parcourez les réseaux du monde avec une machine légère dont la barre d’outils regorge d’extensions de workflow affûtées. Dès qu’un signal Wi-Fi apparaît, vos onglets, raccourcis et services cloud s’ouvrent comme par magie en quelques secondes.",
+        "trait1": "🧣 Studio Cloud Pliable",
+        "trait2": "📡 Balise de Signal",
+        "trait3": "🌍 Routage Sans Limite"
+      },
+      "ROLV": {
+        "name": "Grand Explorateur",
+        "quote": "Le tour du Web en toute liberté, léger, curieux et sans jamais se soucier des réglages cachés.",
+        "portrait": "Vous explorez les réseaux au-delà des frontières avec un appareil agile prêt à partir et un navigateur grand ouvert par défaut. Les pages s’affichent sans accroc, les connexions suivent sans broncher et vous gardez tout votre temps pour la découverte.",
+        "trait1": "🧭 Tour du Web",
+        "trait2": "☀️ Zéro Friction",
+        "trait3": "📱 Léger & Curieux"
+      },
+      "NSHT": {
+        "name": "Sentinelle Nocturne",
+        "quote": "Ancré dans votre repaire fibre la nuit, vos écrans veillent pendant que votre armure repousse chaque traceur.",
+        "portrait": "Posté sur une connexion locale rapide avec une station de bureau surpuissante, vous protégez votre navigateur d’une armure anti-suivi stricte et d’outils tactiques sur mesure. La latence reste minimale pendant que les scripts indésirables rebondissent à l’entrée.",
+        "trait1": "🌃 Repaire Fibre",
+        "trait2": "🛡️ Armure Anti-Suivi",
+        "trait3": "🔧 Arsenal Tactique"
+      },
+      "NSHV": {
+        "name": "Grand Maître de l’Ordre",
+        "quote": "La vraie maîtrise ignore le superflu : puissance locale, boucliers natifs et zéro extension désordonnée.",
+        "portrait": "Vous veillez sur votre sanctuaire numérique avec un matériel haut de gamme sur une ligne locale propre et de solides protections natives, en refusant d’encombrer votre navigateur d’ajouts tiers. Rapide, serein et d’une rigueur exemplaire.",
+        "trait1": "🍃 Discipline Pure",
+        "trait2": "💎 Puissance Calme",
+        "trait3": "🔒 Boucliers Natifs"
+      },
+      "NSLT": {
+        "name": "Maître Détective",
+        "quote": "Élémentaire : sur votre terrain local, chaque indice est filtré et aucun traceur ne franchit votre porte.",
+        "portrait": "Sur une machine portable affûtée et un réseau local direct, vous associez des défenses anti-suivi précises à des extensions choisies avec méthode. Format compact, esprit analytique et chaque outil réglé au millimètre.",
+        "trait1": "🔍 Outils d’Enquête",
+        "trait2": "🛡️ Pistes Brouillées",
+        "trait3": "📍 Discrétion Locale"
+      },
+      "NSLV": {
+        "name": "Sage du Sanctuaire",
+        "quote": "Une barrière paisible protège vos pas sur le réseau local, sans jamais toucher au moindre réglage technique.",
+        "portrait": "Vous naviguez au quotidien sur un appareil léger connecté en local, en laissant les protections intégrées tenir tranquillement les traceurs à distance. Zéro souci d’extensions, zéro détour inutile — juste un sanctuaire calme et épuré.",
+        "trait1": "✨ Barrière Sereine",
+        "trait2": "🌿 Zéro Entretien",
+        "trait3": "🕊️ Léger et Épuré"
+      },
+      "NOHT": {
+        "name": "Inventeur Exo",
+        "quote": "Fibre locale à plein régime, poste suréquipé et outils maison — vous entrez dans la pièce en pleine lumière.",
+        "portrait": "Votre laboratoire numérique marie une ligne locale à faible latence avec une station haute fréquence dotée de polices dev, du thème sombre et d’extensions avancées. Les sites accordent aussitôt leur confiance pendant que votre machine dévore les tâches lourdes.",
+        "trait1": "⚙️ Labo Suréquipé",
+        "trait2": "⚡ Fibre Ultra-Basse",
+        "trait3": "🧰 Mods de Génie"
+      },
+      "NOHV": {
+        "name": "Magnat d’Or",
+        "quote": "Vous levez votre verre sur la voie VIP du Web : débit local maximal, écran fleuron et zéro CAPTCHA.",
+        "portrait": "Un matériel haut de gamme sur une connexion locale directe avec un navigateur d’origine impeccable élimine tout obstacle entre vous et la fluidité absolue. Paiements, billetteries et flux exigeants vous ouvrent directement les portes d’honneur.",
+        "trait1": "🥂 Voie VIP Directe",
+        "trait2": "🖥️ Écran Fleuron",
+        "trait3": "🟢 Zéro CAPTCHA"
+      },
+      "NOLT": {
+        "name": "Prodige des Gadgets",
+        "quote": "Sur votre ligne locale sans bricoler le réseau, vous dégainez raccourcis malins et extensions futées en un éclair.",
+        "portrait": "Vous gardez votre connexion locale et votre appareil portable simples et réactifs, tout en mettant votre ingéniosité au service d’extensions pratiques et de raccourcis bien pensés. Débrouillard, inventif et toujours un coup d’avance.",
+        "trait1": "🥽 Raccourcis Malins",
+        "trait2": "🏠 Fibre de Quartier",
+        "trait3": "🎨 Flux Sur Mesure"
+      },
+      "NOLV": {
+        "name": "Grand Ambassadeur",
+        "quote": "Passeport diplomatique du Web en main, chaque site vous déroule le tapis rouge sans jamais montrer de feux tricolores.",
+        "portrait": "Connexion locale directe, appareil léger du quotidien, réglages d’origine et zéro déguisement. Pendant que les profils trop modifiés négocient avec les contrôles de sécurité, tout Internet vous accueille comme un invité de marque.",
+        "trait1": "🎖️ Passeport Confiance",
+        "trait2": "☀️ Tapis Rouge Partout",
+        "trait3": "🎫 Immunisé aux CAPTCHA"
+      }
+    },
+    "atlas": {
+      "title": "Atlas des archétypes",
+      "subtitle": "Cliquez sur une carte pour ouvrir sa fiche d’archétype",
+      "mineTag": "Vous"
+    },
+    "atlasDialog": {
+      "title": "Fiche de l’archétype",
+      "mineBadge": "Votre archétype mesuré",
+      "codeBreakdown": "Composition des quatre axes",
+      "prevArchetype": "Archétype précédent",
+      "nextArchetype": "Archétype suivant"
+    },
+    "poster": {
+      "dialogTitle": "Partager l’affiche de mon archétype",
+      "headerTitle": "Mon archétype cyber",
+      "themeLabel": "Style d’affiche",
+      "themeDark": "Cyber Sombre",
+      "themeLight": "Éditorial Clair",
+      "showAvatar": "Afficher mon avatar",
+      "showNickname": "Afficher mon pseudo",
+      "scanPrompt": "Scannez pour savoir lequel des 16 archétypes cyber vous êtes",
+      "madeWith": "Créé avec MyIP, la boîte à outils IP open source",
+      "saveImage": "Enregistrer l’affiche",
+      "savingImage": "Rendu en cours…"
+    }
+  }
+}
