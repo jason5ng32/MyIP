@@ -181,14 +181,77 @@ export const traceRoundedRectPath = (ctx, width, height, radii) => {
     ctx.roundRect(0, 0, width, height, [tl, tr, br, bl].map((r) => Math.max(0, r)));
 };
 
-// WebKit <foreignObject> does not reliably clip a root element's border-radius
-// to alpha 0, leaving opaque corner fringes on exported PNGs. Re-clipping onto
-// a fresh transparent canvas guarantees outer corners are RGBA(0,0,0,0).
-const clipRoundedCornersDataUrl = async (dataUrl, radii) => {
+// Layout box of `el` inside `root`, in CSS px from root's border-box corner.
+// Offsets, not client rects: an ancestor's transform must not move the result.
+export const offsetBoxWithin = (el, root) => {
+    let left = 0;
+    let top = 0;
+    let node = el;
+    while (node && node !== root && node !== root.offsetParent) {
+        left += node.offsetLeft;
+        top += node.offsetTop;
+        if (node !== el) {
+            left += node.clientLeft;
+            top += node.clientTop;
+        }
+        node = node.offsetParent;
+    }
+    if (node === root) {
+        left += root.clientLeft;
+        top += root.clientTop;
+    } else {
+        left -= root.offsetLeft;
+        top -= root.offsetTop;
+    }
+    return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+};
+
+// Largest centred rect of the image's aspect inside a box (`object-fit: contain`).
+export const containRect = (box, naturalWidth, naturalHeight) => {
+    if (!(naturalWidth > 0) || !(naturalHeight > 0) || !(box.width > 0) || !(box.height > 0)) return null;
+    const scale = Math.min(box.width / naturalWidth, box.height / naturalHeight);
+    const width = naturalWidth * scale;
+    const height = naturalHeight * scale;
+    return {
+        left: box.left + (box.width - width) / 2,
+        top: box.top + (box.height - height) / 2,
+        width,
+        height,
+    };
+};
+
+// WebKit reports an SVG <foreignObject> snapshot loaded before the bitmaps
+// inside it are decoded, so a large <img> comes out blank. An <img
+// data-screenshot-overlay> (object-fit: contain, nothing painted above it)
+// is hidden for the snapshot and drawn onto the output canvas instead.
+const prepareImageOverlays = async (root) => {
+    if (!root?.querySelectorAll) return { overlays: [], restore: () => {} };
+    const images = [...root.querySelectorAll('img[data-screenshot-overlay]')];
+    const overlays = [];
+    const restorers = [];
+    await Promise.all(images.map((img) => img.decode?.().catch(() => {})));
+    for (const img of images) {
+        const rect = containRect(offsetBoxWithin(img, root), img.naturalWidth, img.naturalHeight);
+        if (!rect) continue;
+        overlays.push({ img, rect });
+        const orig = img.getAttribute('style');
+        img.setAttribute('style', `${orig || ''};visibility:hidden`);
+        restorers.push(() => {
+            if (orig === null) img.removeAttribute('style');
+            else img.setAttribute('style', orig);
+        });
+    }
+    return { overlays, restore: () => restorers.forEach((fn) => fn()) };
+};
+
+// Redraws the capture on a fresh transparent canvas: paints the image
+// overlays, and clips the root's rounded corners — WebKit <foreignObject>
+// leaves opaque fringes outside a border-radius.
+const finishCaptureDataUrl = async (dataUrl, radii, overlays, scale) => {
+    const rounded = Array.isArray(radii) && radii.some((r) => r > 0);
     if (
         !dataUrl
-        || !Array.isArray(radii)
-        || !radii.some((r) => r > 0)
+        || (!rounded && !overlays.length)
         || typeof document === 'undefined'
         || typeof Image === 'undefined'
     ) {
@@ -210,9 +273,15 @@ const clipRoundedCornersDataUrl = async (dataUrl, radii) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return dataUrl;
 
-    traceRoundedRectPath(ctx, width, height, radii);
-    ctx.clip();
+    if (rounded) {
+        traceRoundedRectPath(ctx, width, height, radii);
+        ctx.clip();
+    }
     ctx.drawImage(img, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+    for (const { img: source, rect } of overlays) {
+        ctx.drawImage(source, rect.left * scale, rect.top * scale, rect.width * scale, rect.height * scale);
+    }
     return canvas.toDataURL('image/png');
 };
 
@@ -252,6 +321,8 @@ export function useScreenshot() {
             }
             cleanups.push(inlineSvgComputedStyles(element));
             cleanups.push(freezeInfoMaskForCapture(element));
+            const { overlays, restore: restoreOverlays } = await prepareImageOverlays(element);
+            cleanups.push(restoreOverlays);
             const { toPng } = await import('html-to-image');
             const ratio = normalizePixelRatio(pixelRatio);
             const baseWidth = element.offsetWidth;
@@ -265,7 +336,7 @@ export function useScreenshot() {
                 filter: (node) => !(node instanceof HTMLElement)
                     || !node.hasAttribute('data-screenshot-exclude'),
             });
-            const dataUrl = await clipRoundedCornersDataUrl(rawDataUrl, radii);
+            const dataUrl = await finishCaptureDataUrl(rawDataUrl, radii, overlays, ratio);
             // Restore DOM before opening share sheet / triggering download,
             // so the page behind the iOS share sheet shows the normal UI.
             while (cleanups.length) cleanups.pop()();

@@ -1,12 +1,14 @@
 // Tests for the screenshot composable's pure helpers
 // (frontend/composables/use-screenshot.js): font-embedding fallback,
-// filename slugification, Retina SVG scaling options, border-radius extraction
-// and the rounded clip path.
+// filename slugification, Retina SVG scaling options, border-radius extraction,
+// the rounded clip path and the image-overlay layout helpers.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
     buildScaledCaptureOptions,
+    containRect,
+    offsetBoxWithin,
     readElementRadii,
     slugifyForFilename,
     toPngWithFontFallback,
@@ -174,5 +176,48 @@ describe('traceRoundedRectPath', () => {
         const ctx = { beginPath: () => {}, roundRect: (...args) => calls.push(args[4]) };
         traceRoundedRectPath(ctx, 10, 10, [-3, 5]);
         assert.deepEqual(calls, [[0, 5, 0, 0]]);
+    });
+});
+
+describe('offsetBoxWithin', () => {
+    const node = (props) => ({ offsetLeft: 0, offsetTop: 0, clientLeft: 0, clientTop: 0, offsetWidth: 0, offsetHeight: 0, offsetParent: null, ...props });
+
+    it('sums offsets up to a positioned root, adding borders on the way', () => {
+        const root = node({ clientLeft: 1, clientTop: 1, offsetLeft: 500, offsetTop: 300 });
+        const wrap = node({ offsetLeft: 18, offsetTop: 40, clientLeft: 2, clientTop: 3, offsetParent: root });
+        const img = node({ offsetLeft: 90, offsetTop: 5, offsetWidth: 168, offsetHeight: 210, offsetParent: wrap });
+        assert.deepEqual(offsetBoxWithin(img, root), { left: 111, top: 49, width: 168, height: 210 });
+    });
+
+    it('subtracts the root offset when both share an offset parent', () => {
+        const stage = node({});
+        const root = node({ offsetLeft: 24, offsetTop: 60, clientLeft: 1, clientTop: 1, offsetParent: stage });
+        const img = node({ offsetLeft: 133, offsetTop: 108, offsetWidth: 168, offsetHeight: 210, offsetParent: stage });
+        assert.deepEqual(offsetBoxWithin(img, root), { left: 109, top: 48, width: 168, height: 210 });
+    });
+});
+
+describe('containRect', () => {
+    it('fills a box of the same aspect', () => {
+        assert.deepEqual(
+            containRect({ left: 10, top: 20, width: 168, height: 210 }, 800, 1000),
+            { left: 10, top: 20, width: 168, height: 210 },
+        );
+    });
+
+    it('centres the image on the slack axis', () => {
+        assert.deepEqual(
+            containRect({ left: 0, top: 0, width: 300, height: 200 }, 100, 100),
+            { left: 50, top: 0, width: 200, height: 200 },
+        );
+        assert.deepEqual(
+            containRect({ left: 0, top: 0, width: 100, height: 300 }, 200, 100),
+            { left: 0, top: 125, width: 100, height: 50 },
+        );
+    });
+
+    it('answers null for an undecoded image or an empty box', () => {
+        assert.equal(containRect({ left: 0, top: 0, width: 100, height: 100 }, 0, 0), null);
+        assert.equal(containRect({ left: 0, top: 0, width: 0, height: 100 }, 800, 1000), null);
     });
 });

@@ -60,7 +60,8 @@
 
                                 <!-- Hero: Spotlight full-body character + code wordmark + name -->
                                 <div class="flex flex-col items-center text-center space-y-1.5">
-                                    <ArchetypeTotem :code="evaluation.code" :size="210" decorative eager />
+                                    <!-- Drawn onto the saved PNG by useScreenshot (WebKit drops it from the snapshot) -->
+                                    <ArchetypeTotem :code="evaluation.code" :size="210" decorative eager data-screenshot-overlay />
 
                                     <!-- The indent balances the trailing letter-spacing so the code stays centred -->
                                     <p class="font-mono text-2xl font-black leading-none tracking-[0.2em] indent-[0.2em] m-0 text-(--poster-code)">
@@ -331,8 +332,6 @@ const savePoster = async () => {
                 };
             }
             await nextTick();
-            const imgs = [...(posterRef.value?.querySelectorAll('img') ?? [])];
-            await Promise.all(imgs.map((img) => img.decode?.().catch(() => {})));
             return undefined;
         },
     });
