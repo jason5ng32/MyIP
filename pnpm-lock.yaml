@@ -274,6 +274,9 @@ importers:
       unbzip2-stream:
         specifier: ^1.4.3
         version: 1.4.3
+      uqr:
+        specifier: ^0.1.3
+        version: 0.1.3
       vaul-vue:
         specifier: ^0.4.1
         version: 0.4.1(reka-ui@2.11.0(vue@3.5.45))(vue@3.5.45)
@@ -2732,6 +2735,9 @@ packages:
         optional: true
       webpack:
         optional: true
+
+  uqr@0.1.3:
+    resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
 
   vary@1.1.2:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
@@ -5456,6 +5462,8 @@ snapshots:
     optionalDependencies:
       rolldown: 1.2.18
       vite: 8.3.7(@types/node@26.6.6)(jiti@2.7.0)
+
+  uqr@0.1.3: {}
 
   vary@1.1.2: {}
 
