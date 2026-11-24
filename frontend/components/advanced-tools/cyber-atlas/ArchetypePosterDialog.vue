@@ -64,7 +64,7 @@
                                 <div class="flex flex-col items-center text-center space-y-1.5">
                                     <!-- The character's line in a speech bubble whose tail points down at it; the
                                          padding leaves the tail room, the opaque fill hides its overlap -->
-                                    <div class="max-w-[92%] pb-2 mt-2">
+                                    <div class="max-w-[92%] pb-2">
                                         <div class="relative rounded-2xl border border-(--poster-frame) bg-(--poster-bubble-bg) px-3.5 py-2">
                                             <span aria-hidden="true"
                                                 class="absolute left-1/2 -bottom-1.5 size-3 -translate-x-1/2 rotate-45 border-r border-b border-(--poster-frame) bg-(--poster-bubble-bg)" />
