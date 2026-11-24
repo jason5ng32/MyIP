@@ -1,71 +1,71 @@
 {
   "cyberatlas": {
-    "Note": "Cada visita a uma página desenha uma silhueta digital única a partir da sua rota de rede, dos seus limites de privacidade, da potência do seu dispositivo e dos seus hábitos de navegação. Alguns sites calculam traços como esses nos bastidores para traçar seu perfil e personalizar recomendações. Aqui, transformamos essa silhueta digital em 4 traços principais — bem parecido com o famoso teste de personalidade MBTI. Execute as verificações abaixo para ver sua silhueta e descobrir a qual dos 16 Arquétipos Cyber você pertence.",
+    "Note": "Sempre que você abre uma página, o site consegue ler algumas coisas: de onde você se conecta, se bloqueia rastreamento, que dispositivo usa e como o navegador está configurado. Muitos sites usam isso para traçar seu perfil e recomendar conteúdo. Juntamos essas informações em 4 traços que, como no MBTI, formam 16 Arquétipos Cyber. Rode as verificações abaixo e descubra qual é o seu.",
     "format": {
       "quoted": "“{quote}”",
       "percent": "{pct}%",
       "rarity": "Raridade: {pct}"
     },
     "steps": {
-      "title": "Verificação de Traços em 4 Etapas",
-      "subtitle": "Clique em cada etapa para reunir os 4 traços e revelar seu arquétipo",
-      "checkButton": "Calcular traço nº {step}",
-      "checkWithHomeButton": "Executar testes de rede · Obter traço nº 1",
+      "title": "Teste de Traços em 4 Etapas",
+      "subtitle": "Faça as 4 verificações em ordem e descubra seu arquétipo",
+      "checkButton": "Verificar traço nº {step}",
+      "checkWithHomeButton": "Rodar os testes de rede · Traço nº 1",
       "checking": "Verificando…",
       "checkedButton": "Traço obtido: {letter}",
       "lockedHint": "Conclua a etapa {prev} primeiro"
     },
     "stage": {
-      "waitingBadge": "Traços coletados · {done}/4",
-      "waitingDesc": "Conclua as quatro verificações de traços uma a uma — depois de reunir todos os traços, gere seu arquétipo cyber.",
+      "waitingBadge": "Traços coletados: {done}/4",
+      "waitingDesc": "Faça as 4 verificações em ordem. Com todos os traços, seu arquétipo cyber aparece.",
       "myArchetypeBadge": "Seu arquétipo cyber",
       "sharePoster": "Gerar Pôster para Compartilhar"
     },
     "axes": {
       "route": {
         "name": "Rota",
-        "low": "Local",
+        "low": "Fixa",
         "high": "Nômade",
-        "question": "Seu tráfego permanece ancorado localmente (N) ou cruza fronteiras e túneis (R)?",
-        "lowSummary": "Suas saídas, relógio do sistema e DNS apontam todos para o mesmo território local — uma conexão direta.",
-        "highSummary": "Seu tráfego cruza fronteiras, passa por túneis ou mostra sinais regionais divididos como um nômade experiente."
+        "question": "Seu IP, fuso horário e idioma apontam para o mesmo lugar (N) ou para vários (R)?",
+        "lowSummary": "A saída fica em um só país, e fuso horário, idioma e DNS batem com ele.",
+        "highSummary": "As saídas estão em vários países, vêm de um datacenter ou não batem com o fuso horário e o idioma."
       },
       "stance": {
         "name": "Postura",
         "low": "Aberta",
         "high": "Blindada",
-        "question": "Você navega abertamente para compatibilidade sem atrito (O) ou ergue escudos antirrastreador (S)?",
-        "lowSummary": "Os elementos-isca de anúncio continuaram visíveis e as leituras de impressão digital parecem padrão, para compatibilidade sem esforço em qualquer site.",
-        "highSummary": "Elementos-isca de anúncio foram ocultados, sinais de privacidade enviados ou leituras de impressão digital alteradas — um perímetro defensivo firme."
+        "question": "Quando um site tenta rastrear você e ler sua impressão digital, você deixa (O) ou bloqueia (S)?",
+        "lowSummary": "A isca de anúncio apareceu normalmente e a impressão digital tem leituras padrão. Zero dor de cabeça, compatível com tudo.",
+        "highSummary": "A isca de anúncio foi ocultada, um sinal de privacidade foi enviado ou a impressão digital foi alterada. Rastrear você dá mais trabalho."
       },
       "rig": {
         "name": "Máquina",
         "low": "Leve",
         "high": "Pesada",
-        "question": "Você está em uma tela portátil ágil (L) ou pilotando uma estação desktop de alto desempenho (H)?",
-        "lowSummary": "Você circula em uma tela leve, portátil ou voltada ao toque, feita para a agilidade do dia a dia.",
-        "highSummary": "Você pilota uma cabine desktop potente com gráficos fortes, muitas threads ou tela de alta taxa de atualização."
+        "question": "Você está com um aparelho leve na mão (L) ou com um desktop parrudo (H)?",
+        "lowSummary": "Tela de toque, GPU integrada ou tela padrão de 60 Hz: parece um aparelho leve, de levar por aí.",
+        "highSummary": "GPU dedicada, CPU com muitas threads, alta taxa de atualização ou vários monitores: parece um desktop parrudo."
       },
       "craft": {
         "name": "Ajuste",
         "low": "Padrão",
         "high": "Custom",
-        "question": "Seu navegador está limpo de fábrica (V) ou ajustado com extensões e ferramentas de desenvolvimento (T)?",
-        "lowSummary": "Nenhum rastro de extensão foi detectado; seu navegador está próximo da configuração de fábrica.",
-        "highSummary": "Seu navegador mostra sinais claros de ajuste fino, desde extensões e fontes de código até hábitos personalizados."
+        "question": "Seu navegador está como veio de fábrica (V) ou você já mexeu nele (T)?",
+        "lowSummary": "Nenhuma extensão detectada, fontes e visual padrão. O navegador está praticamente de fábrica.",
+        "highSummary": "Detectamos extensões, fontes de programação, modo escuro ou coisas do tipo. Você já ajustou esse navegador."
       }
     },
     "signals": {
       "multi_country_exits": "Saídas em vários países",
       "tz_exit_mismatch": "Relógio ≠ país de saída",
       "lang_exit_mismatch": "Idioma ≠ país de saída",
-      "dns_cross_border": "DNS internacional",
+      "dns_cross_border": "DNS e saída em países diferentes",
       "webrtc_exit_mismatch": "WebRTC ≠ saída HTTP",
-      "datacenter_or_proxy_exit": "Saída de datacenter ou túnel",
-      "single_country_exit": "Saída local unificada",
+      "datacenter_or_proxy_exit": "Saída em datacenter ou proxy",
+      "single_country_exit": "Saída em um só país",
       "tz_exit_aligned": "Relógio alinhado à saída",
       "lang_exit_aligned": "Idioma alinhado à saída",
-      "local_dns_aligned": "Resolvedores DNS locais",
+      "local_dns_aligned": "DNS e saída no mesmo país",
       "adblock_active": "Elemento-isca de anúncio oculto",
       "canvas_shield": "Anti-fingerprint de Canvas",
       "webgl_masked": "Renderizador WebGL mascarado",
@@ -75,7 +75,7 @@
       "cookies_restricted": "Cookies restritos",
       "open_ad_path": "Elemento-isca de anúncio visível",
       "standard_canvas": "Perfil Canvas padrão",
-      "webrtc_open": "Candidatos WebRTC diretos",
+      "webrtc_open": "Candidatos WebRTC não bloqueados",
       "default_cookies": "Cookies padrão",
       "discrete_or_pro_gpu": "GPU dedicada ou Pro",
       "many_cpu_threads": "CPU com muitas threads",
@@ -83,8 +83,8 @@
       "wide_gamut_or_hdr": "Ampla gama P3 / HDR",
       "multi_screen_desk": "Setup com múltiplos monitores",
       "retina_desktop_viewport": "Viewport desktop HiDPI",
-      "touch_mobile_posture": "Uso móvel por toque",
-      "compact_cpu_threads": "CPU compacta",
+      "touch_mobile_posture": "Dispositivo móvel com toque",
+      "compact_cpu_threads": "Poucos núcleos de CPU",
       "standard_60hz_panel": "Tela padrão 60 Hz",
       "lightweight_gpu": "GPU integrada / móvel",
       "dev_or_wallet_extensions": "Extensões DevTools ou Web3",
@@ -94,9 +94,9 @@
       "geek_browser_flavor": "Navegador para entusiastas",
       "dark_mode_habit": "Tema escuro",
       "modern_dual_stack_h3": "Pilha dupla IPv6 + HTTP/3",
-      "night_owl_session": "Navegação na madrugada",
+      "night_owl_session": "Navegando de madrugada",
       "custom_ui_prefs": "Animação / fonte personalizadas",
-      "installed_pwa": "Rodando como app instalado",
+      "installed_pwa": "Rodando como app web instalado",
       "clean_no_extensions": "Nenhum rastro de extensão detectado",
       "system_default_fonts": "Fontes padrão do sistema",
       "mainstream_stock_browser": "Navegador popular padrão",
@@ -105,149 +105,149 @@
     "clans": {
       "RS": {
         "name": "Ordem das Sombras",
-        "tagline": "Nômade × Blindada"
+        "tagline": "Rodando o mundo × Tudo trancado"
       },
       "RO": {
         "name": "Viajantes Estelares",
-        "tagline": "Nômade × Aberta"
+        "tagline": "Rodando o mundo × Porta aberta"
       },
       "NS": {
         "name": "Guardiões do Santuário",
-        "tagline": "Local × Blindada"
+        "tagline": "Pé num lugar só × Tudo trancado"
       },
       "NO": {
         "name": "Coroa Dourada",
-        "tagline": "Local × Aberta"
+        "tagline": "Pé num lugar só × Porta aberta"
       }
     },
     "archetypes": {
       "RSHT": {
         "name": "Hacker Fantasma",
-        "quote": "De sobretudo escuro e óculos pretos, você desmonta scripts de rastreio no ar — deixando apenas fragmentos cifrados.",
-        "portrait": "Você comanda uma estação desktop fortemente armada por túneis multirregionais com escudos anti-impressão no máximo. As redes de anúncios mal conseguem ligar duas visitas suas, mesmo que portões rigorosos às vezes parem para observar sua silhueta.",
-        "trait1": "🕶️ Capa Anti-Impressão",
-        "trait2": "⌨️ Fontes Dev Mono",
-        "trait3": "🌍 Saídas Split-Tunnel"
+        "quote": "Quer me rastrear? Boa sorte com isso.",
+        "portrait": "PC parrudo, tráfego dando a volta ao mundo e uma barra de extensões lotada de bloqueadores. Os anunciantes começam a montar seu perfil e desistem no meio. De vez em quando aparece um captcha: você resolve e segue.",
+        "trait1": "🕶️ Rastreador? Bloqueado",
+        "trait2": "⌨️ Extensões até o teto",
+        "trait3": "🌐 Rota pelo mundo todo"
       },
       "RSHV": {
         "name": "Capitão Abissal",
-        "quote": "Vinte mil léguas abaixo dos rastreadores: um comando silencioso em equipamento limpo de fábrica, sem deixar marola.",
-        "portrait": "Você combina roteamento transfronteiriço e barreiras firmes de privacidade com um navegador notavelmente limpo e sem modificações em um hardware de peso. Nada de excesso de extensões — apenas navegação profunda, disciplinada e imponente.",
-        "trait1": "⚓ Mergulho Silencioso",
-        "trait2": "🖥️ Ponte Limpa e Forte",
-        "trait3": "🛡️ Escudo Sem Ruído"
+        "quote": "Silêncio. O sonar não pode ouvir a gente.",
+        "portrait": "Máquina parruda, rota pelo caminho mais longo e um navegador limpinho, sem nenhuma extensão. Sua defesa são umas caixinhas marcadas nas configurações. Os rastreadores rodam pela superfície e voltam de mãos vazias.",
+        "trait1": "⚓ Rota de longo curso",
+        "trait2": "🖥️ Top e sem extensões",
+        "trait3": "🛡️ Defesa nos ajustes"
       },
       "RSLT": {
         "name": "Agente Secreto",
-        "quote": "Smoking impecável através de cada fronteira: os gadgets sob o seu punho superam uma agência inteira.",
-        "portrait": "Você viaja leve através das fronteiras digitais enquanto guarda escudos antirrastreador e extensões certeiras sob a lapela. Elegante para qualquer saguão de hotel e discreto o bastante para deixar os cookies de terceiros de mãos vazias.",
-        "trait1": "🎩 Smoking Furtivo",
-        "trait2": "⌚ Gadgets de Bolso",
-        "trait3": "✈️ Trânsito Ágil"
+        "quote": "Na mala, só um notebook fino. Dá e sobra.",
+        "portrait": "Você roda o mundo com um notebook fino, mas as extensões são de profissional. Bloqueio, anti-impressão digital, limpeza de cookies: tudo configurado. Parece viagem a trabalho, mas é contraespionagem do começo ao fim.",
+        "trait1": "🎩 Só um notebook fino",
+        "trait2": "💼 Extensões de elite",
+        "trait3": "🕵️ Contraespionagem"
       },
       "RSLV": {
         "name": "Andarilho Estelar",
-        "quote": "Cruzar regiões com bagagem mínima sob uma viseira discreta: proteção nativa, passo leve e nenhum rastro para trás.",
-        "portrait": "Você atravessa fronteiras em um dispositivo fino e portátil, confiando nas proteções nativas de privacidade em vez de extensões complexas. Disciplina limpa de fábrica, silhueta ágil e já longe antes que os rastreadores carreguem.",
-        "trait1": "🛡️ Escudo Nativo",
-        "trait2": "🌌 Viajante Leve",
-        "trait3": "📱 Sem Complicação"
+        "quote": "Não levo nada a mais. E não deixo rastro.",
+        "portrait": "Um aparelho de bolso, uma rota que cruza regiões e um navegador do jeito que veio. A proteção vem toda das configurações de privacidade nativas, porque instalar extensão dá preguiça. Os scripts de rastreio ainda procuram você, e você já pulou para outro servidor.",
+        "trait1": "🎒 Um aparelho e pronto",
+        "trait2": "🛡️ Só a proteção nativa",
+        "trait3": "✨ Pula de servidor"
       },
       "ROHT": {
         "name": "Navegador de Portais",
-        "quote": "Um gesto abre um portal de baixa latência — sua estação multi-telas conecta todos os continentes.",
-        "portrait": "Você une roteamento global a uma estação de alto desempenho equipada com ferramentas full-stack, mantendo o navegador aberto para nunca quebrar um build ou login. Na sua cabine de comando, o pragmatismo sempre guia o rumo.",
-        "trait1": "🌀 Portais Globais",
-        "trait2": "🛠️ Arsenal Full-Stack",
-        "trait3": "⚡ Setup Multi-Telas"
+        "quote": "Não bloqueia, tô fazendo deploy!",
+        "portrait": "O servidor fica em outro continente e metade da barra de extensões é ferramenta de dev. Bloqueador de anúncios? Saiu depois que bloqueou a documentação da API. A máquina aguenta vinte abas sem engasgar.",
+        "trait1": "🌀 Outro continente",
+        "trait2": "🛠️ Um monte de devtools",
+        "trait3": "⚡ 20 abas sem travar"
       },
       "ROHV": {
         "name": "Capitão de Nave",
-        "quote": "Velocidade de dobra rumo ao 4K HDR transoceânico — na sua ponte de comando padrão, nenhum quadro se perde.",
-        "portrait": "Você combina largura de banda internacional com uma tela flagship HDR e um navegador original intacto. Nenhum filtro exagerado atrapalha vídeos ou lobbies globais — apenas fluidez impecável cruzando oceanos.",
-        "trait1": "🚀 Velocidade de Dobra",
-        "trait2": "🎬 Ponte HDR Flagship",
-        "trait3": "✨ Fluidez de Fábrica"
+        "quote": "Velocidade máxima. Esse episódio não trava.",
+        "portrait": "Rota transoceânica, monitor topo de linha, navegador intocado. Você não instala bloqueador porque ele bloqueia o player junto. Enquanto os outros mexem nas configurações, você já está no segundo episódio.",
+        "trait1": "🚀 Rota transoceânica",
+        "trait2": "🍿 Player sem travar",
+        "trait3": "✨ Navegador intocado"
       },
       "ROLT": {
         "name": "Viajante do Tempo",
-        "quote": "Cachecol ao vento cruzando fusos horários, com um estúdio inteiro na nuvem dobrado em equipamento superleve.",
-        "portrait": "Você circula entre países com um equipamento leve cuja barra do navegador concentra extensões de fluxo afiadas no detalhe. Onde houver Wi-Fi, suas abas, atalhos e ferramentas na nuvem entram em ritmo pleno em segundos.",
-        "trait1": "🧣 Estúdio Portátil",
-        "trait2": "📡 Sinalizador Ágil",
-        "trait3": "🌍 Rotas Sem Fronteira"
+        "quote": "Tem Wi-Fi? Então é meu escritório.",
+        "portrait": "Você roda por aí com um notebook fino e troca de fuso horário mais do que de roupa. O navegador está lotado de atalhos e extensões de produtividade, mas nenhum bloqueador ligado. Conectou no Wi-Fi do café, dez segundos depois já está na reunião.",
+        "trait1": "☕ Escritório no café",
+        "trait2": "⌨️ Lotado de atalhos",
+        "trait3": "🌍 Fuso novo todo dia"
       },
       "ROLV": {
         "name": "Grande Explorador",
-        "quote": "Dando a volta na web global com equipamento leve, configurações abertas e curiosidade sem fronteiras.",
-        "portrait": "Você navega além das fronteiras em um dispositivo ágil, pronto para levar, com os ajustes padrão do navegador bem abertos. As páginas carregam com suavidade, os logins fluem sem atrito e você não perde tempo depurando filtros.",
-        "trait1": "🧭 Volta à Web Global",
-        "trait2": "☀️ Web Sem Atrito",
-        "trait3": "📱 Pegou, Saiu"
+        "quote": "Configurações? Nunca abri.",
+        "portrait": "Um aparelho de bolso, vários fusos horários e um navegador do jeitinho que saiu da fábrica. Nada de extensão, nada de ajuste, nada de bloqueio. Seu tempo vai para a estrada, não para lista de filtros.",
+        "trait1": "🧭 Nunca abriu os ajustes",
+        "trait2": "🎒 Pegou e saiu",
+        "trait3": "☀️ Não bloqueia nada"
       },
       "NSHT": {
         "name": "Sentinela Noturno",
-        "quote": "Ancorado no seu bastião de fibra local à noite, múltiplas telas vigiam enquanto o escudo barra cada rastreador.",
-        "portrait": "Firmado em uma conexão local rápida num desktop superpotente, você equipa seu navegador com escudos rigorosos contra rastreadores e ferramentas táticas sob medida. A latência fica lá embaixo enquanto scripts indesejados batem no portão.",
-        "trait1": "🌃 Bastião na Fibra",
-        "trait2": "🛡️ Armadura Antirastro",
-        "trait3": "🔧 Arsenal Tático"
+        "quote": "Aqui só entra quem eu deixo.",
+        "portrait": "IP e fuso horário batendo, vários monitores na mesa. A barra de extensões está cheia, e script de terceiros nenhum passa. Para tirar dados de você, tem que atravessar várias portas.",
+        "trait1": "🧱 Script nenhum entra",
+        "trait2": "🔧 Extensões até a tampa",
+        "trait3": "🖥️ Vários monitores"
       },
       "NSHV": {
         "name": "Grão-Mestre da Ordem",
-        "quote": "A verdadeira maestria dispensa excessos: potência local, escudos nativos e zero bagunça de extensões.",
-        "portrait": "Você protege seu santuário digital com hardware de ponta em uma conexão local limpa e fortes defesas nativas de privacidade, recusando-se a entulhar o navegador com complementos de terceiros. Rápido, silencioso e impecável.",
-        "trait1": "🍃 Disciplina Pura",
-        "trait2": "💎 Potência Calma",
-        "trait3": "🔒 Escudos Nativos"
+        "quote": "Disciplina vale mais que extensão.",
+        "portrait": "IP, fuso e idioma apontando para o mesmo lugar, máquina parruda e nenhuma extensão no navegador. Só com a privacidade nativa você deixa o rastreio de terceiros do lado de fora. Barra de ferramentas tão limpa que perfeccionista nenhum acha defeito.",
+        "trait1": "⚔️ Defende sem extensões",
+        "trait2": "💎 Barra impecável",
+        "trait3": "🔒 Privacidade no máximo"
       },
       "NSLT": {
         "name": "Mestre Detetive",
-        "quote": "Elementar: em território local, você deduz cada detalhe com defesas afiadas em um equipamento compacto.",
-        "portrait": "Em uma máquina portátil elegante e rede local direta, você combina proteções antirrastreador precisas com extensões escolhidas a dedo. Pegada compacta, método apurado e cada recurso calibrado exatamente ao seu estilo.",
-        "trait1": "🔍 Olhar Dedutivo",
-        "trait2": "🔑 Defesas Afiadas",
-        "trait3": "📍 Furtividade Local"
+        "quote": "Elementar. Sei o que cada script quer.",
+        "portrait": "Um aparelho compacto, IP e fuso horário batendo, nada que chame atenção. Mas a barra de extensões esconde bloqueador, anti-impressão digital e uma coleção de ferramentinhas. Todo rastreador que aparece dá com a cara na porta.",
+        "trait1": "🔍 Lê cada script",
+        "trait2": "🕵️ Anti-impressão na mão",
+        "trait3": "📱 Aparelho discreto"
       },
       "NSLV": {
         "name": "Sábio do Santuário",
-        "quote": "Uma barreira tranquila mantém os rastreadores longe na rede local, sem você precisar mexer em nenhum botão geek.",
-        "portrait": "Você navega no dia a dia em um dispositivo leve conectado à rede local, deixando as proteções integradas fazerem o trabalho em silêncio. Zero drama de extensões, zero desvios — apenas paz e serenidade sem interrupções.",
-        "trait1": "✨ Barreira Serena",
-        "trait2": "🌿 Zero Manutenção",
-        "trait3": "🕊️ Leve e Limpo"
+        "quote": "Não fiz nada. Eles foram embora sozinhos.",
+        "portrait": "Aparelho do dia a dia, tudo apontando para o mesmo país, navegador do jeito que veio. Nenhuma extensão instalada, só a proteção contra rastreio do próprio navegador. Os rastreadores passam, dão uma olhada e mudam de calçada.",
+        "trait1": "🪄 Não fiz nada",
+        "trait2": "🌿 Zero manutenção",
+        "trait3": "🕊️ Rastreador desvia"
       },
       "NOHT": {
         "name": "Exo-Inventor",
-        "quote": "Laboratório na fibra local, estação no topo e ferramentas sob medida — você entra na sala sob todos os holofotes.",
-        "portrait": "Sua oficina une banda local direta de alta confiança a uma estação de alta frequência equipada com fontes dev, tema escuro e extensões avançadas. Os sites confiam de imediato enquanto sua máquina devora abas pesadas sem esforço.",
-        "trait1": "⚙️ Laboratório no Topo",
-        "trait2": "⚡ Fibra Ultrabaixa",
-        "trait3": "🧰 Mods de Mestre"
+        "quote": "Pode abrir mais cem abas. Aguenta.",
+        "portrait": "IP e fuso horário batendo e, na mesa, uma estação de trabalho com tela de alta taxa de atualização. Fonte, tema, extensões: você ajustou cada coisa até ficar do seu jeito. Os sites confiam na sua conexão e o captcha quase nunca aparece.",
+        "trait1": "⚙️ 100 abas sem travar",
+        "trait2": "🎨 Tudo personalizado",
+        "trait3": "🟢 Captcha quase nunca"
       },
       "NOHV": {
         "name": "Magnata da Coroa",
-        "quote": "Um brinde na faixa VIP da internet: hardware de ponta, fibra direta, elegância padrão e zero CAPTCHAs.",
-        "portrait": "Equipamento flagship em uma conexão local direta com navegador original significa que nada fica entre você e a velocidade pura. Checkouts, disputas de ingressos e streams de alto bitrate abrem direto o acesso prioritário.",
-        "trait1": "🥂 Faixa VIP Direta",
-        "trait2": "🖥️ Tela Topo de Linha",
-        "trait3": "🟢 Zero CAPTCHAs"
+        "quote": "Captcha? Acho que nunca vi um.",
+        "portrait": "Hardware topo de linha, IP e fuso horário batendo, navegador de fábrica. Você não bloqueia nem disfarça nada, e os sites liberam na hora. Compra relâmpago, vídeo em alta resolução: tudo passa direto.",
+        "trait1": "🥂 Site libera na hora",
+        "trait2": "🖥️ Hardware top",
+        "trait3": "🛒 Compra sem fila"
       },
       "NOLT": {
         "name": "Prodígio dos Gadgets",
-        "quote": "Direto na rede local sem mexer em rotas, disparando atalhos inteligentes e extensões afiadas na velocidade da rua.",
-        "portrait": "Você mantém sua rede local e seu aparelho portátil simples e ágeis, canalizando toda a inventividade para extensões úteis e truques de produtividade. Prático, criativo e sempre um atalho à frente.",
-        "trait1": "🥽 Atalhos Geniais",
-        "trait2": "🏠 Fibra da Vizinhança",
-        "trait3": "🎨 Fluxo Sob Medida"
+        "quote": "Pra isso eu tenho um atalho.",
+        "portrait": "Uma rota que não dá voltas e um aparelho de bolso: nisso você nem mexe. Sua energia vai toda para extensões e atalhos. Enquanto os outros procuram o menu, você já apertou três combinações de teclas.",
+        "trait1": "⌨️ Atalho pra tudo",
+        "trait2": "🧩 Vive de extensões",
+        "trait3": "⚡ Meio passo à frente"
       },
       "NOLV": {
         "name": "Grande Embaixador",
-        "quote": "Com o passaporte diplomático mais confiável da web, todo site estende o tapete vermelho sem nunca mostrar semáforos.",
-        "portrait": "Conexão local direta, dispositivo leve do dia a dia, configurações padrão do navegador e zero disfarce. Enquanto perfis hipermodificados encaram verificações sem fim, a internet inteira recebe você como convidado de honra.",
-        "trait1": "🎖️ Passaporte VIP",
-        "trait2": "☀️ Tapete Vermelho",
-        "trait3": "🎫 Imune a CAPTCHA"
+        "quote": "Clicar nos semáforos? Nunca precisei.",
+        "portrait": "IP e fuso horário batendo, aparelho comum, navegador de fábrica, zero disfarce. Enquanto a turma das configurações briga com o captcha, você já entrou. Os sites tratam você como cliente da casa: é só empurrar a porta.",
+        "trait1": "🪪 Cliente da casa",
+        "trait2": "🚪 Empurrou, entrou",
+        "trait3": "☀️ Zero disfarce"
       }
     },
     "atlas": {
