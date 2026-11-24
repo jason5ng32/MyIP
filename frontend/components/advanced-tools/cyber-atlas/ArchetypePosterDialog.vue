@@ -1,10 +1,10 @@
 <!--
   Share Poster dialog for Cyber Archetype Atlas. Renders a standalone
   magazine-grade poster card in Cyber Dark or Editorial Light style featuring
-  the archetype totem, code wordmark, archetype name, its rarity (when known),
-  soul quote, portrait copy,
-  2x2 spectrum strip, traits, a QR code to the site (when `VITE_SITE_URL` is
-  set) and a project credit line,
+  the character's line in a speech bubble above the archetype totem, code
+  wordmark, archetype name, its rarity (when known), the portrait panel, 2x2
+  spectrum strip, traits, a QR code to the site (when `VITE_SITE_URL` is set)
+  and a project credit line,
   captured via html-to-image (`useScreenshot`). The resolved poster colours
   are bound once on the capture root as `--poster-*` properties; children
   colour themselves with classes. On a narrow screen the preview is scaled to
@@ -60,8 +60,20 @@
                                     </span>
                                 </div>
 
-                                <!-- Hero: Spotlight full-body character + code wordmark + name -->
+                                <!-- Hero: the character's line + spotlight full-body character + code wordmark + name -->
                                 <div class="flex flex-col items-center text-center space-y-1.5">
+                                    <!-- The character's line in a speech bubble whose tail points down at it; the
+                                         padding leaves the tail room, the opaque fill hides its overlap -->
+                                    <div class="max-w-[92%] pb-2 mt-2">
+                                        <div class="relative rounded-2xl border border-(--poster-frame) bg-(--poster-bubble-bg) px-3.5 py-2">
+                                            <span aria-hidden="true"
+                                                class="absolute left-1/2 -bottom-1.5 size-3 -translate-x-1/2 rotate-45 border-r border-b border-(--poster-frame) bg-(--poster-bubble-bg)" />
+                                            <p class="relative text-sm font-semibold leading-snug text-balance m-0 text-(--poster-text)">
+                                                {{ copy.quote }}
+                                            </p>
+                                        </div>
+                                    </div>
+
                                     <!-- Drawn onto the saved PNG by useScreenshot (WebKit drops it from the snapshot) -->
                                     <ArchetypeTotem :code="evaluation.code" :size="210" decorative eager data-screenshot-overlay />
 
@@ -80,12 +92,8 @@
                                     </p>
                                 </div>
 
-                                <!-- Soul quote + detailed portrait copy -->
-                                <div class="rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) px-3.5 py-2.5 space-y-1.5">
-                                    <p class="border-l-2 border-l-(--poster-primary) pl-2.5 text-xs italic font-medium leading-relaxed m-0 text-(--poster-text)">
-                                        {{ copy.quoted }}
-                                    </p>
-
+                                <!-- Portrait: our read of the visitor -->
+                                <div class="rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) px-3.5 py-2.5">
                                     <p class="text-[11.5px] leading-relaxed m-0 text-(--poster-text-secondary)">
                                         {{ copy.portrait }}
                                     </p>

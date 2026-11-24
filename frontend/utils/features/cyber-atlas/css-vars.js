@@ -19,6 +19,7 @@ const POSTER_VARS = {
     textMuted: '--poster-muted',
     panelBg: '--poster-panel-bg',
     panelBorder: '--poster-panel-border',
+    bubbleBg: '--poster-bubble-bg',
     pillBg: '--poster-pill-bg',
     pillBorder: '--poster-pill-border',
     pillText: '--poster-pill-text',

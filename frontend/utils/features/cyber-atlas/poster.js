@@ -68,6 +68,8 @@ export const resolvePosterStyle = (clanId, theme = 'dark') => {
         textMuted: isDark ? '#94a3b8' : '#64748b',
         panelBg: isDark ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.88)',
         panelBorder: isDark ? 'rgba(148, 163, 184, 0.18)' : 'rgba(15, 23, 42, 0.10)',
+        // Opaque, so the speech bubble's tail can overlap its edge unseen.
+        bubbleBg: isDark ? mixHex(POSTER_INK, primary, 0.14) : POSTER_PAPER,
         pillBg: isDark ? softBg : light,
         pillBorder: softBorder,
         pillText: isDark ? secondary : deep,
