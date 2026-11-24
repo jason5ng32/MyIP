@@ -3,10 +3,12 @@
 // homepage persona snapshots, Cloudflare trace, and permission-free local
 // browser probes, automatically reveals the visitor's archetype once all four
 // checks complete, and keeps the field-guide detail dialog synced with `?q=`.
+// Sends the page's GA funnel events (start, steps, reveal, detail opens).
 
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ATLAS_AXES, CYBER_ARCHETYPES, findArchetype } from '../data/cyber-atlas.js';
+import { trackEvent } from '../utils/analytics.js';
 import { runMissingHomeTests } from '../utils/home-tests.js';
 import { observeBrowser } from '../utils/persona/observe-browser.js';
 import { probeTrace } from '../utils/persona/probe-server.js';
@@ -123,13 +125,23 @@ export const useCyberAtlas = () => {
         ATLAS_AXES.find((axis) => !unlockedSteps[axis.key])?.key ?? ''
     ));
 
-    const runMissingHomeChecks = () => runMissingHomeTests(router, missingSources.value, {
-        returnTo: '/tools/cyberatlas',
-    });
+    const runMissingHomeChecks = () => {
+        const missing = missingSources.value;
+        if (missing.length > 0) trackEvent('CyberAtlas', 'HomeChecksRun', String(missing.length));
+        return runMissingHomeTests(router, missing, { returnTo: '/tools/cyberatlas' });
+    };
+
+    const unlockStep = (axisKey) => {
+        unlockedSteps[axisKey] = true;
+        trackEvent('CyberAtlas', 'StepDone', axisKey);
+    };
 
     const checkStep = async (axisKey) => {
         if (runningStep.value || axisKey !== activeStepKey.value) return;
         runningStep.value = axisKey;
+        // The first axis's run is the one that starts the check sequence.
+        if (axisKey === ATLAS_AXES[0].key) trackEvent('Section', 'StartClick', 'CyberAtlas');
+        trackEvent('CyberAtlas', 'StepClick', axisKey);
         try {
             if (axisKey === 'route') {
                 const runRouteWork = async () => {
@@ -142,7 +154,7 @@ export const useCyberAtlas = () => {
                 };
                 await Promise.all([runRouteWork(), waitBeat()]);
                 if (missingSources.value.length === 0 && localProbes.value) {
-                    unlockedSteps.route = true;
+                    unlockStep('route');
                 }
             } else if (axisKey in unlockedSteps) {
                 const runLocalWork = async () => {
@@ -154,7 +166,7 @@ export const useCyberAtlas = () => {
                 };
                 await Promise.all([runLocalWork(), waitBeat()]);
                 if (localProbes.value && (axisKey !== 'stance' || adblockHidden.value !== null)) {
-                    unlockedSteps[axisKey] = true;
+                    unlockStep(axisKey);
                 }
             }
         } finally {
@@ -222,6 +234,14 @@ export const useCyberAtlas = () => {
 
     const revealedEvaluation = computed(() => (allStepsUnlocked.value ? fullEvaluation.value : null));
 
+    // Once per instance: a kept-alive page reveals at most once in GA.
+    let revealTracked = false;
+    watch(revealedEvaluation, (evaluation) => {
+        if (!evaluation || revealTracked) return;
+        revealTracked = true;
+        trackEvent('CyberAtlas', 'Revealed', evaluation.code);
+    });
+
     // --- Field-guide detail dialog synced with `?q=` ------------------------
 
     const inspectedCode = ref('');
@@ -232,13 +252,20 @@ export const useCyberAtlas = () => {
         inspectedCode.value = normalizeArchetypeCode(raw);
     }, { immediate: true });
 
-    const openArchetypeDetail = (code) => {
+    const showArchetypeDetail = (code) => {
         const normalized = normalizeArchetypeCode(code);
-        if (!normalized) return;
+        if (!normalized) return '';
         inspectedCode.value = normalized;
         if (normalizeArchetypeCode(route.query.q) !== normalized) {
             router.replace({ query: { ...route.query, q: normalized } });
         }
+        return normalized;
+    };
+
+    // A field-guide pick; stepping through the dialog and `?q=` are not tracked.
+    const openArchetypeDetail = (code) => {
+        const opened = showArchetypeDetail(code);
+        if (opened) trackEvent('CyberAtlas', 'DetailOpen', opened);
     };
 
     const closeArchetypeDetail = () => {
@@ -254,7 +281,7 @@ export const useCyberAtlas = () => {
         if (idx < 0) return;
         const nextIndex = (idx + delta + CYBER_ARCHETYPES.length) % CYBER_ARCHETYPES.length;
         const next = CYBER_ARCHETYPES[nextIndex];
-        if (next) openArchetypeDetail(next.code);
+        if (next) showArchetypeDetail(next.code);
     };
 
     return {

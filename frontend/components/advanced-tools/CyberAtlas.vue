@@ -33,7 +33,7 @@
                         :evaluation="revealedEvaluation"
                         :collected-letters="collectedLetters"
                         :unlocked-count="unlockedCount"
-                        @open-poster="posterOpen = true"
+                        @open-poster="openPoster"
                     />
                 </div>
             </div>
@@ -67,6 +67,7 @@ import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { datasetLoaders, loadLocaleDataset } from '@/utils/locale-datasets.js';
 import { useCyberAtlas } from '@/composables/use-cyber-atlas.js';
+import { trackEvent } from '@/utils/analytics.js';
 import { Spinner } from '@/components/ui/spinner';
 import ArchetypeAtlasGrid from './cyber-atlas/ArchetypeAtlasGrid.vue';
 import ArchetypeDetailDialog from './cyber-atlas/ArchetypeDetailDialog.vue';
@@ -109,4 +110,10 @@ const {
 } = useCyberAtlas();
 
 const posterOpen = ref(false);
+
+const openPoster = () => {
+    if (!revealedEvaluation.value) return;
+    posterOpen.value = true;
+    trackEvent('CyberAtlas', 'PosterOpen', revealedEvaluation.value.code);
+};
 </script>
