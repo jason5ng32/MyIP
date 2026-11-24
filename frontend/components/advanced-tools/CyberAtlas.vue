@@ -4,7 +4,8 @@
   copy dataset, steps the visitor through four sequential trait checks in a
   sticky left column paired with a standalone right reveal stage, keeps the
   16-archetype field guide decoupled in a detail dialog, and supports shareable
-  posters for the visitor's revealed archetype.
+  posters for the visitor's revealed archetype, with its rarity from the
+  archetype tally on both (only with user storage).
 -->
 
 <template>
@@ -33,6 +34,7 @@
                         :evaluation="revealedEvaluation"
                         :collected-letters="collectedLetters"
                         :unlocked-count="unlockedCount"
+                        :rarity-label="rarityLabel"
                         @open-poster="openPoster"
                     />
                 </div>
@@ -57,17 +59,20 @@
                 v-if="revealedEvaluation"
                 v-model:open="posterOpen"
                 :evaluation="revealedEvaluation"
+                :rarity-label="rarityLabel"
             />
         </template>
     </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { datasetLoaders, loadLocaleDataset } from '@/utils/locale-datasets.js';
 import { useCyberAtlas } from '@/composables/use-cyber-atlas.js';
+import { useCyberAtlasTally } from '@/composables/use-cyber-atlas-tally.js';
 import { trackEvent } from '@/utils/analytics.js';
+import { formatRarity } from '@/utils/features/cyber-atlas/rarity.js';
 import { Spinner } from '@/components/ui/spinner';
 import ArchetypeAtlasGrid from './cyber-atlas/ArchetypeAtlasGrid.vue';
 import ArchetypeDetailDialog from './cyber-atlas/ArchetypeDetailDialog.vue';
@@ -108,6 +113,13 @@ const {
     closeArchetypeDetail,
     stepArchetypeDetail,
 } = useCyberAtlas();
+
+// Rarity of the revealed archetype, null without user storage or on failure;
+// an empty label hides it on the stage and the poster.
+const archetypeRarity = useCyberAtlasTally(revealedEvaluation);
+const rarityLabel = computed(() => (archetypeRarity.value === null
+    ? ''
+    : t('cyberatlas.format.rarity', { pct: formatRarity(archetypeRarity.value, locale.value) })));
 
 const posterOpen = ref(false);
 

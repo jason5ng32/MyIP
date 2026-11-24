@@ -3,7 +3,8 @@
     "Note": "Cada visita a uma página desenha uma silhueta digital única a partir da sua rota de rede, dos seus limites de privacidade, da potência do seu dispositivo e dos seus hábitos de navegação. Alguns sites calculam traços como esses nos bastidores para traçar seu perfil e personalizar recomendações. Aqui, transformamos essa silhueta digital em 4 traços principais — bem parecido com o famoso teste de personalidade MBTI. Execute as verificações abaixo para ver sua silhueta e descobrir a qual dos 16 Arquétipos Cyber você pertence.",
     "format": {
       "quoted": "“{quote}”",
-      "percent": "{pct}%"
+      "percent": "{pct}%",
+      "rarity": "Raridade: {pct}"
     },
     "steps": {
       "title": "Verificação de Traços em 4 Etapas",

@@ -3,7 +3,8 @@
     "Note": "Chaque visite esquisse une silhouette numérique distincte à partir de votre trajet réseau, de vos limites de confidentialité, de la puissance de votre appareil et de vos habitudes de navigation. Certains sites calculent ce type de traits en coulisses pour établir votre profil et personnaliser leurs recommandations. Ici, nous transformons cette silhouette numérique en 4 traits essentiels, un peu comme le célèbre test de personnalité MBTI. Lancez les vérifications ci-dessous pour découvrir votre silhouette et savoir auquel des 16 Archétypes Cyber vous appartenez.",
     "format": {
       "quoted": "« {quote} »",
-      "percent": "{pct} %"
+      "percent": "{pct} %",
+      "rarity": "Rareté : {pct}"
     },
     "steps": {
       "title": "Vérification des traits en 4 étapes",

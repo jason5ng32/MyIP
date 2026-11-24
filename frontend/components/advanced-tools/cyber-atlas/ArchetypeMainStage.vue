@@ -4,7 +4,8 @@
   staggered ensemble ("group photo") that narrows passively (16 -> 8 -> 4 -> 2)
   as the visitor unlocks traits alongside the 4-slot live letter lockbox; as
   soon as Step 4 completes, automatically transitions via a ceremonial reveal to
-  an open character-select hero stage, 4-axis radar chart, and 2x2 breakdown.
+  an open character-select hero stage, 4-axis radar chart, and 2x2 breakdown;
+  under the name, the archetype's rarity when known.
 -->
 
 <template>
@@ -175,6 +176,11 @@
                                     heading-class="text-2xl md:text-3xl"
                                 />
 
+                                <!-- Rarity from the archetype tally, when known -->
+                                <p v-if="rarityLabel" class="reveal-step-1 text-xs text-muted-foreground m-0 max-md:text-center">
+                                    {{ rarityLabel }}
+                                </p>
+
                                 <ArchetypeProfile
                                     :copy="copy"
                                     quote-class="reveal-step-2 py-2.5 m-0"
@@ -290,6 +296,8 @@ const props = defineProps({
     evaluation: { type: Object, default: null },
     collectedLetters: { type: Array, default: () => [] },
     unlockedCount: { type: Number, default: 0 },
+    // Formatted rarity of the revealed archetype; empty hides it.
+    rarityLabel: { type: String, default: '' },
 });
 
 defineEmits(['open-poster']);

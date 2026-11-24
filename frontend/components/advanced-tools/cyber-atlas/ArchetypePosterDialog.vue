@@ -1,7 +1,8 @@
 <!--
   Share Poster dialog for Cyber Archetype Atlas. Renders a standalone
   magazine-grade poster card in Cyber Dark or Editorial Light style featuring
-  the archetype totem, code wordmark, archetype name, soul quote, portrait copy,
+  the archetype totem, code wordmark, archetype name, its rarity (when known),
+  soul quote, portrait copy,
   2x2 spectrum strip, traits, a QR code to the site (when `VITE_SITE_URL` is
   set) and a project credit line,
   captured via html-to-image (`useScreenshot`). The resolved poster colours
@@ -72,6 +73,11 @@
                                     <h3 class="text-xl font-bold tracking-tight leading-snug m-0 text-(--poster-text)">
                                         {{ copy.name }}
                                     </h3>
+
+                                    <!-- Rarity from the archetype tally, when known -->
+                                    <p v-if="rarityLabel" class="text-[11px] leading-none m-0 text-(--poster-text-secondary)/50">
+                                        {{ rarityLabel }}
+                                    </p>
                                 </div>
 
                                 <!-- Soul quote + detailed portrait copy -->
@@ -214,6 +220,8 @@ const open = defineModel('open', { type: Boolean, default: false });
 
 const props = defineProps({
     evaluation: { type: Object, required: true },
+    // Formatted rarity of the archetype; empty hides it.
+    rarityLabel: { type: String, default: '' },
 });
 
 const { t } = useI18n();

@@ -3,7 +3,8 @@
     "Note": "Every page visit sketches a distinct digital silhouette from your network route, privacy boundaries, device firepower, and browser habits. Some websites compute traits like these behind the scenes to profile you and tailor recommendations. Here we turn that digital silhouette into 4 core traits — much like the familiar MBTI personality test. Run the checks below to inspect your own silhouette and see which of the 16 Cyber Archetypes you belong to.",
     "format": {
       "quoted": "“{quote}”",
-      "percent": "{pct}%"
+      "percent": "{pct}%",
+      "rarity": "Rarity: {pct}"
     },
     "steps": {
       "title": "4-Step Trait Check",

@@ -26,7 +26,8 @@ Roughly one handler file per route: IP-geolocation sources (`iplocate` /
 `ooni-blocking` / `globalping-probes` / `service-status` / `google-map` /
 `github-stars` / `invisibility-test` / `dns-leak-test` / `persona` /
 `ip-blocklist` / `bulk-lookup`), account data (`usage`, a proxy;
-`achievements` / `sync` / `sync-settings`, from user storage), platform (`configs` /
+`achievements` / `sync` / `sync-settings`, from user storage), the Cyber Atlas
+tally (`cyber-atlas-tally`, user storage, no sign-in), platform (`configs` /
 `sentry-tunnel` / `share-report`). Each file's header comment states its route
 and purpose — read those for specifics.
 
@@ -293,7 +294,9 @@ time `updated_at` in epoch ms, `deleted`, `data` jsonb, `seq`; one row per
 item, a delete kept as a tombstone with `data` NULL) and `sync_settings`
 (user, the enabled collection ids as `text[]`, updated time; no row = every
 registry collection on, an empty list = sync nothing). `seq` comes from
-`synced_items_seq`, a new value on every insert or update.
+`synced_items_seq`, a new value on every insert or update. Beside them,
+keyed by no user, `cyber_atlas_tally` (server-local day, archetype code,
+count).
 
 - **Achievements** (`api/achievements.js`, behind `requireUser()` +
   `requireUserStorage()`, no-store, the users row ensured on first contact):
@@ -361,6 +364,14 @@ registry collection on, an empty list = sync nothing). `seq` comes from
   storage that is off or not ready, and a failed write only warns. The ids
   (`FEATURE_USES`, `server/db/feature-uses.js`) are MyIP's own `<kind>:<name>`
   (`ipdb:ipchecking`, `tool:persona`), never the upstream's metered names.
+- **Cyber Atlas tally** (`api/cyber-atlas-tally.js`,
+  `server/db/cyber-atlas-tally.js`, behind `requireUserStorage()` only — no
+  sign-in): `POST /api/cyberatlas/tally` `{ code }` (own 1 KB body limit,
+  no-store) adds one to today's count → 204, 400 for a code outside
+  `common/codes/cyber-atlas.js`; `GET` → `{ total, counts }`, every code
+  present, all-time, `cacheable` for an hour (public aggregate). Aggregate
+  only: no user id, IP, user agent or probe detail, ever. Repeat reports are
+  the front end's to dedupe; rate limiting is the edge's.
 
 ## Edge caching
 
