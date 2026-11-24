@@ -2,7 +2,8 @@
   Share Poster dialog for Cyber Archetype Atlas. Renders a standalone
   magazine-grade poster card in Cyber Dark or Editorial Light style featuring
   the archetype totem, code wordmark, archetype name, soul quote, portrait copy,
-  2x2 spectrum strip, traits, an embedded QR code and a project credit line,
+  2x2 spectrum strip, traits, a QR code to the site (when `VITE_SITE_URL` is
+  set) and a project credit line,
   captured via html-to-image (`useScreenshot`). The resolved poster colours
   are bound once on the capture root as `--poster-*` properties; children
   colour themselves with classes. On a narrow screen the preview is scaled to
@@ -115,15 +116,14 @@
                                     </span>
                                 </div>
 
-                                <!-- Bottom QR code strip -->
-                                <div class="flex items-center justify-between gap-2.5 rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) px-3 py-1.5">
+                                <!-- Bottom QR code strip: only with a configured site URL -->
+                                <div v-if="shareTarget" class="flex items-center justify-between gap-2.5 rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) px-3 py-1.5">
                                     <div class="min-w-0 space-y-0.5">
                                         <p class="text-[11px] font-semibold leading-snug m-0 text-(--poster-text)">
                                             {{ t('cyberatlas.poster.scanPrompt') }}
                                         </p>
-                                        <p v-if="shareTarget.siteUrl"
-                                            class="text-[10px] font-mono leading-snug truncate m-0 text-(--poster-accent)">
-                                            {{ shareTarget.siteUrl }}
+                                        <p class="text-[10px] font-mono leading-snug truncate m-0 text-(--poster-accent)">
+                                            {{ shareTarget.displayUrl }}
                                         </p>
                                     </div>
 
@@ -307,7 +307,9 @@ const setPosterTheme = (next) => {
 
 const shareTarget = computed(() => resolveShareTarget());
 const posterStyle = computed(() => resolvePosterStyle(props.evaluation.clan, posterTheme.value));
-const qrSvg = computed(() => renderQrSvg(shareTarget.value.shareUrl, { size: 46, quietZone: 1 }));
+const qrSvg = computed(() => (shareTarget.value
+    ? renderQrSvg(shareTarget.value.shareUrl, { size: 46, quietZone: 1 })
+    : ''));
 const copy = computed(() => archetypeCopy(props.evaluation, t));
 
 // The `--poster-*` colours plus the surface gradient, kept as a concrete value.

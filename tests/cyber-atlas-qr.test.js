@@ -48,48 +48,27 @@ describe('cyber-atlas qr-code (uqr wrapper)', () => {
 });
 
 describe('cyber-atlas poster helpers', () => {
-    it('resolves HTTP/HTTPS location objects into a neutral shareUrl and falls back to localhost when envSiteUrl is unset', () => {
-        const prod = resolveShareTarget({
-            protocol: 'https:',
-            host: 'toolbox.example.org:8443',
-            origin: 'https://toolbox.example.org:8443',
-        }, undefined, '');
-        assert.deepEqual(prod, {
-            shareUrl: 'https://toolbox.example.org:8443/tools/cyberatlas',
-            siteUrl: '',
-        });
+    it('returns no share target when the site URL is unset or blank', () => {
+        assert.equal(resolveShareTarget(undefined), null);
+        assert.equal(resolveShareTarget(null), null);
+        assert.equal(resolveShareTarget(''), null);
+        assert.equal(resolveShareTarget('   '), null);
+        assert.equal(resolveShareTarget('///'), null);
+    });
 
-        const fallback = resolveShareTarget({ protocol: 'file:', host: '', origin: 'null' }, undefined, undefined);
-        assert.deepEqual(fallback, {
-            shareUrl: 'https://localhost/tools/cyberatlas',
-            siteUrl: '',
+    it('strips trailing slashes and tags the QR target with the utm source', () => {
+        assert.deepEqual(resolveShareTarget('  https://site.example.org///  '), {
+            shareUrl: 'https://site.example.org/tools/cyberatlas?utm_source=atlas_qr',
+            displayUrl: 'site.example.org/tools/cyberatlas',
         });
     });
 
-    it('prefers a valid envSiteUrl origin (stripping trailing slashes) and returns siteUrl for poster display', () => {
-        const loc = {
-            protocol: 'http:',
-            host: 'localhost:18966',
-            origin: 'http://localhost:18966',
-        };
-
-        const withSlash = resolveShareTarget(loc, 'cyberatlas', '  https://site.example.org///  ');
-        assert.deepEqual(withSlash, {
-            shareUrl: 'https://site.example.org/tools/cyberatlas',
-            siteUrl: 'https://site.example.org',
+    it('drops the http or https scheme from the display URL only', () => {
+        assert.deepEqual(resolveShareTarget('http://atlas.example.net:8080'), {
+            shareUrl: 'http://atlas.example.net:8080/tools/cyberatlas?utm_source=atlas_qr',
+            displayUrl: 'atlas.example.net:8080/tools/cyberatlas',
         });
-
-        const withoutSlash = resolveShareTarget(loc, 'cyberatlas', 'https://atlas.example.net');
-        assert.deepEqual(withoutSlash, {
-            shareUrl: 'https://atlas.example.net/tools/cyberatlas',
-            siteUrl: 'https://atlas.example.net',
-        });
-
-        const nonOriginEnv = resolveShareTarget(loc, 'cyberatlas', 'site.example.org/custom/');
-        assert.deepEqual(nonOriginEnv, {
-            shareUrl: 'http://localhost:18966/tools/cyberatlas',
-            siteUrl: 'site.example.org/custom',
-        });
+        assert.equal(resolveShareTarget('HTTPS://Atlas.example.net').displayUrl, 'Atlas.example.net/tools/cyberatlas');
     });
 
     it('produces distinct dark and light poster styles for all 4 clans', () => {

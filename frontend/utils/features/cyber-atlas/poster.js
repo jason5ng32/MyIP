@@ -1,11 +1,9 @@
-// Pure share-card helpers for the Cyber Archetype Atlas: deployment-neutral
-// QR target URL resolution and Dark/Light poster surface palettes. Actual PNG
-// capture rides `useScreenshot` (`html-to-image`).
+// Pure share-card helpers for the Cyber Archetype Atlas: the QR target and
+// display URL from `VITE_SITE_URL` (none without it) and the Dark / Light
+// poster surface palettes. Actual PNG capture rides `useScreenshot`
+// (`html-to-image`).
 
 import { clanOf, withAlpha } from '../../../data/cyber-atlas.js';
-
-const DEFAULT_SLUG = 'cyberatlas';
-const FALLBACK_ORIGIN = 'https://localhost';
 
 // Ink / paper pair shared by the light poster surface and its QR code.
 export const POSTER_INK = '#0f172a';
@@ -22,44 +20,17 @@ const mixHex = (a, b, share) => `#${[1, 3, 5].map((i) => {
 }).join('')}`;
 
 /**
- * Resolve the canonical deployment-neutral share URL for the poster QR code
- * from `VITE_SITE_URL` (preferred when configured as an HTTP/HTTPS origin) or
- * a Location-like object, alongside the cleaned site URL for poster display.
+ * The poster's share target from `VITE_SITE_URL`: `shareUrl` feeds the QR
+ * (tagged so scans are attributed), `displayUrl` is the schemeless poster
+ * text. `null` when the site URL is unset.
  */
-export const resolveShareTarget = (
-    loc = globalThis.window?.location,
-    slug = DEFAULT_SLUG,
-    envSiteUrl = (import.meta.env ?? {}).VITE_SITE_URL,
-) => {
-    const cleanSlug = String(slug || DEFAULT_SLUG).replace(/^\/+|\/+$/g, '') || DEFAULT_SLUG;
+export const resolveShareTarget = (envSiteUrl = (import.meta.env ?? {}).VITE_SITE_URL) => {
     const siteUrl = String(envSiteUrl ?? '').trim().replace(/\/+$/, '');
-    let origin = FALLBACK_ORIGIN;
-
-    if (/^https?:\/\/[^/\s]+$/i.test(siteUrl)) {
-        origin = siteUrl;
-    } else if (loc && typeof loc === 'object') {
-        const rawProtocol = typeof loc.protocol === 'string' ? loc.protocol.toLowerCase() : '';
-        const rawHost = typeof loc.host === 'string' ? loc.host.trim() : '';
-        const rawOrigin = typeof loc.origin === 'string' ? loc.origin.trim() : '';
-        const hasHttpOrigin = /^https?:\/\/[^/\s]+$/i.test(rawOrigin);
-
-        if ((rawProtocol === 'http:' || rawProtocol === 'https:') && rawHost) {
-            origin = hasHttpOrigin ? rawOrigin.replace(/\/+$/, '') : `${rawProtocol}//${rawHost}`;
-        } else if (!rawProtocol && hasHttpOrigin) {
-            try {
-                const parsed = new URL(rawOrigin);
-                if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.host) {
-                    origin = parsed.origin;
-                }
-            } catch {
-                // Keep localhost fallback when origin cannot be parsed.
-            }
-        }
-    }
-
+    if (!siteUrl) return null;
+    const pageUrl = `${siteUrl}/tools/cyberatlas`;
     return {
-        shareUrl: `${origin}/tools/${cleanSlug}`,
-        siteUrl,
+        shareUrl: `${pageUrl}?utm_source=atlas_qr`,
+        displayUrl: pageUrl.replace(/^https?:\/\//i, ''),
     };
 };
 
