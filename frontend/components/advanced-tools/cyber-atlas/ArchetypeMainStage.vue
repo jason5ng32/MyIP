@@ -128,6 +128,7 @@
                                 variant="action"
                                 size="sm"
                                 class="reveal-step-1 cursor-pointer shrink-0"
+                                data-page-focus
                                 @click="$emit('open-poster')"
                             >
                                 <Share2 class="size-4" />
@@ -161,6 +162,7 @@
                                         variant="action"
                                         size="sm"
                                         class="reveal-step-1 cursor-pointer shrink-0"
+                                        data-page-focus
                                         @click="$emit('open-poster')"
                                     >
                                         <Share2 class="size-4" />

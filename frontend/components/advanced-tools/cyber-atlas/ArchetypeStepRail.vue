@@ -61,6 +61,7 @@
                     variant="action"
                     size="sm"
                     class="w-full cursor-pointer"
+                    data-page-focus
                     :disabled="item.running"
                     @click="$emit('check-step', item.key)"
                 >
