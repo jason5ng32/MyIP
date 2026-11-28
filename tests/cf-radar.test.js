@@ -2,11 +2,14 @@
 // the outage feed (Radar payload → flat event shape, anomaly-vs-outage
 // dedupe, sort and cap), the country-traffic matrix aggregation, the asn
 // view's response shaping and partial-segment reporting (fetch stubbed), and
-// the bgp-prefixes list + country shares, and the outage feed's background
-// refresh (per-source last-known-good, readiness, partial marking,
-// single-flight, on-demand fill), and the Radar client's timeout default.
-// Fixtures mirror real /radar/annotations/outages and /radar/traffic_anomalies
-// responses (see the field names — they are the upstream contract).
+// the bgp-prefixes list + country shares, the outage feed's background
+// refresh over its three sources (per-source last-known-good, readiness,
+// partial marking, single-flight, on-demand fill), its hijack source
+// (notable filter, dedupe, cap, event shape, prefix order and truncation),
+// and the Radar client's timeout default. Fixtures mirror real
+// /radar/annotations/outages, /radar/traffic_anomalies and
+// /radar/bgp/hijacks/events responses (see the field names — they are the
+// upstream contract).
 // Dispatch behavior of the /api/cfradar route lives in api-handlers.test.js.
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
@@ -25,6 +28,13 @@ import {
     createOutageFeed,
     fetchFromCloudflare,
     RADAR_TIMEOUT_MS,
+    parseRadarUtc,
+    isSameOrganization,
+    orgNames,
+    HIJACK_THRESHOLDS,
+    notableHijacks,
+    normalizeHijack,
+    normalizeHijacks,
 } from '../server/cf-radar.js';
 import logger from '../server/logger.js';
 import { parseCidr } from '../common/ip-math.js';
@@ -55,6 +65,36 @@ const anomalyFixture = {
     asnDetails: null,
     originDetails: null,
 };
+
+// Invented rows in the shape of /radar/bgp/hijacks/events (UTC timestamps
+// without a zone designator).
+const hijackRow = (over = {}) => ({
+    id: 900001,
+    confidence_score: 12,
+    duration: 600,
+    event_type: 0,
+    hijack_msgs_count: 3,
+    hijacker_asn: 64501,
+    hijacker_country: 'ZZ',
+    is_stale: false,
+    max_hijack_ts: '2026-11-27T10:05:00.000',
+    max_msg_ts: '2026-11-27T10:10:00.250',
+    min_hijack_ts: '2026-11-27T10:00:00.250',
+    on_going_count: 0,
+    peer_asns: [64600],
+    peer_ip_count: 20,
+    prefixes: ['192.0.2.0/24'],
+    tags: [{ name: 'rpki_new_origin_invalid', score: 8 }],
+    victim_asns: [64502],
+    victim_countries: ['DE'],
+    ...over,
+});
+
+const asnInfo = [
+    { asn: 64501, org_name: 'Example Transit Ltd', country_code: 'ZZ' },
+    { asn: 64502, org_name: 'Sample Access Networks', country_code: 'DE' },
+    { asn: 64503, org_name: 'Other Access Co', country_code: 'FR' },
+];
 
 describe('normalizeOutages', () => {
     it('maps a Radar outage annotation to the flat event shape', () => {
@@ -543,6 +583,9 @@ describe('createOutageFeed', () => {
 
     const outageEvents = normalizeOutages([outageFixture]);
     const anomalyEvents = normalizeAnomalies([anomalyFixture]);
+    const hijackEvents = normalizeHijacks({ asn_info: asnInfo, events: [hijackRow()] });
+    const all = () => ({ outages: outageEvents, anomalies: anomalyEvents, hijacks: hijackEvents });
+    const allIds = [`a-${anomalyFixture.uuid}`, 'h-900001', 'o-1645'];
     const ids = (payload) => payload.events.map((event) => event.id).sort();
 
     // A feed whose sources answer from `answers` (an Error rejects).
@@ -558,9 +601,9 @@ describe('createOutageFeed', () => {
         assert.equal(feed.payload(), null);
     });
 
-    it('is ready but partial after only one source answered, complete after both', async () => {
+    it('is ready but partial until all three sources have answered once', async () => {
         logger.warn = () => {};
-        const answers = { outages: outageEvents, anomalies: new Error('cold query') };
+        const answers = { outages: outageEvents, anomalies: new Error('cold query'), hijacks: new Error('cold query') };
         const feed = feedOver(answers);
         await feed.refresh();
         assert.equal(feed.isReady(), true);
@@ -569,30 +612,61 @@ describe('createOutageFeed', () => {
 
         answers.anomalies = anomalyEvents;
         await feed.refresh();
-        assert.deepEqual(ids(feed.payload()), [`a-${anomalyFixture.uuid}`, 'o-1645']);
+        assert.equal(isCompleteRadarAnswer(feed.payload()), false);
+
+        answers.hijacks = hijackEvents;
+        await feed.refresh();
+        assert.deepEqual(ids(feed.payload()), allIds);
         assert.equal(isCompleteRadarAnswer(feed.payload()), true);
     });
 
     it("keeps a failed source's last-good events and stays complete", async () => {
         const warned = [];
         logger.warn = (ctx) => warned.push(ctx.source);
-        const answers = { outages: outageEvents, anomalies: anomalyEvents };
+        const answers = all();
         const feed = feedOver(answers);
         await feed.refresh();
         answers.outages = new Error('timed out');
         answers.anomalies = [];
+        answers.hijacks = new Error('timed out');
         await feed.refresh();
-        assert.deepEqual(ids(feed.payload()), ['o-1645']);
+        assert.deepEqual(ids(feed.payload()), ['h-900001', 'o-1645']);
         assert.equal(isCompleteRadarAnswer(feed.payload()), true);
-        assert.deepEqual(warned, ['outages']);
+        assert.deepEqual(warned, ['outages', 'hijacks']);
     });
 
-    it('throws when both sources fail and leaves the previous payload intact', async () => {
-        const answers = { outages: outageEvents, anomalies: anomalyEvents };
+    it('a truncated hijack page keeps its events but leaves the feed partial', async () => {
+        let totalCount = 1500;
+        globalThis.fetch = async (url) => {
+            const { pathname } = new URL(String(url));
+            if (pathname.endsWith('/radar/annotations/outages')) {
+                return new Response(JSON.stringify({ result: { annotations: [outageFixture] } }));
+            }
+            if (pathname.endsWith('/radar/traffic_anomalies')) {
+                return new Response(JSON.stringify({ result: { trafficAnomalies: [anomalyFixture] } }));
+            }
+            return new Response(JSON.stringify({
+                result: { asn_info: asnInfo, events: [hijackRow()] },
+                result_info: { count: 1, total_count: totalCount, page: 1, per_page: 1000 },
+            }));
+        };
+        const feed = createOutageFeed();
+        await feed.refresh();
+        assert.deepEqual(ids(feed.payload()), allIds);
+        assert.equal(isCompleteRadarAnswer(feed.payload()), false);
+
+        totalCount = 1;
+        await feed.refresh();
+        assert.equal(isCompleteRadarAnswer(feed.payload()), true);
+    });
+
+    it('throws when every source fails and leaves the previous payload intact', async () => {
+        const answers = all();
         const feed = feedOver(answers);
         const before = await feed.refresh();
         answers.outages = new Error('timed out');
         answers.anomalies = new Error('timed out');
+        answers.hijacks = new Error('timed out');
         await assert.rejects(feed.refresh(), /timed out/);
         assert.equal(feed.payload(), before);
         assert.equal(isCompleteRadarAnswer(feed.payload()), true);
@@ -603,53 +677,63 @@ describe('createOutageFeed', () => {
         const feed = createOutageFeed(async (name) => {
             loads.push(name);
             await new Promise((resolve) => setImmediate(resolve));
-            return name === 'outages' ? outageEvents : anomalyEvents;
+            return all()[name];
         });
         const first = feed.refresh();
         const second = feed.refresh();
         assert.equal(first, second);
         const [a, b] = await Promise.all([first, second]);
         assert.equal(a, b);
-        assert.deepEqual(loads.sort(), ['anomalies', 'outages']);
+        assert.deepEqual(loads.sort(), ['anomalies', 'hijacks', 'outages']);
         // Settled: the next call starts a new round.
         await feed.refresh();
-        assert.equal(loads.length, 4);
+        assert.equal(loads.length, 6);
     });
 
     it('read() fills an empty feed on demand, then answers from memory', async () => {
         let loads = 0;
         const feed = createOutageFeed(async (name) => {
             loads += 1;
-            return name === 'outages' ? outageEvents : anomalyEvents;
+            return all()[name];
         });
         const body = await feed.read();
         assert.equal(body, feed.payload());
-        assert.deepEqual(ids(body), [`a-${anomalyFixture.uuid}`, 'o-1645']);
+        assert.deepEqual(ids(body), allIds);
         assert.equal(await feed.read(), body);
-        assert.equal(loads, 2);
+        assert.equal(loads, 3);
     });
 
-    it('read() on an empty feed rejects when both sources fail', async () => {
-        const feed = feedOver({ outages: new Error('timed out'), anomalies: new Error('timed out') });
+    it('read() on an empty feed rejects when every source fails', async () => {
+        const down = new Error('timed out');
+        const feed = feedOver({ outages: down, anomalies: down, hijacks: down });
         await assert.rejects(feed.read(), /timed out/);
         assert.equal(feed.isReady(), false);
     });
 
     it('read() on an empty feed serves a partial answer when one source fails', async () => {
         logger.warn = () => {};
-        const feed = feedOver({ outages: outageEvents, anomalies: new Error('cold query') });
+        const feed = feedOver({ ...all(), anomalies: new Error('cold query') });
         const body = await feed.read();
-        assert.deepEqual(ids(body), ['o-1645']);
+        assert.deepEqual(ids(body), ['h-900001', 'o-1645']);
         assert.equal(isCompleteRadarAnswer(body), false);
     });
 
-    it('the default loader reads both Radar endpoints and normalizes them', async () => {
+    it('the default loader reads the three Radar endpoints and normalizes them', async () => {
         const asked = [];
         globalThis.fetch = async (url) => {
-            const { pathname } = new URL(String(url));
+            const { pathname, searchParams } = new URL(String(url));
             asked.push(pathname);
             if (pathname.endsWith('/radar/annotations/outages')) {
                 return new Response(JSON.stringify({ result: { annotations: [outageFixture] } }));
+            }
+            if (pathname.endsWith('/radar/bgp/hijacks/events')) {
+                assert.equal(searchParams.get('dateRange'), '30d');
+                assert.equal(searchParams.get('minConfidence'), '12');
+                assert.equal(searchParams.get('per_page'), '1000');
+                return new Response(JSON.stringify({
+                    result: { asn_info: asnInfo, events: [hijackRow(), hijackRow({ id: 2, peer_ip_count: 3 })] },
+                    result_info: { count: 2, total_count: 2, page: 1, per_page: 1000 },
+                }));
             }
             return new Response(JSON.stringify({ result: { trafficAnomalies: [anomalyFixture] } }));
         };
@@ -657,9 +741,11 @@ describe('createOutageFeed', () => {
         await feed.refresh();
         assert.deepEqual(asked.sort(), [
             '/client/v4/radar/annotations/outages',
+            '/client/v4/radar/bgp/hijacks/events',
             '/client/v4/radar/traffic_anomalies',
         ]);
-        assert.deepEqual(ids(feed.payload()), [`a-${anomalyFixture.uuid}`, 'o-1645']);
+        assert.deepEqual(ids(feed.payload()), allIds);
+        assert.equal(isCompleteRadarAnswer(feed.payload()), true);
     });
 });
 
@@ -693,5 +779,184 @@ describe('fetchFromCloudflare timeout', () => {
         hangUntilTimeout();
         await assert.rejects(fetchFromCloudflare('/radar/traffic_anomalies', { timeoutMs: 30000 }),
             /Timed out after 30000ms/);
+    });
+});
+
+// -- outage feed: hijacks -----------------------------------------------------
+
+describe('parseRadarUtc', () => {
+    it('reads a zone-less timestamp as UTC', () => {
+        assert.equal(parseRadarUtc('2026-11-27T10:00:00.250'), '2026-11-27T10:00:00.250Z');
+        assert.equal(parseRadarUtc('2026-11-26T08:00:00'), '2026-11-26T08:00:00.000Z');
+    });
+
+    it('keeps an explicit zone, and gives null for junk', () => {
+        assert.equal(parseRadarUtc('2026-11-27T10:00:00+02:00'), '2026-11-27T08:00:00.000Z');
+        assert.equal(parseRadarUtc(''), null);
+        assert.equal(parseRadarUtc('not a date'), null);
+        assert.equal(parseRadarUtc(undefined), null);
+    });
+});
+
+describe('isSameOrganization', () => {
+    it('matches names that differ only in legal form or punctuation', () => {
+        assert.equal(isSameOrganization('Charter Communications Inc', 'Charter Communications LLC'), true);
+        assert.equal(isSameOrganization('Example Net, Ltd.', 'EXAMPLE NET'), true);
+    });
+
+    it('keeps different organizations and missing names apart', () => {
+        assert.equal(isSameOrganization('Example Transit Ltd', 'Sample Access Networks'), false);
+        assert.equal(isSameOrganization(null, null), false);
+        assert.equal(isSameOrganization('', 'Inc'), false);
+    });
+});
+
+describe('notableHijacks', () => {
+    const names = orgNames(asnInfo);
+
+    it('keeps confident, widely seen hijacks', () => {
+        assert.deepEqual(notableHijacks([hijackRow()], names).map((e) => e.id), [900001]);
+    });
+
+    it('drops low confidence, few peers and Radar-tagged siblings', () => {
+        assert.equal(HIJACK_THRESHOLDS.minConfidence, 12);
+        assert.equal(HIJACK_THRESHOLDS.minPeers, 10);
+        const rows = [
+            hijackRow({ id: 1, confidence_score: 11 }),
+            hijackRow({ id: 2, peer_ip_count: 9 }),
+            hijackRow({ id: 3, tags: [{ name: 'asrel_sibling_origins', score: -4 }] }),
+        ];
+        assert.deepEqual(notableHijacks(rows, names), []);
+    });
+
+    it('drops a pair whose org names are one organization', () => {
+        const siblings = orgNames([
+            { asn: 64501, org_name: 'Charter Communications Inc' },
+            { asn: 64502, org_name: 'Charter Communications LLC' },
+        ]);
+        assert.deepEqual(notableHijacks([hijackRow()], siblings), []);
+    });
+
+    it('dedupes per hijacker + prefix set, keeping the most-seen row', () => {
+        const rows = [
+            hijackRow({ id: 1, peer_ip_count: 12, prefixes: ['192.0.2.0/24', '198.51.100.0/24'] }),
+            hijackRow({ id: 2, peer_ip_count: 30, prefixes: ['198.51.100.0/24', '192.0.2.0/24'] }),
+            hijackRow({ id: 3, peer_ip_count: 15, prefixes: ['203.0.113.0/24'] }),
+            hijackRow({ id: 4, peer_ip_count: 40, hijacker_asn: 64503, prefixes: ['192.0.2.0/24', '198.51.100.0/24'] }),
+        ];
+        assert.deepEqual(notableHijacks(rows, names).map((e) => e.id), [4, 2, 3]);
+    });
+});
+
+describe('normalizeHijack', () => {
+    const names = orgNames(asnInfo);
+
+    it("maps an ended hijack onto the feed's event shape", () => {
+        assert.deepEqual(normalizeHijack(hijackRow(), names), {
+            kind: 'hijack',
+            id: 'h-900001',
+            startDate: '2026-11-27T10:00:00.250Z',
+            endDate: '2026-11-27T10:10:00.250Z',
+            locations: ['DE'],
+            asns: [{ asn: 64502, name: 'Sample Access Networks' }],
+            origins: [],
+            cause: null,
+            level: null,
+            description: null,
+            scope: null,
+            linkedUrl: null,
+            hijacker: { asn: 64501, name: 'Example Transit Ltd' },
+            prefixes: ['192.0.2.0/24'],
+            prefixCount: 1,
+            peers: 20,
+        });
+    });
+
+    it('is ongoing only with prefixes still announced and not stale', () => {
+        assert.equal(normalizeHijack(hijackRow({ on_going_count: 1 }), names).endDate, null);
+        assert.equal(normalizeHijack(hijackRow({ on_going_count: 1, is_stale: true }), names).endDate,
+            '2026-11-27T10:10:00.250Z');
+    });
+
+    it('lists distinct victim countries and ASNs, dropping malformed codes', () => {
+        const event = normalizeHijack(hijackRow({
+            victim_asns: [64502, 64503, 64502],
+            victim_countries: ['DE', 'FR', 'DE', 'null', ''],
+            prefixes: ['192.0.2.0/24', '198.51.100.0/24'],
+        }), names);
+        assert.deepEqual(event.locations, ['DE', 'FR']);
+        assert.deepEqual(event.asns.map((a) => a.asn), [64502, 64503]);
+        assert.deepEqual(event.prefixes, ['192.0.2.0/24', '198.51.100.0/24']);
+        assert.equal(event.prefixCount, 2);
+    });
+
+    it('shows the first 3 distinct prefixes in order: IPv4 numerically, then IPv6, junk last', () => {
+        const event = normalizeHijack(hijackRow({
+            prefixes: ['2001:db8::/32', 'junk', '198.51.100.0/24', '10.0.0.0/8', '9.0.0.0/8', '10.0.0.0/8', '10.0.0.0/16'],
+        }), names);
+        assert.deepEqual(event.prefixes, ['9.0.0.0/8', '10.0.0.0/8', '10.0.0.0/16']);
+        assert.equal(event.prefixCount, 6);
+        const tail = normalizeHijack(hijackRow({ prefixes: ['zz', '2001:db8::/48', 'aa', '192.0.2.0/24'] }), names);
+        assert.deepEqual(tail.prefixes, ['192.0.2.0/24', '2001:db8::/48', 'aa']);
+        assert.equal(tail.prefixCount, 4);
+    });
+
+    it('carries the peer count, 0 when Radar leaves it out', () => {
+        assert.equal(normalizeHijack(hijackRow({ peer_ip_count: 13 }), names).peers, 13);
+        assert.equal(normalizeHijack(hijackRow({ peer_ip_count: undefined }), names).peers, 0);
+        assert.deepEqual(normalizeHijack(hijackRow({ prefixes: undefined }), names).prefixes, []);
+    });
+
+    it('leaves names null when asn_info lacks the AS', () => {
+        const event = normalizeHijack(hijackRow({ hijacker_asn: 64999, victim_asns: [64998] }));
+        assert.deepEqual(event.hijacker, { asn: 64999, name: null });
+        assert.deepEqual(event.asns, [{ asn: 64998, name: null }]);
+    });
+});
+
+describe('normalizeHijacks', () => {
+    it('keeps the 5 most-seen notable hijacks of a result', () => {
+        const events = Array.from({ length: 8 }, (_, i) => hijackRow({
+            id: i + 1,
+            peer_ip_count: 10 + i,
+            prefixes: [`10.${i}.0.0/16`],
+        }));
+        events.push(hijackRow({ id: 99, peer_ip_count: 500, confidence_score: 8 }));
+        const body = normalizeHijacks({ asn_info: asnInfo, events });
+        assert.deepEqual(body.map((e) => e.id), ['h-8', 'h-7', 'h-6', 'h-5', 'h-4']);
+    });
+
+    it('skips a row without a readable start', () => {
+        const events = [hijackRow({ id: 1, min_hijack_ts: 'junk', peer_ip_count: 90 }), hijackRow({ id: 2, prefixes: ['10.0.0.0/8'] })];
+        assert.deepEqual(normalizeHijacks({ asn_info: asnInfo, events }).map((e) => e.id), ['h-2']);
+    });
+
+    it('handles a missing result', () => {
+        assert.deepEqual(normalizeHijacks(undefined), []);
+    });
+});
+
+describe('mergeEvents with hijacks', () => {
+    it('orders hijacks among the other kinds and never dedupes them', () => {
+        const outage = normalizeOutages([{
+            ...outageFixture,
+            id: 'de',
+            locationsDetails: [{ name: 'Germany', code: 'DE' }],
+            startDate: '2026-11-27T10:00:00Z',
+            endDate: '2026-11-27T12:00:00Z',
+        }]);
+        const anomaly = normalizeAnomalies([{
+            ...anomalyFixture, uuid: 'older', startDate: '2026-11-20T00:00:00Z',
+        }]);
+        const names = orgNames(asnInfo);
+        const ended = normalizeHijack(hijackRow({ id: 1, min_hijack_ts: '2026-11-27T11:00:00' }), names);
+        const ongoing = normalizeHijack(hijackRow({ id: 2, on_going_count: 1, min_hijack_ts: '2026-11-21T00:00:00' }), names);
+        const merged = mergeEvents(outage, anomaly, [ended, ongoing]);
+        assert.deepEqual(merged.map((e) => e.id), ['h-2', 'h-1', 'o-de', 'a-older']);
+    });
+
+    it('keeps a hijack whose victims carry no country', () => {
+        const event = normalizeHijack(hijackRow({ victim_countries: [] }), orgNames(asnInfo));
+        assert.deepEqual(mergeEvents([], [], [event]).map((e) => e.id), ['h-900001']);
     });
 });

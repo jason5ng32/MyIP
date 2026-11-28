@@ -325,13 +325,15 @@ const fetchCountryTraffic = async (query) => {
     return { trafficMatrix: buildTrafficMatrix(json?.result?.serie_0) };
 };
 
-// -- view: outages — global internet outage feed for the Pulse panel -------
+// -- view: outages — global internet disruption feed for the Pulse panel ---
 
-// Merges two Radar sources into one recent-events list:
+// Merges three Radar sources into one recent-events list:
 //   - /radar/annotations/outages   (manually verified outages, with a cause)
 //   - /radar/traffic_anomalies     (auto-detected drops, all statuses)
+//   - /radar/bgp/hijacks/events    (BGP hijack detections, the notable few)
 // A verified anomaly is often promoted to an outage entry for the same event,
-// so anomalies that match an outage's subject and start time are dropped.
+// so anomalies that match an outage's subject and start time are dropped;
+// hijacks are never matched against either.
 // A subject is a location, an ASN, or an origin (a cloud region such as
 // "Google Cloud europe-west2"); an event with none of them and no text has
 // nothing to show and is dropped too (Radar files bare stub annotations).
@@ -342,9 +344,8 @@ const MAX_EVENTS = 30;
 // (location, ASN or origin) and start within this window of each other.
 const DEDUPE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-// Both kinds normalize to one flat shape; anomaly-only fields stay null on
-// outages and vice versa. `endDate: null` means the event is still ongoing.
-// Exported for tests.
+// All kinds normalize to one flat shape; kind-only fields stay null on the
+// others. `endDate: null` means the event is still ongoing. Exported for tests.
 export const normalizeOutages = (annotations) => annotations.map((entry) => ({
     kind: 'outage',
     id: `o-${entry.id}`,
@@ -387,10 +388,130 @@ export const normalizeAnomalies = (anomalies) => anomalies
         linkedUrl: null,
     }));
 
-const hasContent = (event) => event.locations.length > 0 || event.asns.length > 0
-    || event.origins.length > 0 || Boolean(event.description || event.scope);
+// Hijacks: the outages' window, at most 5 of the most-seen notable ones,
+// each listing up to 3 of its prefixes. One page holds a 30-day window at
+// the confidence floor (a few hundred rows); a longer one is marked partial.
+const HIJACK_LIMIT = 5;
+const HIJACK_PREFIXES_SHOWN = 3;
+const HIJACK_PAGE = 1000;
 
-export const mergeEvents = (outages, anomalies) => {
+// Notable thresholds: confidence (Radar's bands: 8+ high), how many
+// route-collector peers saw it, and no sibling pair — two ASes of one
+// organization trading a prefix is not a hijack. Radar tags some siblings
+// (asrel_sibling_origins); others only show in the org names (Charter
+// Communications Inc / LLC).
+export const HIJACK_THRESHOLDS = Object.freeze({
+    minConfidence: 12,
+    minPeers: 10,
+});
+const SIBLING_TAG = 'asrel_sibling_origins';
+
+// Legal-form words dropped from the end of an org name before comparing.
+const LEGAL_FORMS = new Set([
+    'inc', 'incorporated', 'llc', 'ltd', 'limited', 'ltda', 'corp', 'corporation', 'co',
+    'company', 'gmbh', 'ag', 'sa', 'sas', 'sarl', 'srl', 'spa', 'sl', 'bv', 'nv', 'plc',
+    'pty', 'lp', 'llp', 'ab', 'oy', 'as', 'kk', 'jsc', 'pjsc', 'ooo', 'sro', 'kft',
+]);
+const orgKey = (name) => {
+    const words = String(name || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ');
+    while (words.length > 1 && LEGAL_FORMS.has(words.at(-1))) words.pop();
+    return words.join(' ');
+};
+
+// Same organization by name once legal forms are dropped. Exported for tests.
+export const isSameOrganization = (a, b) => {
+    const keyA = orgKey(a);
+    return keyA !== '' && keyA === orgKey(b);
+};
+
+// Radar's BGP timestamps are UTC without a zone designator. → ISO string,
+// or null when unparseable. Exported for tests.
+export const parseRadarUtc = (ts) => {
+    if (typeof ts !== 'string' || !ts) return null;
+    const ms = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(ts) ? ts : `${ts}Z`);
+    return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+};
+
+// ASN → org name from a BGP result's asn_info. Exported for tests.
+export const orgNames = (asnInfo) => new Map((asnInfo || []).map((row) => [Number(row?.asn), row?.org_name || null]));
+
+const isNotableHijack = (e, names) => (e?.confidence_score ?? 0) >= HIJACK_THRESHOLDS.minConfidence
+    && (e?.peer_ip_count ?? 0) >= HIJACK_THRESHOLDS.minPeers
+    && !(e?.tags || []).some((tag) => tag?.name === SIBLING_TAG)
+    && !(e?.victim_asns || []).some((victim) =>
+        isSameOrganization(names.get(Number(e.hijacker_asn)), names.get(Number(victim))));
+
+// Notable hijacks, one per hijacker + prefix set (Radar files one row per
+// observation, so one event often shows up more than once), the most-seen
+// row kept, most-seen first. Exported for tests.
+export const notableHijacks = (events, names = new Map()) => {
+    const byKey = new Map();
+    for (const row of (events || []).filter((e) => isNotableHijack(e, names))) {
+        const key = `${row.hijacker_asn}|${[...(row.prefixes || [])].sort().join(',')}`;
+        const kept = byKey.get(key);
+        if (!kept || row.peer_ip_count > kept.peer_ip_count) byKey.set(key, row);
+    }
+    return [...byKey.values()].sort((a, b) => b.peer_ip_count - a.peer_ip_count);
+};
+
+// Prefix order: IPv4 before IPv6, then by network address and length;
+// unparseable strings last, lexically.
+const comparePrefixes = (a, b) => {
+    const pa = parseCidr(a);
+    const pb = parseCidr(b);
+    if (pa && !pb) return -1;
+    if (!pa && pb) return 1;
+    if (!pa) return a < b ? -1 : a > b ? 1 : 0;
+    if (pa.family !== pb.family) return pa.family - pb.family;
+    if (pa.network !== pb.network) return pa.network < pb.network ? -1 : 1;
+    return pa.prefix - pb.prefix;
+};
+
+// One hijack in the feed's shape: the victims are its subject; the announcing
+// AS, the first prefixes in order, their total and the peers that saw it feed
+// the frontend's description sentence. Ongoing while it has prefixes still
+// announced and Radar has not marked it stale; it ends at the last message.
+// Exported for tests.
+export const normalizeHijack = (e, names = new Map()) => {
+    const hijacker = Number(e.hijacker_asn);
+    const ongoing = (e.on_going_count ?? 0) > 0 && !e.is_stale;
+    const prefixes = [...new Set((e.prefixes || []).filter((p) => typeof p === 'string'))].sort(comparePrefixes);
+    return {
+        kind: 'hijack',
+        id: `h-${e.id}`,
+        startDate: parseRadarUtc(e.min_hijack_ts),
+        endDate: ongoing ? null : parseRadarUtc(e.max_msg_ts || e.max_hijack_ts),
+        locations: [...new Set((e.victim_countries || [])
+            .filter((code) => /^[A-Za-z]{2}$/.test(code))
+            .map((code) => code.toUpperCase()))],
+        asns: [...new Set((e.victim_asns || []).map(Number))]
+            .map((asn) => ({ asn, name: names.get(asn) ?? null })),
+        origins: [],
+        cause: null,
+        level: null,
+        description: null,
+        scope: null,
+        linkedUrl: null,
+        hijacker: { asn: hijacker, name: names.get(hijacker) ?? null },
+        prefixes: prefixes.slice(0, HIJACK_PREFIXES_SHOWN),
+        prefixCount: prefixes.length,
+        peers: e.peer_ip_count ?? 0,
+    };
+};
+
+// A Radar hijack result → the notable few, normalized. Exported for tests.
+export const normalizeHijacks = (result) => {
+    const names = orgNames(result?.asn_info);
+    return notableHijacks(result?.events, names)
+        .map((e) => normalizeHijack(e, names))
+        .filter((event) => event.startDate)
+        .slice(0, HIJACK_LIMIT);
+};
+
+const hasContent = (event) => event.locations.length > 0 || event.asns.length > 0
+    || event.origins.length > 0 || Boolean(event.description || event.scope || event.hijacker);
+
+export const mergeEvents = (outages, anomalies, hijacks = []) => {
     const isDuplicate = (anomaly) => outages.some((outage) => {
         const sharesSubject = anomaly.locations.some((code) => outage.locations.includes(code))
             || anomaly.asns.some((a) => outage.asns.some((o) => o.asn === a.asn))
@@ -401,7 +522,7 @@ export const mergeEvents = (outages, anomalies) => {
     // Two-level order, consumed by the frontend as-is: ongoing events first
     // (endDate null), ended ones after, newest-first inside each group. The
     // cap then favors ongoing events by construction.
-    return [...outages, ...anomalies.filter((anomaly) => !isDuplicate(anomaly))]
+    return [...outages, ...anomalies.filter((anomaly) => !isDuplicate(anomaly)), ...hijacks]
         .filter(hasContent)
         .sort((a, b) => {
             const aOngoing = a.endDate === null;
@@ -412,8 +533,9 @@ export const mergeEvents = (outages, anomalies) => {
         .slice(0, MAX_EVENTS);
 };
 
-// The two Radar sources, each fetched and normalized on its own. Cold Radar
-// queries take 7–21 s, so each call is allowed 30 s.
+// The three Radar sources, each fetched and normalized on its own. Cold
+// Radar queries take 7–21 s, so each call is allowed 30 s. A hijack page cut
+// short may miss the most-seen rows: its events are kept but marked partial.
 const OUTAGE_FETCH_TIMEOUT_MS = 30 * 1000;
 const OUTAGE_SOURCES = {
     outages: async () => normalizeOutages((await fetchFromCloudflare(
@@ -422,17 +544,26 @@ const OUTAGE_SOURCES = {
     anomalies: async () => normalizeAnomalies((await fetchFromCloudflare(
         `/radar/traffic_anomalies?dateRange=${DATE_RANGE}&limit=100`,
         { timeoutMs: OUTAGE_FETCH_TIMEOUT_MS }))?.result?.trafficAnomalies || []),
+    hijacks: async () => {
+        const json = await fetchFromCloudflare(`/radar/bgp/hijacks/events?dateRange=${DATE_RANGE}`
+            + `&minConfidence=${HIJACK_THRESHOLDS.minConfidence}&per_page=${HIJACK_PAGE}`,
+        { timeoutMs: OUTAGE_FETCH_TIMEOUT_MS });
+        const events = normalizeHijacks(json?.result);
+        const truncated = (json?.result_info?.total_count ?? 0) > (json?.result?.events?.length ?? 0);
+        return truncated ? markPartial(events) : events;
+    },
 };
 
 // In-memory outage feed. Each source keeps its last successful events; a
 // refresh updates whichever sources answered and re-merges. Ready once any
-// source has answered; partial (not edge-cached) while one never has. Both
-// failing in one refresh throws and leaves the payload as it was. Refreshes
-// are single-flight: callers during one share its promise. read() answers
-// from memory, refreshing first when it is empty.
+// source has answered; partial (not edge-cached) while one never has, or
+// while one's kept events are marked partial. All failing in one refresh
+// throws and leaves the payload as it was. Refreshes are single-flight:
+// callers during one share its promise. read() answers from memory,
+// refreshing first when it is empty.
 // `loadSource(name) → events[]` is injectable for tests. Exported for tests.
 export const createOutageFeed = (loadSource = (name) => OUTAGE_SOURCES[name]()) => {
-    const kept = { outages: null, anomalies: null };
+    const kept = { outages: null, anomalies: null, hijacks: null };
     let payload = null;
     let inFlight = null;
 
@@ -445,13 +576,14 @@ export const createOutageFeed = (loadSource = (name) => OUTAGE_SOURCES[name]()) 
             else failed.push({ name: names[i], reason: result.reason });
         });
         if (failed.length === names.length) {
-            throw failed[0].reason instanceof Error ? failed[0].reason : new Error('both Radar sources failed');
+            throw failed[0].reason instanceof Error ? failed[0].reason : new Error('every Radar source failed');
         }
-        if (failed.length > 0) {
-            logger.warn({ err: failed[0].reason, source: failed[0].name }, 'cf-radar: one outage source failed');
+        for (const { name, reason } of failed) {
+            logger.warn({ err: reason, source: name }, 'cf-radar: one outage source failed');
         }
-        const body = { events: mergeEvents(kept.outages || [], kept.anomalies || []) };
-        payload = names.every((name) => kept[name]) ? body : markPartial(body);
+        const body = { events: mergeEvents(kept.outages || [], kept.anomalies || [], kept.hijacks || []) };
+        const complete = names.every((name) => kept[name] && isCompleteRadarAnswer(kept[name]));
+        payload = complete ? body : markPartial(body);
         return payload;
     };
 

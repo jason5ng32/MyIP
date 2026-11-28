@@ -37,8 +37,12 @@ fetch function — new Radar data is a view function plus a registry row,
 never a new route. `outages` is served from a 30-minute in-memory poll
 (cold Radar queries outrun the request timeout), started at boot with a
 Radar key, outside the boot window, and filled on demand by a request that
-finds it empty; each source keeps its last good answer, partial until both
-have answered once. `api/data/` holds contributor-editable static config
+finds it empty. It merges three sources — outage annotations, traffic
+anomalies and BGP hijacks (all three over the same 30 days; hijacks cut to
+the notable ones by `HIJACK_THRESHOLDS`, sibling pairs dropped, at most the
+5 most-seen, each with its first 3 prefixes, their total and its peer
+count) — each keeping its last good answer, partial until all three have answered once
+(or while the kept hijack page was truncated). `api/data/` holds contributor-editable static config
 consumed by handlers — currently `dns-resolvers.js`, the country-annotated
 resolver list behind `dns-resolver` (gated by
 `tests/dns-resolvers-data.test.js`).
