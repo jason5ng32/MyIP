@@ -2518,6 +2518,28 @@
         }
       },
       {
+        "type": "improve",
+        "change": {
+          "en": "Service Status now covers more services",
+          "zh": "「服务可用性」增加了更多的服务",
+          "zh-TW": "「服務可用性」增加了更多的服務",
+          "fr": "L’état des services couvre désormais davantage de services",
+          "ru": "В «Состоянии сервисов» стало больше сервисов",
+          "pt-BR": "O Status dos serviços agora cobre mais serviços"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Earth Online now shows route hijacks around the world",
+          "zh": "「地球在线」可以看到全球的路由劫持信息",
+          "zh-TW": "「地球線上」可以看到全球的路由劫持資訊",
+          "fr": "La Terre en ligne affiche désormais les détournements de route dans le monde entier",
+          "ru": "В «Земле онлайн» теперь видны перехваты маршрутов по всему миру",
+          "pt-BR": "O Earth Online agora mostra sequestros de rota no mundo todo"
+        }
+      },
+      {
         "type": "fix",
         "change": {
           "en": "Fixed some issues",

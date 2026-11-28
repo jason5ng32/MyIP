@@ -1,5 +1,5 @@
 <template>
-    <!-- Sheet: status composer → latest events → outage feed → per-country share + mix. -->
+    <!-- Sheet: status composer → latest events → internet disruptions → per-country share + mix. -->
     <Sheet :open="isOpen" @update:open="onOpenChange">
         <SheetContent side="right" :title="t('nav.pulse.title')"
             class="flex w-full max-w-full flex-col gap-0 p-0 md:w-125 md:max-w-125">
@@ -126,9 +126,9 @@
                     </p>
                 </section>
 
-                <!-- Global outage broadcast (/api/cfradar?view=outages); collapses to
-                    nothing when empty. Its leading separator drops when the
-                    social sections above it are absent. -->
+                <!-- Global internet disruptions: common-services summary + event
+                    feed; collapses to nothing when both fail. Its leading
+                    separator drops when the social sections above it are absent. -->
                 <PulseOutages :leading-separator="hasPulseBackend" />
 
                 <!-- Per-country share + status mix. Two states only: the first
@@ -213,7 +213,7 @@
 
 <script setup>
 // Lazy Sheet body for "Earth Online" (Pulse.vue): status composer, latest
-// events feed, global outage broadcast, and per-country visitor map/ranking.
+// events feed, global internet disruptions, and per-country visitor map/ranking.
 // POST <PULSE_BEACON_URL>/status on pick; GET <PULSE_BEACON_URL>/stats on
 // open and after a send — uncached end to end.
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';

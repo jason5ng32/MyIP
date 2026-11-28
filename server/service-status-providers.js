@@ -23,10 +23,16 @@
 export const STATUS_PROVIDERS = [
     { id: 'claude', name: 'Claude', api: 'https://status.claude.com', page: 'https://status.claude.com' },
     { id: 'chatgpt', name: 'ChatGPT', api: 'https://status.openai.com', page: 'https://status.openai.com', platform: 'incident.io' },
+    { id: 'mistral', name: 'Mistral AI', api: 'https://status.mistral.ai', page: 'https://status.mistral.ai' },
     { id: 'cursor', name: 'Cursor', api: 'https://status.cursor.com', page: 'https://status.cursor.com' },
+    { id: 'lovable', name: 'Lovable', api: 'https://status.lovable.dev', page: 'https://status.lovable.dev', platform: 'incident.io' },
+    { id: 'bolt', name: 'Bolt', api: 'https://status.bolt.new', page: 'https://status.bolt.new', platform: 'incident.io' },
+    { id: 'v0', name: 'v0', api: 'https://v0-status.com', page: 'https://v0-status.com', platform: 'incident.io' },
+    { id: 'replit', name: 'Replit', api: 'https://status.replit.com', page: 'https://status.replit.com' },
     // exclude: drop GitHub's "Visit … for more information" placeholder row.
     { id: 'github', name: 'GitHub', api: 'https://www.githubstatus.com', page: 'https://www.githubstatus.com', components: { exclude: ['0l2p9nhqnxpd'] } },
     { id: 'elevenlabs', name: 'ElevenLabs', api: 'https://status.elevenlabs.io', page: 'https://status.elevenlabs.io', platform: 'incident.io' },
+    { id: 'runway', name: 'Runway', api: 'https://status.runwayml.com', page: 'https://status.runwayml.com' },
     // The continent groups roll up every re-routed PoP, so CF's page indicator
     // is permanently major: list products instead and light the card from them.
     {
@@ -50,7 +56,13 @@ export const STATUS_PROVIDERS = [
     { id: 'vercel', name: 'Vercel', api: 'https://www.vercel-status.com', page: 'https://www.vercel-status.com' },
     { id: 'netlify', name: 'Netlify', api: 'https://www.netlifystatus.com', page: 'https://www.netlifystatus.com' },
     { id: 'render', name: 'Render', api: 'https://status.render.com', page: 'https://status.render.com' },
+    // The structure folds Fly's 18 regions and 12 Postgres planes into one row each.
+    { id: 'flyio', name: 'Fly.io', api: 'https://status.flyio.net', page: 'https://status.flyio.net', platform: 'incident.io' },
     { id: 'supabase', name: 'Supabase', api: 'https://status.supabase.com', page: 'https://status.supabase.com', platform: 'incident.io' },
+    { id: 'planetscale', name: 'PlanetScale', api: 'https://www.planetscalestatus.com', page: 'https://www.planetscalestatus.com', platform: 'incident.io' },
+    { id: 'clerk', name: 'Clerk', api: 'https://status.clerk.com', page: 'https://status.clerk.com', platform: 'incident.io' },
+    // status.resend.com only redirects here.
+    { id: 'resend', name: 'Resend', api: 'https://resend-status.com', page: 'https://resend-status.com', platform: 'incident.io' },
     { id: 'discord', name: 'Discord', api: 'https://discordstatus.com', page: 'https://discordstatus.com' },
     { id: 'figma', name: 'Figma', api: 'https://status.figma.com', page: 'https://status.figma.com' },
     { id: 'linear', name: 'Linear', api: 'https://linearstatus.com', page: 'https://linearstatus.com', platform: 'incident.io' },

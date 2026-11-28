@@ -150,6 +150,28 @@ function incidentTimestamp(incident) {
     return Number.isNaN(ms) ? 0 : ms;
 }
 
+// Incident statuses that mean nothing is reported as wrong now: done
+// (Statuspage `resolved` / `postmortem`, maintenance `completed`) or not yet
+// begun (maintenance `scheduled`). The vocabulary incidentStatusTone() in
+// frontend/utils/features/service-status-tone.js maps.
+const NOT_OPEN_STATUSES = new Set(['resolved', 'postmortem', 'completed', 'scheduled']);
+
+// Newest start among the incidents still open → ISO string, or null when
+// none is open or none carries a readable start.
+export const latestOpenIncidentAt = (incidents) => {
+    const starts = (Array.isArray(incidents) ? incidents : [])
+        .filter((i) => !NOT_OPEN_STATUSES.has(i?.status))
+        .map((i) => Date.parse(i?.startedAt ?? ''))
+        .filter(Number.isFinite);
+    return starts.length ? new Date(Math.max(...starts)).toISOString() : null;
+};
+
+// One provider's overview row: its status light and when its latest open
+// incident began, without the components / incidents arrays.
+export const overviewEntry = ({ id, name, page, indicator, incidents }) => ({
+    id, name, page, indicator, latestIssueAt: latestOpenIncidentAt(incidents),
+});
+
 // Combine one provider's config with its (possibly null) summary + incidents
 // payloads into the shape the frontend consumes. Pure: a null payload (failed
 // fetch) degrades gracefully — normalizeSummary(null) → indicator 'unknown'

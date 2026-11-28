@@ -669,6 +669,7 @@ describe('cf-radar handler', () => {
             assert.deepEqual(logged, ['cf-radar view failed']);
             assert.deepEqual(asked.sort(), [
                 '/client/v4/radar/annotations/outages',
+                '/client/v4/radar/bgp/hijacks/events',
                 '/client/v4/radar/traffic_anomalies',
             ]);
         } finally {
