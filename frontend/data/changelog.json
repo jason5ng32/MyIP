@@ -2518,6 +2518,17 @@
         }
       },
       {
+        "type": "improve",
+        "change": {
+          "en": "Service Status now covers more services",
+          "zh": "「服务可用性」增加了更多的服务",
+          "zh-TW": "「服務可用性」增加了更多的服務",
+          "fr": "L’état des services couvre désormais davantage de services",
+          "ru": "В «Состоянии сервисов» стало больше сервисов",
+          "pt-BR": "O Status dos serviços agora cobre mais serviços"
+        }
+      },
+      {
         "type": "fix",
         "change": {
           "en": "Fixed some issues",

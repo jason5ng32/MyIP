@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import {
     normalizeSummary, normalizeIncidents, assembleProvider,
     componentsFromStructure, indicatorFromComponents,
+    latestOpenIncidentAt, overviewEntry,
 } from '../server/service-status-transform.js';
 import {
     indicatorToTone, componentStatusToTone, impactLevel, incidentStatusTone,
@@ -199,6 +200,50 @@ describe('indicatorFromComponents', () => {
     it('is "unknown" for an empty list', () => {
         assert.equal(indicatorFromComponents([]), 'unknown');
         assert.equal(indicatorFromComponents(null), 'unknown');
+    });
+});
+
+describe('latestOpenIncidentAt', () => {
+    const incident = (status, startedAt) => ({ id: startedAt, name: 'I', status, impact: 'minor', startedAt, url: null });
+
+    it('is the newest start among open incidents, whatever the list order', () => {
+        assert.equal(latestOpenIncidentAt([
+            incident('monitoring', '2026-11-20T08:00:00Z'),
+            incident('investigating', '2026-11-27T09:30:00.000Z'),
+            incident('identified', '2026-11-25T00:00:00Z'),
+        ]), '2026-11-27T09:30:00.000Z');
+    });
+
+    it('skips resolved, postmortem, completed and scheduled incidents', () => {
+        assert.equal(latestOpenIncidentAt([
+            incident('resolved', '2026-11-28T00:00:00Z'),
+            incident('postmortem', '2026-11-27T00:00:00Z'),
+            incident('completed', '2026-11-26T00:00:00Z'),
+            incident('scheduled', '2026-12-01T00:00:00Z'),
+            incident('in_progress', '2026-11-20T00:00:00+02:00'),
+        ]), '2026-11-19T22:00:00.000Z');
+    });
+
+    it('is null with no open incident or no readable start', () => {
+        assert.equal(latestOpenIncidentAt([incident('resolved', '2026-11-28T00:00:00Z')]), null);
+        assert.equal(latestOpenIncidentAt([incident('investigating', null), incident('monitoring', 'junk')]), null);
+        assert.equal(latestOpenIncidentAt([]), null);
+        assert.equal(latestOpenIncidentAt(undefined), null);
+    });
+});
+
+describe('overviewEntry', () => {
+    it('keeps the status light, adds latestIssueAt and drops the detail arrays', () => {
+        const provider = {
+            id: 'p', name: 'P', page: 'https://status.example.com', indicator: 'minor',
+            components: [{ name: 'API', status: 'degraded_performance' }],
+            incidents: [{ id: 'x', name: 'Slow', status: 'investigating', impact: 'minor', startedAt: '2026-11-28T01:00:00Z', url: null }],
+        };
+        assert.deepEqual(overviewEntry(provider), {
+            id: 'p', name: 'P', page: 'https://status.example.com', indicator: 'minor',
+            latestIssueAt: '2026-11-28T01:00:00.000Z',
+        });
+        assert.equal(overviewEntry({ ...provider, incidents: [] }).latestIssueAt, null);
     });
 });
 

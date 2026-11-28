@@ -7,7 +7,8 @@
 // keeps the initial page load light: the detail (sub-services + incidents) is
 // fetched only when a user expands a provider card.
 //
-//   default        GET /api/service-status         → overview (status per provider)
+//   default        GET /api/service-status         → overview (status light + latest open
+//                                                    incident start per provider)
 //   detailHandler  GET /api/service-status/detail  → one provider's sub-services + incidents
 //
 // The detail handler's `id` query param is whitelisted by
@@ -15,7 +16,8 @@
 
 import { getServiceStatusOverview, getProviderDetail } from '../server/service-status-store.js';
 
-// Overview: every provider's status light, no heavy detail arrays.
+// Overview: every provider's status light and latest open incident start,
+// no heavy detail arrays.
 export default async (req, res) => {
     res.json(getServiceStatusOverview());
 };

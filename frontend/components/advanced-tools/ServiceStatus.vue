@@ -7,9 +7,9 @@
     <!-- Top note -->
     <p class="text-sm text-muted-foreground leading-relaxed">{{ t('serviceStatus.Note') }}</p>
 
-    <!-- Provider cards in two groups: reporting issues (most severe first),
-         then operational (status unavailable last); an empty group is not
-         rendered. Built from the static list, so a failed fetch puts every
+    <!-- Provider cards in two groups: reporting issues (latest open
+         incident first), then operational (by name, status unavailable
+         last); an empty group is not rendered. Built from the static list, so a failed fetch puts every
          card in the operational group as "status unavailable" rather than
          removing cards. -->
     <section v-for="g in cardGroups" :key="g.id" class="space-y-3">
@@ -199,23 +199,33 @@ const store = useMainStore();
 const isMobile = computed(() => store.isMobile);
 const { textClass } = useStatusTone();
 
-// Static provider list — drives the always-visible cards. Brand icons from the
-// iconify `ri` (Remix Icon) set, matching the Connectivity section. Cloudflare
-// reuses the generic cloud glyph; providers with no reliable `ri` brand glyph
-// are left null and fall back to a first-letter tile.
+// Static provider list — drives the always-visible cards. Brand icons are
+// monochrome iconify glyphs (`ri`, else `simple-icons` / `bxl`); providers
+// with no monochrome brand glyph are left null and fall back to a
+// first-letter tile.
 const PROVIDERS = [
   { id: 'claude', name: 'Claude', icon: 'ri:claude-line' },
   { id: 'chatgpt', name: 'ChatGPT', icon: 'ri:openai-line' },
+  { id: 'mistral', name: 'Mistral AI', icon: 'simple-icons:mistralai' },
   { id: 'cursor', name: 'Cursor', icon: 'simple-icons:cursor' },
+  { id: 'lovable', name: 'Lovable', icon: 'bxl:lovable' },
+  { id: 'bolt', name: 'Bolt', icon: null },
+  { id: 'v0', name: 'v0', icon: 'simple-icons:v0' },
+  { id: 'replit', name: 'Replit', icon: 'simple-icons:replit' },
   { id: 'notion', name: 'Notion', icon: 'ri:notion-line' },
   { id: 'github', name: 'GitHub', icon: 'ri:github-line' },
   { id: 'cloudflare', name: 'Cloudflare', icon: 'simple-icons:cloudflare' },
   { id: 'elevenlabs', name: 'ElevenLabs', icon: 'simple-icons:elevenlabs' },
+  { id: 'runway', name: 'Runway', icon: null },
   { id: 'groq', name: 'Groq', icon: 'bxl:groq-ai' },
   { id: 'vercel', name: 'Vercel', icon: 'simple-icons:vercel' },
   { id: 'netlify', name: 'Netlify', icon: 'simple-icons:netlify' },
   { id: 'render', name: 'Render', icon: 'simple-icons:render' },
+  { id: 'flyio', name: 'Fly.io', icon: 'simple-icons:flydotio' },
   { id: 'supabase', name: 'Supabase', icon: 'simple-icons:supabase' },
+  { id: 'planetscale', name: 'PlanetScale', icon: 'simple-icons:planetscale' },
+  { id: 'clerk', name: 'Clerk', icon: 'simple-icons:clerk' },
+  { id: 'resend', name: 'Resend', icon: 'simple-icons:resend' },
   { id: 'discord', name: 'Discord', icon: 'simple-icons:discord' },
   { id: 'figma', name: 'Figma', icon: 'simple-icons:figma' },
   { id: 'linear', name: 'Linear', icon: 'simple-icons:linear' },
@@ -253,7 +263,7 @@ const fetchFailed = ref(false);
 // Deliberately NOT the backend snapshot's updatedAt — see the template comment.
 const lastRefreshedAt = ref(null);
 
-// id → { indicator, page } from the overview fetch.
+// id → { indicator, page, latestIssueAt } from the overview fetch.
 const statusById = reactive({});
 // Per-provider UI / detail-fetch state.
 const openState = reactive({});   // id → bool (expanded)
@@ -266,13 +276,12 @@ const effectiveIndicator = (p) =>
   (fetchFailed.value ? 'unknown' : statusById[p.id]?.indicator) || 'unknown';
 const indicatorTone = (p) => indicatorToTone(effectiveIndicator(p));
 
-// The two card groups (utils/features/service-status-groups.js), empty ones
-// dropped. While loading or after a failed fetch no status is known, so the
-// operational group shows untitled.
+// The two card groups (utils/features/service-status-groups.js owns their
+// order), empty ones dropped. While loading or after a failed fetch no status
+// is known, so the operational group shows untitled.
 const cardGroups = computed(() => {
-  const indicators = Object.fromEntries(Object.entries(statusById).map(([id, s]) => [id, s?.indicator]));
   const unresolved = loading.value || fetchFailed.value;
-  const { issues, operational } = groupProviders(PROVIDERS, indicators, {
+  const { issues, operational } = groupProviders(PROVIDERS, statusById, {
     loading: loading.value, failed: fetchFailed.value,
   });
   return [
@@ -335,7 +344,9 @@ const loadOverview = async () => {
     const json = await res.json();
     const list = Array.isArray(json.providers) ? json.providers : [];
     for (const item of list) {
-      statusById[item.id] = { indicator: item.indicator, page: item.page };
+      statusById[item.id] = {
+        indicator: item.indicator, page: item.page, latestIssueAt: item.latestIssueAt ?? null,
+      };
     }
     fetchFailed.value = false;
   } catch {
