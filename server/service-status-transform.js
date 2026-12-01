@@ -9,6 +9,9 @@
 // bloating the payload. Selected lists are normally well under this.
 const COMPONENT_LIMIT = 40;
 
+// Incidents a provider's detail lists.
+const INCIDENT_LIMIT = 10;
+
 // Pick which components a provider exposes (vendors structure pages too
 // differently for one rule to fit all). Per-provider selector — see STATUS_PROVIDERS:
 //   (default)            top-level rows: group headers + ungrouped components
@@ -122,7 +125,7 @@ export function normalizeSummary(json, selector = {}, rawComponents = null) {
 // capping, NOT by upstream order: incident.io feeds (ChatGPT(OpenAI), Notion) leave
 // `started_at` null and order by `updated_at`, so the `created_at` we fall
 // back to would otherwise render out of chronological order in the UI.
-export function normalizeIncidents(json, { limit = 10, pageUrl = '' } = {}) {
+export function normalizeIncidents(json, { limit = INCIDENT_LIMIT, pageUrl = '' } = {}) {
     const base = String(pageUrl).replace(/\/+$/, ''); // trim trailing slash(es)
     const incidents = Array.isArray(json?.incidents) ? json.incidents : [];
     return incidents
@@ -150,21 +153,49 @@ function incidentTimestamp(incident) {
     return Number.isNaN(ms) ? 0 : ms;
 }
 
+// Incident statuses that mean nothing is reported as wrong now: done
+// (Statuspage `resolved` / `postmortem`, maintenance `completed`) or not yet
+// begun (maintenance `scheduled`). The vocabulary incidentStatusTone() in
+// frontend/utils/features/service-status-tone.js maps.
+const NOT_OPEN_STATUSES = new Set(['resolved', 'postmortem', 'completed', 'scheduled']);
+
+// Newest start among the incidents still open → ISO string, or null when
+// none is open or none carries a readable start.
+export const latestOpenIncidentAt = (incidents) => {
+    const starts = (Array.isArray(incidents) ? incidents : [])
+        .filter((i) => !NOT_OPEN_STATUSES.has(i?.status))
+        .map((i) => Date.parse(i?.startedAt ?? ''))
+        .filter(Number.isFinite);
+    return starts.length ? new Date(Math.max(...starts)).toISOString() : null;
+};
+
+// One provider's overview row: its status light and when its latest open
+// incident began, without the components / incidents arrays. An entry
+// without `latestIssueAt` (a snapshot saved before it existed) reads its
+// capped incidents.
+export const overviewEntry = ({ id, name, page, indicator, incidents, latestIssueAt }) => ({
+    id, name, page, indicator,
+    latestIssueAt: latestIssueAt === undefined ? latestOpenIncidentAt(incidents) : latestIssueAt,
+});
+
 // Combine one provider's config with its (possibly null) summary + incidents
 // payloads into the shape the frontend consumes. Pure: a null payload (failed
 // fetch) degrades gracefully — normalizeSummary(null) → indicator 'unknown'
 // with no components, normalizeIncidents(null) → []. Keeps the poller's
 // per-provider error handling free of shape-building logic.
 // `structureJson` (incident.io `/proxy/<host>`) supplies the rows when it yields any.
+// `latestIssueAt` reads every incident, so an open one behind the capped list still counts.
 export function assembleProvider(provider, summaryJson, incidentsJson, structureJson = null) {
     const rows = structureJson ? componentsFromStructure(structureJson) : [];
     const { indicator, components } = normalizeSummary(summaryJson, provider.components, rows.length ? rows : null);
+    const allIncidents = normalizeIncidents(incidentsJson, { limit: Infinity, pageUrl: provider.page });
     return {
         id: provider.id,
         name: provider.name,
         page: provider.page,
         indicator,
         components,
-        incidents: normalizeIncidents(incidentsJson, { pageUrl: provider.page }),
+        incidents: allIncidents.slice(0, INCIDENT_LIMIT),
+        latestIssueAt: latestOpenIncidentAt(allIncidents),
     };
 }

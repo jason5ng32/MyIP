@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import {
     normalizeSummary, normalizeIncidents, assembleProvider,
     componentsFromStructure, indicatorFromComponents,
+    latestOpenIncidentAt, overviewEntry,
 } from '../server/service-status-transform.js';
 import {
     indicatorToTone, componentStatusToTone, impactLevel, incidentStatusTone,
@@ -202,6 +203,66 @@ describe('indicatorFromComponents', () => {
     });
 });
 
+describe('latestOpenIncidentAt', () => {
+    const incident = (status, startedAt) => ({ id: startedAt, name: 'I', status, impact: 'minor', startedAt, url: null });
+
+    it('is the newest start among open incidents, whatever the list order', () => {
+        assert.equal(latestOpenIncidentAt([
+            incident('monitoring', '2026-11-20T08:00:00Z'),
+            incident('investigating', '2026-11-27T09:30:00.000Z'),
+            incident('identified', '2026-11-25T00:00:00Z'),
+        ]), '2026-11-27T09:30:00.000Z');
+    });
+
+    it('skips resolved, postmortem, completed and scheduled incidents', () => {
+        assert.equal(latestOpenIncidentAt([
+            incident('resolved', '2026-11-28T00:00:00Z'),
+            incident('postmortem', '2026-11-27T00:00:00Z'),
+            incident('completed', '2026-11-26T00:00:00Z'),
+            incident('scheduled', '2026-12-01T00:00:00Z'),
+            incident('in_progress', '2026-11-20T00:00:00+02:00'),
+        ]), '2026-11-19T22:00:00.000Z');
+    });
+
+    it('is null with no open incident or no readable start', () => {
+        assert.equal(latestOpenIncidentAt([incident('resolved', '2026-11-28T00:00:00Z')]), null);
+        assert.equal(latestOpenIncidentAt([incident('investigating', null), incident('monitoring', 'junk')]), null);
+        assert.equal(latestOpenIncidentAt([]), null);
+        assert.equal(latestOpenIncidentAt(undefined), null);
+    });
+});
+
+describe('overviewEntry', () => {
+    it('keeps the status light and latestIssueAt and drops the detail arrays', () => {
+        const provider = {
+            id: 'p', name: 'P', page: 'https://status.example.com', indicator: 'minor',
+            components: [{ name: 'API', status: 'degraded_performance' }],
+            incidents: [{ id: 'x', name: 'Slow', status: 'investigating', impact: 'minor', startedAt: '2026-11-28T01:00:00Z', url: null }],
+            latestIssueAt: '2026-11-28T01:00:00.000Z',
+        };
+        assert.deepEqual(overviewEntry(provider), {
+            id: 'p', name: 'P', page: 'https://status.example.com', indicator: 'minor',
+            latestIssueAt: '2026-11-28T01:00:00.000Z',
+        });
+        assert.equal(overviewEntry({ ...provider, latestIssueAt: null }).latestIssueAt, null);
+        // A snapshot entry saved without the field falls back to its capped incidents.
+        assert.equal(overviewEntry({ ...provider, latestIssueAt: undefined }).latestIssueAt, '2026-11-28T01:00:00.000Z');
+        assert.equal(overviewEntry({ ...provider, incidents: [], latestIssueAt: undefined }).latestIssueAt, null);
+    });
+
+    it('an open incident behind ten newer resolved ones still sets latestIssueAt', () => {
+        const provider = { id: 'p', name: 'P', page: 'https://status.example.com', api: 'https://status.example.com' };
+        const resolved = Array.from({ length: 11 }, (_, n) => ({
+            id: `r${n}`, name: 'Done', status: 'resolved', impact: 'minor', started_at: `2026-11-${String(n + 10).padStart(2, '0')}T00:00:00Z`,
+        }));
+        const open = { id: 'o', name: 'Ongoing', status: 'identified', impact: 'major', started_at: '2026-11-01T06:00:00Z' };
+        const entry = assembleProvider(provider, { status: { indicator: 'major' } }, { incidents: [...resolved, open] });
+        assert.equal(entry.incidents.length, 10);
+        assert.equal(entry.incidents.some((i) => i.id === 'o'), false, 'the detail list stays capped');
+        assert.equal(overviewEntry(entry).latestIssueAt, '2026-11-01T06:00:00.000Z');
+    });
+});
+
 describe('normalizeIncidents', () => {
     it('maps fields, builds the detail url from page+id, respects limit', () => {
         const json = {
@@ -275,6 +336,7 @@ describe('assembleProvider', () => {
         assert.equal(out.indicator, 'minor');
         assert.equal(out.components.length, 1);
         assert.equal(out.incidents[0].url, 'https://status.openai.com/incidents/i1');
+        assert.equal(out.latestIssueAt, null, 'the open incident has no start');
     });
 
     it('degrades to "unknown" with empty lists when payloads are null (failed fetch)', () => {
@@ -282,6 +344,7 @@ describe('assembleProvider', () => {
         assert.equal(out.indicator, 'unknown');
         assert.deepEqual(out.components, []);
         assert.deepEqual(out.incidents, []);
+        assert.equal(out.latestIssueAt, null);
     });
 
     it('threads the provider component selector through to normalizeSummary', () => {

@@ -23,7 +23,7 @@
         <!-- Language -->
         <section id="Pref_language">
           <SectionTitle :icon="Languages">{{ t('nav.preferences.language') }}</SectionTitle>
-          <Select :model-value="userPreferences.lang" @update:model-value="(v) => v && prefLanguage(v)">
+          <Select :model-value="effectivePreferences.lang" @update:model-value="(v) => v && prefLanguage(v)">
             <SelectTrigger class="w-full shadow-none">
               <SelectValue>
                 <span class="inline-flex items-center gap-2">
@@ -41,13 +41,14 @@
               </SelectItem>
             </SelectContent>
           </Select>
-          <SectionTip>{{ t('nav.preferences.languageTips') }}</SectionTip>
+          <SectionTip :flush="'lang' in overrideNotes">{{ t('nav.preferences.languageTips') }}</SectionTip>
+          <OverrideTip v-if="overrideNotes.lang">{{ overrideNotes.lang }}</OverrideTip>
         </section>
 
         <!-- Color Scheme -->
         <section id="Pref_colorScheme">
           <SectionTitle :icon="Palette">{{ t('nav.preferences.colorScheme') }}</SectionTitle>
-          <ToggleGroup :model-value="userPreferences.theme" type="single" class="w-full" variant="outline"
+          <ToggleGroup :model-value="effectivePreferences.theme" type="single" class="w-full" variant="outline"
             @update:model-value="(v) => v && prefTheme(v)">
             <ToggleGroupItem v-for="opt in themeOptions" :key="opt.value" :value="opt.value"
               class="flex-1 gap-1.5 cursor-pointer" :aria-label="opt.label" :title="opt.label">
@@ -55,25 +56,57 @@
               {{ opt.label }}
             </ToggleGroupItem>
           </ToggleGroup>
+          <OverrideTip v-if="overrideNotes.theme" standalone>{{ overrideNotes.theme }}</OverrideTip>
+        </section>
+
+        <!-- App Settings -->
+        <section id="Pref_appSettings">
+          <SectionTitle :icon="AppWindow">{{ t('nav.preferences.appSettings') }}</SectionTitle>
+          <div class="rounded-lg border bg-card divide-y">
+            <PrefRow id="simpleMode" :label="t('nav.preferences.simpleMode')" :tip="t('nav.preferences.simpleModeTips')"
+              :model-value="userPreferences.simpleMode" @update:model-value="prefSimpleMode" />
+          </div>
+        </section>
+
+        <!-- Sync settings: the title row carries the status badge; the controls (an Enable switch with its tip, the
+             collections' switches under it while on) apply at once; then what never syncs. Only where sync is
+             possible; signed out, one sentence. -->
+        <section v-if="accountSyncAvailable" id="Pref_sync">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h3 class="m-0 flex min-w-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <RefreshCw class="size-3.5 shrink-0" />{{ t('nav.preferences.sync') }}</h3>
+            <span v-if="syncBadge" role="status" :title="t(syncBadge.title)" :aria-label="t(syncBadge.title)"
+              class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium"
+              :class="textClass(syncBadge.tone)">
+              <component :is="SYNC_BADGE_ICONS[syncBadge.tone]" class="size-3.5" />{{ t(syncBadge.label) }}
+            </span>
+          </div>
+          <template v-if="isSignedIn">
+            <SyncChoiceControls :model-value="syncDraft" id-prefix="prefSync" :disabled="!syncKnown"
+              @update:model-value="setSync" />
+            <SectionTip>{{ t('nav.preferences.syncNever') }}</SectionTip>
+          </template>
+          <SectionTip v-else>{{ t('nav.preferences.syncSignedOut') }}</SectionTip>
         </section>
 
         <!-- IP Sources Count -->
         <section id="Pref_ipCards">
           <SectionTitle :icon="LayoutGrid">{{ t('nav.preferences.ipSourcesToCheck') }}</SectionTitle>
-          <ToggleGroup :model-value="String(userPreferences.ipCardsToShow)" type="single" class="w-full"
+          <ToggleGroup :model-value="String(effectivePreferences.ipCardsToShow)" type="single" class="w-full"
             variant="outline" @update:model-value="(v) => v && prefipCards(Number(v))">
             <ToggleGroupItem v-for="num in [2, 4, 6]" :key="num" :value="String(num)"
               class="flex-1 gap-1.5 cursor-pointer" :aria-label="num.toString()" :title="num.toString()">
               {{ num }}
             </ToggleGroupItem>
           </ToggleGroup>
-          <SectionTip>{{ t('nav.preferences.ipSourcesToCheckTips') }}</SectionTip>
+          <SectionTip :flush="'ipCardsToShow' in overrideNotes">{{ t('nav.preferences.ipSourcesToCheckTips') }}</SectionTip>
+          <OverrideTip v-if="overrideNotes.ipCardsToShow">{{ overrideNotes.ipCardsToShow }}</OverrideTip>
         </section>
 
         <!-- IP Geo DB -->
         <section id="Pref_ipGeoSource">
           <SectionTitle :icon="Database">{{ t('nav.preferences.ipDB') }}</SectionTitle>
-          <Select :model-value="String(userPreferences.ipGeoSource)"
+          <Select :model-value="String(effectivePreferences.ipGeoSource)"
             @update:model-value="(v) => v != null && prefipGeoSource(Number(v))">
             <SelectTrigger class="w-full shadow-none">
               <SelectValue>{{ currentIpDB?.text || '—' }}</SelectValue>
@@ -85,7 +118,8 @@
               </SelectItem>
             </SelectContent>
           </Select>
-          <SectionTip>{{ t('nav.preferences.ipDBTips') }}</SectionTip>
+          <SectionTip :flush="'ipGeoSource' in overrideNotes">{{ t('nav.preferences.ipDBTips') }}</SectionTip>
+          <OverrideTip v-if="overrideNotes.ipGeoSource">{{ overrideNotes.ipGeoSource }}</OverrideTip>
         </section>
 
         <!-- Auto Run on Startup — per-module switches only. IP info always
@@ -154,15 +188,6 @@
               :tip="t('nav.preferences.connectivity.titleOpensSiteTips')"
               :model-value="userPreferences.connectivityCardTitleOpensSite"
               @update:model-value="prefConnectivityCardTitleOpensSite" />
-          </div>
-        </section>
-
-        <!-- App Settings -->
-        <section id="Pref_appSettings">
-          <SectionTitle :icon="AppWindow">{{ t('nav.preferences.appSettings') }}</SectionTitle>
-          <div class="rounded-lg border bg-card divide-y">
-            <PrefRow id="simpleMode" :label="t('nav.preferences.simpleMode')" :tip="t('nav.preferences.simpleModeTips')"
-              :model-value="userPreferences.simpleMode" @update:model-value="prefSimpleMode" />
           </div>
         </section>
 
@@ -244,7 +269,7 @@
 </template>
 
 <script setup>
-import { computed, watch, h } from 'vue';
+import { computed, watch, h, ref } from 'vue';
 import { useMainStore } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/analytics';
@@ -254,6 +279,13 @@ import {
 } from '@/utils/features/snapshots.js';
 import { clampLabelCard } from '@/utils/features/snapshot-entry.js';
 import { LOCALES } from '@/utils/locale-registry.js';
+import { overrideParamOf } from '@/utils/url-overrides.js';
+import { syncStatusOf, syncStatusBadge } from '@/utils/features/account-sync.js';
+import { chosenCollections, defaultSyncChoice, syncChoiceOf } from '@/utils/features/sync-settings.js';
+import { saveSyncCollections } from '@/utils/features/account-sync-auth.js';
+import { useAccountSyncState } from '@/composables/use-account-sync.js';
+import { useStatusTone } from '@/composables/use-status-tone.js';
+import SyncChoiceControls from './SyncChoiceControls.vue';
 import { MINE_LIST_ID } from '@/data/connectivity-defaults.js';
 import { Sheet, SheetContent, SheetClose } from '@/components/ui/sheet';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -264,6 +296,9 @@ import {
   Activity,
   AppWindow,
   Camera,
+  CircleAlert,
+  CircleCheck,
+  CirclePause,
   Database,
   Languages,
   LaptopMinimal,
@@ -271,6 +306,7 @@ import {
   Moon,
   Palette,
   Play,
+  RefreshCw,
   Cog,
   Sun,
 } from '@lucide/vue';
@@ -279,6 +315,10 @@ const { t } = useI18n();
 
 const store = useMainStore();
 const userPreferences = computed(() => store.userPreferences);
+// Language, theme, card count and IP source show their URL override while one is in effect; an edit drops it.
+const effectivePreferences = computed(() => store.effectivePreferences);
+const overrideNotes = computed(() => Object.fromEntries(Object.keys(store.activeOverrides).map((key) =>
+  [key, t('nav.preferences.overriddenByLink', { param: `?${overrideParamOf(key)}=` })])));
 const ipDBs = computed(() => store.ipDBs);
 
 // One site-wide sheet (App.vue, which closes it on a page change).
@@ -296,7 +336,7 @@ const langOptions = [
   })),
 ];
 const currentLang = computed(() =>
-  langOptions.find(l => l.value === userPreferences.value.lang) || langOptions[0]
+  langOptions.find(l => l.value === effectivePreferences.value.lang) || langOptions[0]
 );
 
 // Theme options (3 options: light / dark / auto)
@@ -308,7 +348,7 @@ const themeOptions = [
 
 // Current selected IP DB (for SelectValue display)
 const currentIpDB = computed(() =>
-  ipDBs.value.find(db => db.id === userPreferences.value.ipGeoSource)
+  ipDBs.value.find(db => db.id === effectivePreferences.value.ipGeoSource)
 );
 
 const prefTheme = (value) => {
@@ -351,6 +391,49 @@ const prefSimpleMode = (value) => {
   trackEvent('Nav', 'PrefereceClick', 'SimpleMode');
 };
 
+// Sync settings (composables/use-account-sync.js): the account's choice, applied at
+// once and optimistically; a failed save puts the controls back and the badge says so.
+const accountSyncAvailable = computed(() => store.accountSyncAvailable);
+const isSignedIn = computed(() => store.isSignedIn);
+const syncState = useAccountSyncState();
+const { textClass } = useStatusTone();
+const SYNC_BADGE_ICONS = { 'ok-fast': CircleCheck, 'ok-mild': CircleAlert, 'ok-slow': CirclePause, fail: CircleAlert };
+const syncDraft = ref(defaultSyncChoice());
+const syncSaving = ref(false);
+const syncSaveFailed = ref(false);
+const syncKnown = computed(() => store.syncSettings?.user === store.user?.uid && store.syncSettings?.status !== 'unknown');
+// The draft follows the account; turned off, the collections are shown all on for the next Enable.
+watch(() => store.syncSettings, (settings) => {
+  if (syncSaving.value) return;
+  syncDraft.value = syncChoiceOf(settings?.collections ?? []);
+}, { immediate: true });
+// One save at a time: a toggle during a save is ignored, the controls stay as they are (no dimming).
+const setSync = async (next) => {
+  if (syncSaving.value) return;
+  const previous = syncDraft.value;
+  if (chosenCollections(next).join() === chosenCollections(previous).join()) {
+    syncDraft.value = next;
+    return;
+  }
+  syncDraft.value = next;
+  syncSaving.value = true;
+  syncSaveFailed.value = false;
+  const ok = await saveSyncCollections(chosenCollections(next));
+  syncSaving.value = false;
+  if (!ok) {
+    syncDraft.value = previous;
+    syncSaveFailed.value = true;
+  }
+  trackEvent('Nav', 'PrefereceClick', 'Sync');
+};
+const syncBadge = computed(() => {
+  const enabled = syncKnown.value ? store.syncSettings.collections : [];
+  return syncStatusBadge(syncStatusOf({
+    available: accountSyncAvailable.value, signedIn: isSignedIn.value,
+    states: enabled.map((id) => syncState[id]), saveFailed: syncSaveFailed.value,
+  }));
+});
+
 // Per-module startup auto-run toggle. The EnergySaver achievement rule
 // (earned once every auto-run module is off) lives in data/achievement-rules.js.
 const prefAutoRun = (key, value) => {
@@ -386,10 +469,11 @@ const SNAPSHOT_AUTO_MODE_KEYS = {
   every: 'nav.preferences.snapshotsAutoEvery',
   off: 'nav.preferences.snapshotsAutoOff',
 };
+// The positions follow the cards on screen (effective count).
 const snapshotCardPositions = computed(() =>
-  Array.from({ length: userPreferences.value.ipCardsToShow || 0 }, (_, i) => i + 1));
+  Array.from({ length: effectivePreferences.value.ipCardsToShow || 0 }, (_, i) => i + 1));
 const snapshotLabelValue = computed(() =>
-  String(clampLabelCard(userPreferences.value.snapshotsLabelCard, userPreferences.value.ipCardsToShow)));
+  String(clampLabelCard(userPreferences.value.snapshotsLabelCard, effectivePreferences.value.ipCardsToShow)));
 
 const snapshotNotifyOn = computed(() => snapshotsNotifyOn(userPreferences.value));
 const prefSnapshotsNotify = (value) => {
@@ -405,7 +489,7 @@ const prefSnapshotsAuto = (value) => {
 // An empty pick is ignored: the stored card stays.
 const prefSnapshotsLabelCard = (value) => {
   if (!value) return;
-  store.updatePreference('snapshotsLabelCard', clampLabelCard(Number(value), userPreferences.value.ipCardsToShow));
+  store.updatePreference('snapshotsLabelCard', clampLabelCard(Number(value), effectivePreferences.value.ipCardsToShow));
   trackEvent('Nav', 'PrefereceClick', 'SnapshotsLabelCard');
 };
 
@@ -414,7 +498,8 @@ const prefSnapshotsKeepLast = (value) => {
   trackEvent('Nav', 'PrefereceClick', 'snapshotsKeepLast');
 };
 
-// Fewer IP cards shown: a label card past them falls back to card 1.
+// Fewer IP cards stored: a label card past them falls back to card 1. The
+// stored count, so a ?probes= override never rewrites the stored card.
 watch(() => [userPreferences.value.ipCardsToShow, userPreferences.value.snapshotsLabelCard], ([count, stored]) => {
   if (!Number.isInteger(count)) return;
   const clamped = clampLabelCard(stored, count);
@@ -440,9 +525,16 @@ const SectionTitle = (props, { slots }) =>
   ]);
 SectionTitle.props = ['icon'];
 
-// Section tip text
+// Section tip text; `flush` drops the base `p` bottom margin when an OverrideTip follows.
 const SectionTip = (props, { slots }) =>
-  h('p', { class: 'mt-2 text-xs text-muted-foreground leading-relaxed' }, slots.default?.());
+  h('p', { class: ['mt-2 text-xs text-muted-foreground leading-relaxed', props.flush && 'mb-0'] }, slots.default?.());
+SectionTip.props = { flush: Boolean };
+
+// A URL override's note: temporary, so warning-toned; tucked under the
+// section's tip, or spaced like one when it stands alone.
+const OverrideTip = (props, { slots }) =>
+  h('p', { class: [props.standalone ? 'mt-2' : 'mt-0.5', 'text-xs text-warning leading-relaxed'] }, slots.default?.());
+OverrideTip.props = { standalone: Boolean };
 
 // Preference switch row. Two stacked lines: label + Switch vertically
 // centered on the first, the optional tip full-width on the second (so it

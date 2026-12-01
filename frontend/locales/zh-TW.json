@@ -11,7 +11,7 @@
     "QuotaSponsorCta": "贊助我們",
     "ViewUsage": "檢視用量",
     "Usage": {
-      "Title": "用量統計",
+      "Title": "IPCheck.ing 用量",
       "Note": "進階功能設有每月免費額度，每月（UTC）自動重置。IP 進階資料的重複查詢會命中快取，不消耗額度。",
       "IpinfoFeature": "IP 進階資料",
       "PercentUsed": "已用 {percent}%",
@@ -39,35 +39,40 @@
     "Benefits": {
       "Title": "權益與用量",
       "Benefit": "權益",
-      "Note1": "作為一個開源產品，你使用 IPCheck.ing 的過程是免費的。我們維護這個開源產品付出大量的精力和成本。",
-      "Note2": "為了讓這個專案可以長期穩定地執行，避免濫用，部分進階功能需要登入才能使用。我們對每個登入使用者設定了足夠使用的每月額度，如果你覺得額度不夠，可以考慮贊助我們，贊助後可以獲得更高的額度。",
+      "Intro": "核心工具無需帳號即可免費使用；登入後可獲得更多功能，詳見下方。",
       "Current": "目前",
+      "Groups": {
+        "Basic": "基礎權益",
+        "IpChecking": "IPCheck.ing 權益"
+      },
       "Tiers": {
         "Visitor": {
           "Name": "未登入使用者",
-          "Item1": "查詢 IP 資訊，多資料來源對比",
-          "Item2": "網路連通性與服務可用性檢測",
-          "Item3": "WebRTC / DNS 洩漏檢測",
-          "Item4": "網速、全球延遲與 MTR 測試",
-          "Item5": "Whois、DNS 解析等更多進階工具",
-          "Item6": "無需註冊，開源可自部署"
+          "IpLookup": "查詢 IP 資訊，多資料來源對比",
+          "Connectivity": "網路連通性與服務可用性檢測",
+          "LeakTests": "WebRTC / DNS 洩漏檢測",
+          "SpeedTest": "網速、全球延遲與 MTR 測試",
+          "Tools": "Whois、DNS 解析等更多進階工具",
+          "OpenSource": "無需註冊，開源可自部署"
         },
         "SignedIn": {
           "Name": "登入使用者",
-          "Item1": "包含未登入使用者的所有權益",
-          "Item2": "可以檢視 IP 品質評分、代理判斷、網路類型、ASN 與地理位置一致性等進階資訊",
-          "Item3": "可以使用隱身測試",
-          "Item4": "可以使用深度 DNS 洩漏測試",
-          "Item5": "可以看到自己獲得的成就勳章",
-          "Item6": "可以使用 AI 助手 IPilot 提問",
-          "Item7": "進階功能享有每月免費額度，每月自動重置"
+          "IncludesVisitor": "包含未登入使用者的所有權益",
+          "Achievements": "可以看到自己獲得的成就勳章",
+          "AccountSync": "可以在多台裝置間同步偏好設定與連通性測試清單",
+          "AdvancedIp": "可以檢視 IP 品質評分、代理判斷、網路類型、ASN 與地理位置一致性等進階資訊",
+          "InvisibilityTest": "可以使用隱身測試",
+          "DnsLeakTest": "可以使用深度 DNS 洩漏測試",
+          "PersonaCheck": "可以使用深度畫像檢測",
+          "IPilot": "可以使用 AI 助手 IPilot 提問",
+          "MonthlyQuota": "進階功能享有每月免費額度，每月自動重置"
         },
         "Sponsor": {
           "Name": "贊助使用者",
-          "Item1": "包含登入使用者的所有權益",
-          "Item2": "進階功能獲得更高的每月額度",
-          "Item3": "支援這個開源專案的持續開發與營運",
-          "Item4": "更寬鬆的 24 小時額度"
+          "IncludesSignedIn": "包含登入使用者的所有權益",
+          "HigherQuota": "進階功能獲得更高的每月額度",
+          "DailyLimit": "更寬鬆的 24 小時額度",
+          "SupportProject": "支援這個開源專案的持續開發與營運"
         }
       }
     },
@@ -165,7 +170,7 @@
         },
         "CrossingTheWall": {
           "Title": "八仙過牆",
-          "Meet": "在規則測試中，8 個測試的 IP 全部不相同"
+          "Meet": "在規則測試中，出現至少 8 個不同的 IP"
         },
         "GlobeTrotter": {
           "Title": "包羅萬有",
@@ -238,15 +243,24 @@
       "rateLimited": "短期內只能發一次狀態",
       "limitedTitle": "限時狀態",
       "outages": {
-        "title": "全球斷網事件",
+        "title": "全球網路異常事件",
         "outage": "網際網路中斷",
         "anomaly": "流量異常",
+        "hijack": "路由劫持",
         "ongoing": "故障中",
         "ended": "已恢復",
         "started": "{time}發生",
         "lasted": "持續 {duration}",
-        "quiet": "一切平靜——過去 30 天沒有斷網事件",
+        "quiet": "一切平靜——目前沒有異常事件",
         "loadMore": "載入更多",
+        "hijackStory": "{count} 個位址段 {prefixes}（通常由 {victim} 宣告）被 {hijacker} 宣告，共 {peers}看到。",
+        "hijackVictims": "{as} 及另外 {others} 個網路",
+        "hijackPrefixesMore": "{list} 等",
+        "hijackPeers": "{n} 個觀測點",
+        "listSeparator": "、",
+        "servicesOk": "常用網路服務：全部運作正常",
+        "servicesIssues": "常用網路服務：{n} 項異常",
+        "multiCountry": "{first}等 {total} 個國家",
         "cause": {
           "GOVERNMENT_DIRECTED": "政府主導斷網",
           "POWER_OUTAGE": "電力中斷",
@@ -356,6 +370,24 @@
       "autoRunTips": "頁面載入時一定會檢查 IP 資訊。你可以選擇其他模組是否在啟動時自動執行。",
       "simpleMode": "簡潔模式",
       "simpleModeTips": "隱藏每個模組的說明文字，適合已熟悉本應用程式的使用者。",
+      "sync": "同步設定",
+      "syncEnable": "開啟",
+      "syncPreferences": "偏好設定",
+      "syncConnectivity": "連通性測試清單",
+      "syncChecklist": "安全檢查清單進度",
+      "syncSpeedtest": "測速偏好",
+      "syncNever": "IP、查詢記錄、快照和測試結果等永遠不會同步，只儲存在本瀏覽器中。",
+      "syncTips": "同步總開關開啟後，你可以選擇同步的項目，它們會出現在你登入的每台裝置上。登出會把它們從本裝置移除，再次登入後恢復。",
+      "syncSignedOut": "登入後即可與帳號同步。",
+      "syncSynced": "已與帳號同步。",
+      "syncReload": "本頁面的同步已暫停，重新整理頁面後繼續。",
+      "syncSaveFailed": "同步設定未能儲存，請重試。",
+      "syncFailed": "上次同步沒有完成，會在你下次修改或造訪時重試。",
+      "syncPartial": "有一部分資料沒能儲存到帳號，只留在這台裝置上。",
+      "syncStatusSynced": "已同步",
+      "syncStatusPaused": "已暫停",
+      "syncStatusFailed": "未同步",
+      "syncStatusPartial": "部分同步",
       "connectivity": {
         "defaultList": "預設清單",
         "defaultListTips": "開啟頁面時，連線測試預設顯示的清單。",
@@ -385,7 +417,8 @@
       "ipDB": "IP 地理位置資料庫",
       "ipDBTips": "你可以選擇預設使用的 IP 地理位置資料來源。如果選定的來源無法使用，系統會依序使用後續來源。",
       "language": "語言設定",
-      "languageTips": "重新整理瀏覽器後生效。Beta 語言可能包含不完整的翻譯。"
+      "languageTips": "重新整理瀏覽器後生效。Beta 語言可能包含不完整的翻譯。",
+      "overriddenByLink": "本次造訪由連結參數 {param} 設定。"
     },
     "DocsPrompt": "輸入你想詢問的問題…",
     "DocsSignInTitle": "需要登入",
@@ -1883,6 +1916,7 @@
       "proxySuspected": "疑似代理",
       "vpn": "VPN",
       "vpnSuspected": "疑似 VPN",
+      "detected": "偵測到",
       "none": "未偵測到"
     },
     "qualityScore": "IP 品質評分",
@@ -2022,7 +2056,12 @@
       "none": "未偵測到",
       "low": "較少",
       "medium": "中等",
-      "high": "較多"
+      "high": "較多",
+      "detected": "偵測到"
+    },
+    "sourceMetrics": {
+      "fraudScore": "詐欺評分",
+      "abuserScore": "網路濫用者評分"
     },
     "scenarioFriction": {
       "label": "場景摩擦",
@@ -2058,6 +2097,10 @@
       },
       "personaHint": "除了 IP，平台還會參考多個因素來判斷觸發何種限制。想知道你目前的綜合畫像是否與你的預期一致？",
       "personaLink": "執行深度畫像檢測"
+    },
+    "sourceFields": {
+      "source": "資料來源",
+      "sentence": "目前使用的 IP 地理位置資料庫：{source}。你可以在偏好設定裡面修改。"
     },
     "countryTraffic": {
       "subtitle": "該國家/地區的每週網路活躍分布——你可以選擇僅看人類所產生的流量或全部流量（包含機器人/自動化流量）。",
@@ -2182,6 +2225,8 @@
       "thailand": "泰國常用",
       "mexico": "墨西哥常用",
       "greece": "希臘常用",
+      "indonesia": "印度尼西亞常用",
+      "france": "法國常用",
       "ai": "AI 服務",
       "social": "社交通訊",
       "productivity": "工作與生產力",

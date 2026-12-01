@@ -13,7 +13,7 @@ import { fetchUpstream } from '../common/fetch-with-timeout.js';
 import logger from './logger.js';
 import { withCronMonitor } from './sentry-cron.js';
 import { STATUS_PROVIDERS } from './service-status-providers.js';
-import { assembleProvider } from './service-status-transform.js';
+import { assembleProvider, overviewEntry } from './service-status-transform.js';
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -68,6 +68,7 @@ async function refreshProvider(provider, previous) {
     // Keep prior incidents if only the incidents endpoint blipped this tick.
     if (!incidentsJson && previous?.incidents?.length) {
         entry.incidents = previous.incidents;
+        entry.latestIssueAt = previous.latestIssueAt ?? null;
     }
     return entry;
 }
@@ -82,15 +83,14 @@ export async function refreshServiceStatus() {
     return snapshot;
 }
 
-// Lightweight overview: every provider's status light, without the heavier
-// components / incidents arrays. Served by /api/service-status so the initial
-// page load stays small; detail is pulled per-provider on demand.
+// Lightweight overview: every provider's status light and latest open
+// incident start, without the heavier components / incidents arrays. Served
+// by /api/service-status so the initial page load stays small; detail is
+// pulled per-provider on demand.
 export function getServiceStatusOverview() {
     return {
         updatedAt: snapshot.updatedAt,
-        providers: snapshot.providers.map(({ id, name, page, indicator }) => ({
-            id, name, page, indicator,
-        })),
+        providers: snapshot.providers.map(overviewEntry),
     };
 }
 

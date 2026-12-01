@@ -6,7 +6,9 @@
 // log-ratio latency shift; one-sided or unusable items,
 // one-sided or empty fields, one STUN server failing and small drift never
 // fire. notableChanges, the change notice's stricter check: only what both
-// sides carry, plus WebRTC going dark.
+// sides carry, plus WebRTC going dark; across a geo source switch an IP
+// card compares its IP alone, while the smart trigger and the source itself
+// stay as they are.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -43,7 +45,7 @@ const sections = ({ cards, targets, servers, providers, speed } = {}) => {
 
 const BASE = {
     cards: [card('ipcheck', '8.8.8.8', { anonymity: 'none', ipType: 'residential', nativeIP: true, qualityScore: 90 }),
-        card('ipsb', '2001:4860::1')],
+        card('bigdatacloud', '2001:4860::1')],
     targets: [target('google'), target('github'), target('youtube'), target('blocked', 'timeout')],
     servers: [server('google', '8.8.8.8'), server('cloudflare', '8.8.8.8')],
     providers: [provider('p1', '9.9.9.9'), provider('p2', '9.9.9.10')],
@@ -351,7 +353,7 @@ describe('notable changes — the change notice', () => {
         assert.deepEqual(changes(sections(BASE), previous), [], 'sections it lacks');
         assert.deepEqual(changes(with_({ targets: [...BASE.targets, target('custom1', 'timeout', { custom: true })] })), [], 'a new target');
         assert.deepEqual(changes(with_({ targets: BASE.targets.slice(0, 3) })), [], 'a missing target');
-        assert.deepEqual(changes(with_({ cards: [BASE.cards[0], card('ipsb', '2001:4860::1', { anonymity: 'vpn' })] })), [], 'a one-sided field');
+        assert.deepEqual(changes(with_({ cards: [BASE.cards[0], card('bigdatacloud', '2001:4860::1', { anonymity: 'vpn' })] })), [], 'a one-sided field');
         assert.deepEqual(changes(with_({ cards: [...BASE.cards, card('extra', '1.1.1.1')] })), [], 'a new card');
         const speed = with_({ speed: { downloadMbps: 100 } });
         assert.deepEqual(changes(with_({ speed: { downloadMbps: 5 } }), speed), [], 'speed tests');
@@ -368,5 +370,41 @@ describe('notable changes — the change notice', () => {
     it('counts WebRTC going dark, not coming back', () => {
         assert.deepEqual(changes(with_({ servers: dark })), ['webrtc']);
         assert.deepEqual(changes(sections(BASE), with_({ servers: dark })), []);
+    });
+});
+
+describe('notable changes — a geo source switch', () => {
+    // The default card's fields as one source reads them, and as another does.
+    const read = (geoSource, fields = {}) => card('ipcheck', '8.8.8.8', {
+        anonymity: 'none', ipType: 'residential', abuseLevel: 'none', geoSource, ...fields,
+    });
+    const other = { anonymity: 'detected', ipType: 'hosting', abuseLevel: 'detected', anonymityProvider: 'ExampleVPN' };
+    const of = (first) => with_({ cards: [first, BASE.cards[1]] });
+
+    it('ignores every other field of a card another source answered', () => {
+        assert.deepEqual(notableChanges(of(read(0)), of(read(3, other))), []);
+        assert.deepEqual(notableChanges(of(read(0)), of(read(3, { ipType: 'hosting' }))), [], 'line type');
+        assert.deepEqual(notableChanges(of(read(0)), of(read(3, { anonymity: 'detected' }))), [], 'anonymizer');
+        assert.deepEqual(notableChanges(of(read(0)), of(read(3, { abuseLevel: 'detected' }))), [], 'abuse');
+        assert.deepEqual(notableChanges(of(read(0)), of(read(3, { countryCode: 'JP', isp: 'Example Net' }))), [], 'geography');
+    });
+
+    it('still counts the IP itself', () => {
+        assert.deepEqual(notableChanges(of(read(0)), of(card('ipcheck', '1.1.1.1', { ...other, geoSource: 3 }))), ['ipinfo']);
+    });
+
+    it('compares as before with the same source, or a side without one', () => {
+        assert.deepEqual(notableChanges(of(read(3)), of(read(3, { ipType: 'hosting' }))), ['ipinfo'], 'same source');
+        assert.deepEqual(notableChanges(of(read(undefined)), of(read(3, { ipType: 'hosting' }))), ['ipinfo'], 'older snapshot');
+        assert.deepEqual(notableChanges(of(read(0)), of(read(undefined, { ipType: 'hosting' }))), ['ipinfo'], 'newer side without');
+    });
+
+    it('never counts the source itself, nor fires the smart trigger on it', () => {
+        assert.deepEqual(notableChanges(of(read(0)), of(read(3))), []);
+        assert.equal(snapshotTrigger(of(read(0)), of(read(3))), null);
+    });
+
+    it('leaves the smart trigger on the other fields as it is', () => {
+        assert.equal(snapshotTrigger(of(read(0)), of(read(3, { ipType: 'hosting' }))), 'ipinfo');
     });
 });

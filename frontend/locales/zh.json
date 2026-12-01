@@ -11,7 +11,7 @@
     "QuotaSponsorCta": "赞助我们",
     "ViewUsage": "查看用量",
     "Usage": {
-      "Title": "用量统计",
+      "Title": "IPCheck.ing 用量",
       "Note": "高级功能设有每月免费额度，每月（UTC）自动重置。IP 高级数据的重复查询会命中缓存，不消耗额度。",
       "IpinfoFeature": "IP 高级数据",
       "PercentUsed": "已用 {percent}%",
@@ -39,35 +39,40 @@
     "Benefits": {
       "Title": "权益与用量",
       "Benefit": "权益",
-      "Note1": "作为一个开源产品，你使用 IPCheck.ing 的过程是免费的。我们维护这个开源产品付出大量的精力和成本。",
-      "Note2": "为了让这个项目可以长期稳定地运行，避免滥用，部分高级功能需要登录才能使用。我们对每个登录用户设置了足够使用的每月额度，如果你觉得额度不够，可以考虑赞助我们，赞助后可以获得更高的额度。",
+      "Intro": "核心工具无需账号即可免费使用；登录后可获得更多功能，详见下方。",
       "Current": "当前",
+      "Groups": {
+        "Basic": "基础权益",
+        "IpChecking": "IPCheck.ing 权益"
+      },
       "Tiers": {
         "Visitor": {
           "Name": "未登录用户",
-          "Item1": "查询 IP 信息，多数据源对比",
-          "Item2": "网络连通性与服务可用性检测",
-          "Item3": "WebRTC / DNS 泄露检测",
-          "Item4": "网速、全球延迟与 MTR 测试",
-          "Item5": "Whois、DNS 解析等更多高级工具",
-          "Item6": "无需注册，开源可自部署"
+          "IpLookup": "查询 IP 信息，多数据源对比",
+          "Connectivity": "网络连通性与服务可用性检测",
+          "LeakTests": "WebRTC / DNS 泄露检测",
+          "SpeedTest": "网速、全球延迟与 MTR 测试",
+          "Tools": "Whois、DNS 解析等更多高级工具",
+          "OpenSource": "无需注册，开源可自部署"
         },
         "SignedIn": {
           "Name": "登录用户",
-          "Item1": "包含未登录用户的所有权益",
-          "Item2": "可以查看 IP 的质量分、代理判断、类型、原生性等高级信息",
-          "Item3": "可以使用隐身测试",
-          "Item4": "可以使用深度 DNS 泄露测试",
-          "Item5": "可以看到自己获得的成就勋章",
-          "Item6": "可以使用 AI 助手 IPilot 提问",
-          "Item7": "高级功能享有每月免费额度，每月自动重置"
+          "IncludesVisitor": "包含未登录用户的所有权益",
+          "Achievements": "可以看到自己获得的成就勋章",
+          "AccountSync": "可以在多台设备间同步偏好设置与连通性测试列表",
+          "AdvancedIp": "可以查看 IP 的质量分、代理判断、类型、原生性等高级信息",
+          "InvisibilityTest": "可以使用隐身测试",
+          "DnsLeakTest": "可以使用深度 DNS 泄露测试",
+          "PersonaCheck": "可以使用深度画像检测",
+          "IPilot": "可以使用 AI 助手 IPilot 提问",
+          "MonthlyQuota": "高级功能享有每月免费额度，每月自动重置"
         },
         "Sponsor": {
           "Name": "赞助用户",
-          "Item1": "包含登录用户的所有权益",
-          "Item2": "高级功能获得更高的每月额度",
-          "Item3": "支持这个开源项目的持续开发与运营",
-          "Item4": "更宽松的 24 小时额度"
+          "IncludesSignedIn": "包含登录用户的所有权益",
+          "HigherQuota": "高级功能获得更高的每月额度",
+          "DailyLimit": "更宽松的 24 小时额度",
+          "SupportProject": "支持这个开源项目的持续开发与运营"
         }
       }
     },
@@ -165,7 +170,7 @@
         },
         "CrossingTheWall": {
           "Title": "八仙过墙",
-          "Meet": "在规则测试中，8 个测试的 IP 全部不相同"
+          "Meet": "在规则测试中，出现至少 8 个不同的 IP"
         },
         "GlobeTrotter": {
           "Title": "包罗万有",
@@ -238,15 +243,24 @@
       "rateLimited": "短期内只能发一次状态",
       "limitedTitle": "限时状态",
       "outages": {
-        "title": "全球断网事件",
+        "title": "全球互联网异常事件",
         "outage": "互联网中断",
         "anomaly": "流量异常",
+        "hijack": "路由劫持",
         "ongoing": "故障中",
         "ended": "已恢复",
         "started": "{time}发生",
         "lasted": "持续 {duration}",
-        "quiet": "一切平静——过去 30 天没有断网事件",
+        "quiet": "一切平静——目前没有异常事件",
         "loadMore": "加载更多",
+        "hijackStory": "{count} 个地址段 {prefixes}（通常由 {victim} 宣告）被 {hijacker} 宣告，共 {peers}看到。",
+        "hijackVictims": "{as} 及另外 {others} 个网络",
+        "hijackPrefixesMore": "{list} 等",
+        "hijackPeers": "{n} 个观测点",
+        "listSeparator": "、",
+        "servicesOk": "常用互联网服务：全部运行正常",
+        "servicesIssues": "常用互联网服务：{n} 项异常",
+        "multiCountry": "{first}等 {total} 个国家",
         "cause": {
           "GOVERNMENT_DIRECTED": "政府主导断网",
           "POWER_OUTAGE": "电力中断",
@@ -356,6 +370,24 @@
       "autoRunTips": "打开页面时始终会检测 IP 信息。你可以选择其它模块是否在启动时自动运行。",
       "simpleMode": "简洁模式",
       "simpleModeTips": "隐藏每个模块的说明文字，适合已经了解本应用的用户。",
+      "sync": "同步设置",
+      "syncEnable": "开启",
+      "syncPreferences": "偏好设置",
+      "syncConnectivity": "连通性测试列表",
+      "syncChecklist": "安全检查清单进度",
+      "syncSpeedtest": "测速偏好",
+      "syncNever": "IP、查询记录、快照和测试结果等永远不会同步，只保存在本浏览器中。",
+      "syncTips": "同步总开关打开后，你可以选择同步的项目，它们会出现在你登录的每台设备上。退出登录会把它们从本设备移除，再次登录后恢复。",
+      "syncSignedOut": "登录后即可与账号同步。",
+      "syncSynced": "已与账号同步。",
+      "syncReload": "本页面的同步已暂停，刷新页面后继续。",
+      "syncSaveFailed": "同步设置没能保存，请重试。",
+      "syncFailed": "上次同步没有完成，会在你下次修改或访问时重试。",
+      "syncPartial": "有一部分数据没能保存到账号，只留在这台设备上。",
+      "syncStatusSynced": "已同步",
+      "syncStatusPaused": "已暂停",
+      "syncStatusFailed": "未同步",
+      "syncStatusPartial": "部分同步",
       "connectivity": {
         "defaultList": "默认列表",
         "defaultListTips": "打开页面时，连通性测试默认显示的列表。",
@@ -385,7 +417,8 @@
       "ipDB": "IP 解析数据源",
       "ipDBTips": "你可以选择你默认使用的 IP 地理位置数据源，如果你选定的不可用，系统会依次使用后续的数据源。",
       "language": "语言设置",
-      "languageTips": "刷新浏览器后生效。正在 Beta 测试中的语言可能会存在翻译不完整的情况。"
+      "languageTips": "刷新浏览器后生效。正在 Beta 测试中的语言可能会存在翻译不完整的情况。",
+      "overriddenByLink": "本次访问由链接参数 {param} 设置。"
     },
     "DocsPrompt": "请输入你要询问的问题",
     "DocsSignInTitle": "请先登录",
@@ -1883,6 +1916,7 @@
       "proxySuspected": "疑似代理",
       "vpn": "VPN",
       "vpnSuspected": "疑似 VPN",
+      "detected": "检测到",
       "none": "未检测到"
     },
     "qualityScore": "IP 质量分",
@@ -2022,7 +2056,12 @@
       "none": "未检测到",
       "low": "较少",
       "medium": "中等",
-      "high": "较多"
+      "high": "较多",
+      "detected": "检测到"
+    },
+    "sourceMetrics": {
+      "fraudScore": "欺诈评分",
+      "abuserScore": "网络滥用者评分"
     },
     "scenarioFriction": {
       "label": "场景摩擦",
@@ -2058,6 +2097,10 @@
       },
       "personaHint": "除了 IP，平台还会参考多个因素来判断触发何种限制。想知道你当前综合画像和你预期的是否一致？",
       "personaLink": "运行深度画像检测"
+    },
+    "sourceFields": {
+      "source": "数据来源",
+      "sentence": "当前使用的 IP 解析数据源：{source}。你可以在偏好设置里面修改。"
     },
     "countryTraffic": {
       "subtitle": "该国家/地区的每周网络活跃分布—— 你可以选择仅看人类所产生的流量或全部流量（包含机器人/自动化流量）。",
@@ -2182,6 +2225,8 @@
       "thailand": "泰国常用",
       "mexico": "墨西哥常用",
       "greece": "希腊常用",
+      "indonesia": "印度尼西亚常用",
+      "france": "法国常用",
       "ai": "AI 服务",
       "social": "社交通讯",
       "productivity": "工作与生产力",

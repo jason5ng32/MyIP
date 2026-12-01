@@ -39,14 +39,39 @@ Every file opens with a header comment stating its purpose — read those.
   report pipeline → `report/` (section titles: `report-sections.js`); the pure
   layer of one feature (a tool, a section, Pulse) → `features/`; per-source
   probe modules keep their own dirs (`getips/`, `dnsleaks/`, `persona/`).
+- **IP card extended fields:** a geo source's answer may carry an `extended`
+  block (`common/ip-extended.js`, bridged by `utils/ip/ip-extended.js`);
+  `utils/ip/transform-ip-data.js` maps it to card fields and the advanced
+  block renders by field presence: line type, anonymizer and abuse verdicts
+  (a plain `detected` / `none` from the other sources), a source's own
+  `metrics` as plain-text cells, never the quality score. A gated card
+  carries only `extendedGate`.
+- **Data-source sentence:** `IpSourceBlock.vue`, inline after the IP section's
+  notes (`IpInfos.vue`; hidden with them in simple mode): the source that
+  answered a card, else the effective one (`?ipdb=`, else Preferences;
+  `answeringSource` → its `data/ip-databases.js` row, the name linking `attribution.url`), the
+  `{source}` slot of `ipInfos.sourceFields.sentence`; the sentence names the
+  picker by its Preferences label (`nav.preferences.ipDB`). Cards carry no geo-source row;
+  `geoSourceId` stays for the sentence, the cache and Snapshots.
 
 ### Achievements are event-driven
 
 Components never touch achievements — they emit domain events unconditionally
 (`emitAppEvent('speedtest:finished', {…})`); `data/achievement-rules.js` maps
 events → slugs, `composables/use-achievement-engine.js` owns all guards (rules
-wait for the remote snapshot; pre-sync hits parked). New achievement = entry +
-rule + (only if no suitable event exists) a new event. The shareable report
+wait for the remote snapshot; pre-sync hits parked). The snapshot comes from
+user storage (`GET /api/achievements`, loaded and unlocked through
+`PUT /api/achievements` by `User.vue`); its `totalUses` feeds
+`user:info-loaded`. Achievements need `store.achievementsAvailable` (sign-in +
+`userStorage`); the user level and the usage dialog need `store.usageAvailable`
+(sign-in + `ipChecking`, `/api/usage`) — each works, or is absent,
+without the other. The account dialog's Benefits list is a registry
+(`data/user-benefits.js`: groups → tiers → items, each with its own gate),
+resolved by `utils/features/user-benefits.js`; the dialog and its menu entry
+exist when sign-in adds something (achievements, account sync or usage), the
+IPCheck.ing usage tab only with `usageAvailable`. New achievement = a name in `common/codes/achievements.js`
++ its `public/achievements/<lowercased name>.webp` + rule + (only if no
+suitable event exists) a new event. The shareable report
 rides the same bus: `<domain>:finished` → `use-report-collector.js` →
 `utils/report/report-builders.js` → sections whitelisted by `common/report-schema.js`.
 New reportable test = event + builder + schema entry in one change; new result
@@ -67,6 +92,8 @@ one owner (`use-app-command.js`, scope-bound, setup-time), and
 `dispatchAppCommand` resolves with its result. Payload = one plain JSON object
 shaped at registration; rejections are `appCommandError(code, message)` with
 reserved `auth` / `quota` / `input` (the bus adds `unavailable` / `timeout`).
+HTTP failures from the deep tools carry the same `auth` / `quota` codes
+(`utils/codes/service-errors.js`), set on the error by `authenticatedFetch`.
 Cross-component triggers use the bus, never template refs (refs stay for UI
 chrome); tools register at setup, callers `waitForAppCommand` first.
 
@@ -77,9 +104,17 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
   `router.push`es, modified clicks stay the browser's), Nav, shortcuts
   (`Advanced.vue`'s exposed `openTool`), in-app links. `/?tool=<slug>` is only
   a replace-redirect in the router's `beforeEach` (`utils/legacy-tool-link.js`).
-- Gates (`requiresOriginalSite`, `requiresConfig: '<configs key>'`, e.g. `asn` →
-  `cloudFlare`) decide listing only, via `isToolAvailable()` / `listedTools()`
-  (card grid, Nav); a `/tools/:slug` link is never gated.
+- Gates (`requiresAccount`, `requiresConfig: '<key>'` or an array of keys,
+  all required, e.g. `asn` → `cloudFlare`, the deep tools → `ipChecking` +
+  account, Invisibility / Enhanced DNS Leak also their probe endpoint) decide
+  listing only, via `isToolAvailable()` / `listedTools()` over the store's
+  `capabilities` (configs + `accounts` + the build-time probe facts of
+  `utils/probe-endpoints.js`; card grid, Nav, shortcuts); a `/tools/:slug`
+  link is never gated. `quotaKey` on a tool or an IP source names its metered
+  feature in the quota snapshot (`store.quotaExceeded(key)`, the usage
+  dialog); the metered feature names live only there, never as literals.
+  Features gate on capabilities; `isUpstreamSite()` is the only
+  identity check (the footer credit line, the IP probes' JSON endpoint).
 - `App.vue` keeps Home and `ToolPage` alive (`KeepAlive`); `ToolPage` keeps up
   to 8 tools alive per slug, dropped on sign-out / account switch
   (`utils/tool-cache.js`). Back / forward is plain history; the breadcrumb's
@@ -99,7 +134,7 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
 ### ASN Profile
 
 - One `/api/asn-profile` request, one loading state, then the whole page; a
-  section (reputation included — no `configs.originalSite` check) renders only
+  section (reputation included — no capability check) renders only
   when its `status` is `ok`. `ASNConnectivity.vue` gets `:bordered="false"`
   (the card draws the border) and keeps its expand-to-drawer; its defaults
   keep IPCard / QueryIP unchanged.
@@ -121,13 +156,14 @@ Clear all cover the whole list; the toolbar under them scopes both tabs
 (`scopedRows`): search with `country:` / `asn:` / `block:` tokens, batch,
 starred. Analysis entries toggle those tokens (`toggleQueryPick`), never a tab
 switch. Anything per IP stays single-IP: a row opens the QueryIP dialog or
-links to the Blocklist tool — no bulk path to the private API.
+links to the Blocklist tool — no bulk path to the IPCheck.ing API.
 
 ### Snapshots
 
-Browser-local, per-visit homepage records: `use-snapshot-recorder.js` consumes
-`<domain>:finished` through the report builders; `utils/features/snapshots.js`
-owns storage, retention and schema validation. Read `snapshotsAuto` through
+Browser-local, per-visit homepage records (never synced):
+`use-snapshot-recorder.js` consumes `<domain>:finished` through the report
+builders; `utils/features/snapshots.js` owns storage, retention and schema
+validation. Read `snapshotsAuto` through
 `snapshotsAutoMode()`; smart-mode rules live in `snapshot-trigger.js`.
 Later results update only this visit's automatic snapshot; visits never
 merge. Manual saves (`use-snapshot-save.js`) are frozen copies; pinned
@@ -139,7 +175,9 @@ this load records one automatically into localStorage → a View toast at
 15 s; and the change notice: the
 recorder emits `snapshot:changed` when this visit's snapshot differs from
 the previous one in what both carry (`notableChanges`, stricter than the
-smart trigger: no new section / target / field; WebRTC going dark counts);
+smart trigger: no new section / target / field; WebRTC going dark counts;
+an IP card answered by another geo source — its local-only `geoSource` —
+compares its IP alone, and the diff names both sources);
 `use-snapshot-notice.js` queues it, waiting for 35 s or the Speed Test
 section (away from the IP cards' actions). Schema changes can invalidate
 stored data.
@@ -153,6 +191,55 @@ renders factual −/+ differences, never leak / safe / better / worse verdicts
 or summary chips. Use `--diff-removed` / `--diff-added` and their `-strong`
 variants only here; measurement drift folds while hidden. Keep this pipeline
 separate from Share Report and `Report*.vue`.
+
+### Account sync
+
+Four collections sync, `preferences` (`SYNCED_PREFERENCE_KEYS`),
+`connectivity` (one item per list, the lists' order, the default list id),
+`checklist` (Security Checklist progress: one item per marked slug, unset =
+tombstone; `store.checklistProgress` over `utils/features/checklist-progress.js`)
+and `speedtest` (the two size preferences, outside `SYNCED_PREFERENCE_KEYS`; no
+Preferences control, the homepage selects save them); IPs, snapshots and test
+results never do. The account chooses which, all of them until the user turns
+one off in Preferences: `GET / PUT /api/sync` (`store.syncSettings`, cached per
+user so a load starts before the fetch; with no cache nothing runs until the
+answer; turning one off deletes its rows there). `use-account-sync.js` (App.vue) runs one engine
+(`utils/features/account-sync.js`) over four store adapters
+(`utils/features/preferences-sync.js` and the checklist's; the store stays the
+only writer).
+Per enabled collection: signed out, the data is the device's (no record);
+signed in, the account's — the first pull adopts (an empty account takes the
+device's data, else the account replaces it), then edits stamp by hash and
+merge per item: a list deleted syncs as a tombstone (never Mine), lists the
+`order` item lacks follow it by id. Turned off (here, or a 409 `sync_off`) → record dropped, data
+kept. The popup sign-in awaits `syncBeforeReload`; sign-out flushes, clears
+enabled collections and reloads; a boot that finds the session ended clears
+too. Preferences edits the choice at once through
+`widgets/SyncChoiceControls.vue` (`applySyncToggle`).
+Every preference edit goes through `store.editPreferences`
+(`updatePreference`; list ops through `editConnectivityLists`), every
+checklist mark through `store.editChecklist` (`setChecklistMark`,
+`resetChecklist`): each lands on what localStorage holds at that moment, so
+another tab's save survives; no tab ever reacts to another (no `storage`
+listener). A size arriving mid-run waits for the speed test to end.
+
+### Global URL parameters override preferences
+
+`data/url-params.js` lists every global query parameter (`override` / `dev`
+`?festival=` / `legacy` `/?tool=`); `tests/url-params.test.js` fails on a
+read it lacks. Page inputs (`q`, `vs`) stay per tool, never registered.
+Overrides — `?hl=` → `lang`, `?theme=`, `?ipdb=<slug>` (the
+`data/ip-databases.js` row's backend route key) → `ipGeoSource`, `?probes=`
+→ `ipCardsToShow` — are parsed by `utils/url-overrides.js` (invalid =
+ignored) into `store.preferenceOverrides` once per page load: URL > stored >
+default, in memory only, never persisted or synced, surviving in-app
+navigation. Behavior reads `store.effectivePreferences` (an override naming
+a disabled source yields to the stored one); `userPreferences` stays the
+persisted layer. A user edit of the key (`editPreferences`) drops the
+override and `use-url-overrides.js` strips the parameter; sync pulls and the
+configs migration never do. Preferences notes each override in effect.
+`index.html` (theme seeding, boot language) and `vite.config.js` (locale
+preload) read `hl` / `theme` by hand, held in step by tests.
 
 ### Overlays take no keyboard shortcuts
 
@@ -261,7 +348,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
   - The link row collapses to the hamburger + Sheet when `use-nav-overflow.js`
     measures it doesn't fit (no breakpoint); `isMobile` only drives phone behaviour.
 - **Footer** — four columns on the Advanced Tools grid: brand / Project / Docs
-  & Support / Clients (only the CLI entry is gated, on the curl domains);
+  & Support / Clients (gated: the CLI entry, on the curl domains, and the
+  project credit line, hidden on the upstream site — `utils/upstream-site.js`);
   never repeats on-page content (tools, sections); the static shell renders in
   `Footer.vue`, while About / Changelog / Acknowledgement and the CLI dialog
   load lazily in `widgets/Footer*.vue` when opened.
@@ -269,7 +357,12 @@ Every "business state → color" mapping goes through `use-status-tone.js`
   `<PageBreadcrumb :items />` above the `<h1>` (← Home / … / current page):
   real links, Home via `resolveBackTarget()`, section crumbs via the Nav's
   helper, a bare last crumb `aria-current="page"`. A tool page ends on the
-  Advanced Tools crumb: its `<h1>` already names the tool.
+  Advanced Tools crumb: its `<h1>` already names the tool. That `<h1>`
+  (`data-page-heading`, `tabindex="-1"`) takes focus after a navigation
+  (`utils/page-focus.js`), never on a history step or a query-only change.
+  A tool marks its primary control `data-page-focus` (on the control, or a
+  component root around it); the first Tab from the heading goes to the
+  first one shown and enabled, so each layout may mark its own copy.
 - **Page transitions** — View Transitions hooked in the router's
   `beforeResolve` (`utils/page-transition.js`: Home → page slides forward,
   → Home back, page → page fades; keyframes in `style/style.css`); none on a

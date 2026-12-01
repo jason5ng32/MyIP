@@ -5,20 +5,18 @@ import { fileURLToPath } from 'url';
 import pinoHttp from 'pino-http';
 import logger from './server/logger.js';
 import { requireReferer, requirePublicIP, requireValidPrefix, requireValidASN, requireValidDomain, requireValidProviderId,
-    requireValidRecordType, requireValidReportId, normalizeAsnQuery } from './server/guards.js';
+    requireValidRecordType, requireValidReportId, requireValidSyncCollection, normalizeAsnQuery, requireUser, optionalUser,
+    requireUserStorage } from './server/guards.js';
+import { countFeatureUse } from './server/count-feature-use.js';
+import { FEATURE_USES } from './server/db/feature-uses.js';
 import { withTimeZone } from './server/ip-timezone.js';
+import { initSourceDailyLimits, sourceDailyLimit } from './server/source-daily-limits.js';
 import { inspectAllowedDomains } from './server/referer-check.js';
 
 // Backend APIs
 import mapHandler from './api/google-map.js';
 // IP Info
-import ipinfoHandler from './api/ipinfo-io.js';
-import ipapicomHandler from './api/ipapi-com.js';
-import ipCheckingHandler from './api/ipcheck-ing.js';
-import ipapiisHandler from './api/ipapi-is.js';
-import ip2locationHandler from './api/ip2location-io.js';
-import ipsbHandler from './api/ip-sb.js';
-import maxmindHandler from './api/maxmind.js';
+import { IP_SOURCES, IP_SOURCE_KEYS } from './api/ip-sources.js';
 // Others
 import cfRadarHandler from './api/cf-radar.js';
 import { RADAR_VIEWS, isCompleteRadarAnswer, hasRadarApiKey, startOutagePolling } from './server/cf-radar.js';
@@ -45,8 +43,11 @@ import { isCompleteProfile } from './server/asn-profile.js';
 import validateConfigs from './api/configs.js';
 import bulkLookupHandler from './api/bulk-lookup.js';
 import { bulkLookupSource } from './server/bulk-lookup-sources.js';
-import getUserinfo from './api/get-user-info.js';
-import updateUserAchievement from './api/update-user-achievement.js';
+import usageHandler from './api/usage.js';
+import listAchievementsHandler, { unlockAchievement as unlockAchievementHandler } from './api/achievements.js';
+import readSyncHandler, { writeSyncedItems as writeSyncHandler } from './api/sync.js';
+import readSyncSettingsHandler, { writeSyncSettings as writeSyncSettingsHandler } from './api/sync-settings.js';
+import { SYNC_MAX_BODY_BYTES } from './common/sync-collections.js';
 import { reloadMaxMindDatabases, isMaxMindReady, getMaxMindDbPaths } from './server/datasets/maxmind-service.js';
 import { bootstrapDatasets, startDatasetScheduler, watchDatasets } from './server/datasets/dataset-updater.js';
 import { datasets } from './server/datasets/datasets.js';
@@ -57,6 +58,7 @@ import { isAsRelLoaded } from './server/datasets/as-rel-db.js';
 import { isAsOrgLoaded } from './server/datasets/as-org-db.js';
 import { isOuiLoaded } from './server/datasets/oui-db.js';
 import { runOfflineBootstrap, requireOfflineData, isOfflineBootstrapping } from './server/offline-data.js';
+import { userStorage, accountSetupGap } from './server/db/user-storage.js';
 import { cacheable } from './server/cache-control.js';
 import { initUpstreamUserAgent } from './server/upstream-ua.js';
 import { createListenCallback } from './server/listen-callback.js';
@@ -95,6 +97,13 @@ if (process.env.LOG_HTTP === 'true') {
 // its own tight parser runs first, and the global one skips a body that is
 // already parsed.
 app.use('/api/bulk-lookup', express.json({ limit: '16kb' }));
+// An achievement unlock is one short name.
+app.use('/api/achievements', express.json({ limit: '1kb' }));
+// A sync item write: one collection's items, the Connectivity lists the largest.
+// It runs before the settings parser below, which then skips the parsed body.
+app.use('/api/sync/:collection', express.json({ limit: SYNC_MAX_BODY_BYTES }));
+// The sync settings: a few collection ids.
+app.use('/api/sync', express.json({ limit: '1kb' }));
 app.use(express.json({ limit: '500kb' }));
 
 // Default every /api/* response to no-store. Routes that want edge caching
@@ -135,6 +144,12 @@ const needsAsGraph = requireOfflineData([isAsRelLoaded, isAsOrgLoaded]);
 const needsOui = requireOfflineData([isOuiLoaded]);
 const needsServiceStatus = requireOfflineData([isServiceStatusPrimed]);
 
+// Daily ceiling per IP source (IP_SOURCE_DAILY_LIMITS): on each geo route
+// (mounted below from api/ip-sources.js) after its validation and readiness
+// gates, so a refused request never holds a slot, and before the answer
+// chain, so a 429 is never cached.
+initSourceDailyLimits(IP_SOURCE_KEYS);
+
 const FIVE_MIN_CACHE = 5 * 60;
 const ONE_HOUR_CACHE = 60 * 60;
 const ONE_DAY_CACHE = 24 * 60 * 60;
@@ -146,13 +161,19 @@ const ONE_YEAR_CACHE = 365 * 24 * 60 * 60;
 // Short Cache
 app.get('/api/service-status', needsServiceStatus, cacheable(FIVE_MIN_CACHE), serviceStatusHandler);
 app.get('/api/service-status/detail', requireValidProviderId(), needsServiceStatus, cacheable(FIVE_MIN_CACHE), serviceStatusDetailHandler);
+// IP-geolocation sources, one route per api/ip-sources.js row; edge-cached
+// for the row's cacheSeconds, no-store without it.
+for (const source of IP_SOURCES) {
+    app.get(`/api/${source.key}`,
+        requirePublicIP(),
+        ...(source.gates ?? []),
+        sourceDailyLimit(source.key),
+        ...(source.featureUse ? [countFeatureUse(source.featureUse)] : []),
+        withTimeZone(),
+        ...(source.cacheSeconds ? [cacheable(source.cacheSeconds)] : []),
+        source.handler);
+}
 // Cache for 1 day
-app.get('/api/ipinfo', requirePublicIP(), withTimeZone(), cacheable(ONE_DAY_CACHE), ipinfoHandler);
-app.get('/api/ipapicom', requirePublicIP(), withTimeZone(), cacheable(ONE_DAY_CACHE), ipapicomHandler);
-app.get('/api/ipsb', requirePublicIP(), withTimeZone(), cacheable(ONE_DAY_CACHE), ipsbHandler);
-app.get('/api/ipapiis', requirePublicIP(), withTimeZone(), cacheable(ONE_DAY_CACHE), ipapiisHandler);
-app.get('/api/ip2location', requirePublicIP(), withTimeZone(), cacheable(ONE_DAY_CACHE), ip2locationHandler);
-app.get('/api/maxmind', requirePublicIP(), needsMaxMind, withTimeZone(), cacheable(ONE_DAY_CACHE), maxmindHandler);
 app.get('/api/whois', normalizeAsnQuery(), cacheable(ONE_DAY_CACHE), getWhois);
 app.get('/api/github-stars', cacheable(ONE_DAY_CACHE), githubStarsHandler);
 // Feature flags derived from env vars — they only change on a redeploy, so
@@ -193,19 +214,28 @@ app.get('/api/macchecker', needsOui, cacheable(THIRTY_DAYS_CACHE), macChecker);
 // Long Cache
 app.get('/api/map', cacheable(ONE_YEAR_CACHE), mapHandler);
 // Non-cacheable routes — auth-context, debug tools, or per-request lookups.
-app.get('/api/ipchecking', requirePublicIP(), withTimeZone(), ipCheckingHandler);
 app.get('/api/dnsresolver', requireValidDomain('hostname'), requireValidRecordType(), dnsResolver);
-app.get('/api/dnsleaktest/session/:token', dnsLeakGetResult);
-app.get('/api/invisibility', invisibilitytestHandler);
-app.get('/api/ipblocklist', requirePublicIP(), ipBlocklistHandler);
-app.get('/api/getuserinfo', getUserinfo);
-app.put('/api/updateuserachievement', updateUserAchievement);
+// Sign-in is verified here (server/guards.js): requireUser() refuses a
+// signed-out or invalid caller, optionalUser() lets a signed-out one through.
+// countFeatureUse() adds one to a signed-in caller's lifetime count after an
+// answer below 400 (user storage, for achievements; never a quota).
+app.get('/api/dnsleaktest/session/:token', requireUser(), countFeatureUse(FEATURE_USES.dnsleaktest), dnsLeakGetResult);
+app.get('/api/invisibility', requireUser(), countFeatureUse(FEATURE_USES.invisibility), invisibilitytestHandler);
+app.get('/api/ipblocklist', requirePublicIP(), optionalUser(), countFeatureUse(FEATURE_USES.ipblocklist), ipBlocklistHandler);
+app.get('/api/usage', requireUser(), usageHandler);
+// Achievements and synced items live in user storage: 503 without it.
+app.get('/api/achievements', requireUser(), requireUserStorage(), listAchievementsHandler);
+app.put('/api/achievements', requireUser(), requireUserStorage(), unlockAchievementHandler);
+app.get('/api/sync', requireUser(), requireUserStorage(), readSyncSettingsHandler);
+app.put('/api/sync', requireUser(), requireUserStorage(), writeSyncSettingsHandler);
+app.get('/api/sync/:collection', requireValidSyncCollection(), requireUser(), requireUserStorage(), readSyncHandler);
+app.put('/api/sync/:collection', requireValidSyncCollection(), requireUser(), requireUserStorage(), writeSyncHandler);
 // Shared reports stay no-store: an edge cache could serve a report past its
 // KV expiry, and private diagnostic data doesn't belong in a public cache.
 app.get('/api/report/:id', requireValidReportId(), getReportHandler);
 app.post('/api/report', createReportHandler);
 // One observation in, one graded report out — per-visitor by definition.
-app.post('/api/persona/evaluate', personaEvaluateHandler);
+app.post('/api/persona/evaluate', requireUser(), countFeatureUse(FEATURE_USES.persona), personaEvaluateHandler);
 // Bulk IP Lookup: local data only. Resolved here so a bad BULK_LOOKUP_SOURCE
 // warns at boot rather than on the first request.
 bulkLookupSource();
@@ -262,6 +292,14 @@ const bootBackend = async () => {
     // (asn-profile's degraded caching keys on it); a request that finds it
     // still empty fills it on demand.
     if (hasRadarApiKey()) startOutagePolling();
+
+    // Optional user storage: migrated behind the listener, never fatal; a
+    // storage that is not ready is re-checked on a later request.
+    const missingAccountSetup = accountSetupGap();
+    if (missingAccountSetup) {
+        logger.warn(`⚠️  ${missingAccountSetup} is not set: sign-in and user storage need each other, account data features stay off`);
+    }
+    userStorage.bootCheck();
 
     await runOfflineBootstrap([
         async () => {

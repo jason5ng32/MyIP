@@ -2446,5 +2446,110 @@
         }
       }
     ]
+  },
+  {
+    "version": "v8.3.0",
+    "date": "2026-12-01",
+    "content": [
+      {
+        "type": "add",
+        "change": {
+          "en": "Different IP data sources can now show their own distinctive data fields",
+          "zh": "不同的 IP 数据源现在可以展示其独特的数据字段",
+          "zh-TW": "不同的 IP 資料來源現在可以顯示其獨有的資料欄位",
+          "fr": "Les différentes sources de données IP peuvent désormais afficher leurs propres champs de données",
+          "ru": "Разные источники данных об IP теперь могут показывать собственные поля данных",
+          "pt-BR": "Diferentes fontes de dados de IP agora podem exibir seus próprios campos de dados"
+        }
+      },
+      {
+        "type": "add",
+        "change": {
+          "en": "You can now sync your preferences across devices",
+          "zh": "现在你可以跨设备同步你的使用偏好",
+          "zh-TW": "現在你可以跨裝置同步你的使用偏好",
+          "fr": "Vous pouvez désormais synchroniser vos préférences entre vos appareils",
+          "ru": "Теперь можно синхронизировать свои настройки между устройствами",
+          "pt-BR": "Agora você pode sincronizar suas preferências entre dispositivos"
+        }
+      },
+      {
+        "type": "add",
+        "change": {
+          "en": "For developers: any fork can connect its own user system",
+          "zh": "为开发者：任何 fork 都可以接入自己的用户系统",
+          "zh-TW": "給開發者：任何 fork 都可以接入自己的使用者系統",
+          "fr": "Pour les développeurs : chaque fork peut brancher son propre système d’utilisateurs",
+          "ru": "Для разработчиков: любой форк может подключить собственную систему пользователей",
+          "pt-BR": "Para desenvolvedores: qualquer fork pode conectar seu próprio sistema de usuários"
+        }
+      },
+      {
+        "type": "add",
+        "change": {
+          "en": "Added IPLocate.io as an IP data source",
+          "zh": "新增 IPLocate.io 作为 IP 数据源",
+          "zh-TW": "新增 IPLocate.io 作為 IP 資料來源",
+          "fr": "Ajout d'IPLocate.io comme source de données IP",
+          "ru": "Добавлен источник данных об IP IPLocate.io",
+          "pt-BR": "Adicionado o IPLocate.io como fonte de dados de IP"
+        }
+      },
+      {
+        "type": "add",
+        "change": {
+          "en": "Added BigDataCloud as an IP data source",
+          "zh": "新增 BigDataCloud 作为 IP 数据源",
+          "zh-TW": "新增 BigDataCloud 作為 IP 資料來源",
+          "fr": "Ajout de BigDataCloud comme source de données IP",
+          "ru": "Добавлен источник данных об IP BigDataCloud",
+          "pt-BR": "Adicionado o BigDataCloud como fonte de dados de IP"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Reworked the program's architecture to make plugging in more IP data sources easier",
+          "zh": "优化了程序的架构，为接入更多的 IP 数据源提供更便捷的通道",
+          "zh-TW": "最佳化了程式架構，讓接入更多 IP 資料來源更加便捷",
+          "fr": "Architecture du programme optimisée pour faciliter l'intégration de nouvelles sources de données IP",
+          "ru": "Оптимизирована архитектура программы: подключать новые источники данных об IP стало проще",
+          "pt-BR": "Arquitetura do programa otimizada para facilitar a integração de mais fontes de dados de IP"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Service Status now covers more services",
+          "zh": "「服务可用性」增加了更多的服务",
+          "zh-TW": "「服務可用性」增加了更多的服務",
+          "fr": "L’état des services couvre désormais davantage de services",
+          "ru": "В «Состоянии сервисов» стало больше сервисов",
+          "pt-BR": "O Status dos serviços agora cobre mais serviços"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Earth Online now shows route hijacks around the world",
+          "zh": "「地球在线」可以看到全球的路由劫持信息",
+          "zh-TW": "「地球線上」可以看到全球的路由劫持資訊",
+          "fr": "La Terre en ligne affiche désormais les détournements de route dans le monde entier",
+          "ru": "В «Земле онлайн» теперь видны перехваты маршрутов по всему миру",
+          "pt-BR": "O Earth Online agora mostra sequestros de rota no mundo todo"
+        }
+      },
+      {
+        "type": "fix",
+        "change": {
+          "en": "Fixed some issues",
+          "zh": "修复了一些问题",
+          "zh-TW": "修正了一些問題",
+          "fr": "Correction de divers problèmes",
+          "ru": "Исправлены некоторые проблемы",
+          "pt-BR": "Corrigidos alguns problemas"
+        }
+      }
+    ]
   }
 ]
