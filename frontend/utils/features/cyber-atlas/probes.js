@@ -125,9 +125,10 @@ export const detectExtensionHints = ({
 };
 
 /**
- * Whether two identical deterministic canvas readbacks diverged due to noise.
+ * Whether two identical deterministic canvas readbacks diverged due to noise;
+ * null when either readback failed (nothing measured).
  */
-export const isCanvasNoisy = (sampleA, sampleB) => Boolean(sampleA && sampleB && sampleA !== sampleB);
+export const isCanvasNoisy = (sampleA, sampleB) => (sampleA && sampleB ? sampleA !== sampleB : null);
 
 const extractCandidateAddress = (entry) => {
     const text = String(entry || '').trim();
@@ -150,11 +151,14 @@ export const isHostCandidateMasked = (candidates = []) => {
     return addresses.every((addr) => addr.toLowerCase().endsWith('.local'));
 };
 
+// Without canvas metrics nothing is measured: both lists are null, not empty.
+const UNMEASURED_FONTS = { devFonts: null, designFonts: null };
+
 // Curated developer and design font stacks via detached canvas metrics.
 const probeFontsQuick = () => {
     try {
         const measure = makeFontMeasurer();
-        if (!measure) return { devFonts: [], designFonts: [] };
+        if (!measure) return UNMEASURED_FONTS;
         const options = {
             samples: FONT_PROBE_SAMPLES,
             baselines: measureFontBaselines(measure, { samples: FONT_PROBE_SAMPLES }),
@@ -165,7 +169,7 @@ const probeFontsQuick = () => {
             designFonts: DESIGN_FONTS.filter(isInstalled),
         };
     } catch {
-        return { devFonts: [], designFonts: [] };
+        return UNMEASURED_FONTS;
     }
 };
 

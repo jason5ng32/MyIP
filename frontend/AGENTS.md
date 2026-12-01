@@ -175,7 +175,8 @@ driven by `use-cyber-atlas.js`: persona snapshots (the missing homepage
 tests run through `use-home-tests.js`), the report collector's IP section
 for anonymity codes, the Cloudflare trace and local probes. A signal weighs
 in only when its input exists (anonymity codes only from sources with an
-anonymizer verdict). New signal = an id in the registry + its probe /
+anonymizer verdict; a probe that cannot measure answers null, never a
+"standard" reading). New signal = an id in the registry + its probe /
 scorer branch + a label in every `locales/cyber-atlas/` pack + spec. Its
 copy is that standalone pack, loaded by the page; `?q=` opens an archetype.
 Illustrations are static WebP files, `public/cyber-atlas/<code>.webp`.

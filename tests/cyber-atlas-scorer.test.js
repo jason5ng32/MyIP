@@ -401,6 +401,27 @@ describe('evaluateArchetype', () => {
         }
     });
 
+    it('reads an unmeasured canvas as neither standard nor shielded', () => {
+        const stanceOnly = (privacy) => evaluateArchetype({
+            ...routeInput(ROUTE_FIXTURES.N),
+            localProbes: { ...RIG_FIXTURES.L, privacy, craft: CRAFT_FIXTURES.V },
+        }).axes.stance;
+        const measured = stanceOnly(STANCE_FIXTURES.O.privacy);
+        const unmeasured = stanceOnly({ ...STANCE_FIXTURES.O.privacy, canvasRandomized: null });
+        assert.ok(measured.signals.includes('standard_canvas'));
+        assert.ok(!unmeasured.signals.includes('standard_canvas'));
+        assert.ok(!unmeasured.signals.includes('canvas_shield'));
+        assert.equal(unmeasured.score, measured.score);
+    });
+
+    it('reads unmeasured fonts as neither system default nor a stack', () => {
+        const unmeasured = craftOnly({ ...CRAFT_FIXTURES.V, devFonts: null, designFonts: null });
+        const measured = craftOnly(CRAFT_FIXTURES.V);
+        assert.ok(measured.signals.includes('system_default_fonts'));
+        assert.ok(!unmeasured.signals.includes('system_default_fonts'));
+        assert.equal(unmeasured.score, measured.score);
+    });
+
     it('weighs no extension traces at 14 among the Vanilla signals', () => {
         const axis = craftOnly({
             ...CRAFT_FIXTURES.V,
@@ -463,6 +484,34 @@ describe('place.js pure helpers', () => {
         assert.equal(flagged.axes.route.score - plain.axes.route.score, 24);
         assert.equal(plain.networkSummary.hasDatacenterOrProxyIp, false);
         assert.ok(!plain.axes.route.signals.includes('datacenter_or_proxy_exit'));
+    });
+
+    it('compares DNS with no exit country as unknown, on neither side of Route', () => {
+        const noExit = {
+            ...ROUTE_FIXTURES.N,
+            ip: { cards: [{ source: 'cf', ip: '203.0.113.10', version: 4 }] },
+        };
+        const summary = summarizeNetworkExits(noExit);
+        assert.equal(summary.primaryCountry, '');
+        assert.deepEqual(summary.dnsCountries, ['JP']);
+        assert.equal(summary.dnsCrossBorder, null);
+
+        const route = evaluateArchetype(routeInput(noExit)).axes.route;
+        assert.ok(!route.signals.includes('local_dns_aligned'));
+        assert.ok(!route.signals.includes('dns_cross_border'));
+        const crossBorderDns = evaluateArchetype(routeInput({
+            ...noExit,
+            dns: { providers: [{ name: 'resolver', ip: '198.51.100.53', countryCode: 'SG' }] },
+        })).axes.route;
+        assert.equal(crossBorderDns.score, route.score, 'no score either way');
+    });
+
+    it('keeps DNS against a known exit true / false, false with no resolver country', () => {
+        assert.equal(summarizeNetworkExits({ ...ROUTE_FIXTURES.N, dns: { providers: [] } }).dnsCrossBorder, false);
+        assert.equal(summarizeNetworkExits({
+            ...ROUTE_FIXTURES.N,
+            dns: { providers: [{ name: 'resolver', ip: '198.51.100.53', countryCode: 'SG' }] },
+        }).dnsCrossBorder, true);
     });
 
     it('summarizes a single-country native connection accurately', () => {
@@ -580,7 +629,8 @@ describe('probes.js pure helpers', () => {
     it('detects canvas noise and WebRTC mDNS host candidate masking', () => {
         assert.equal(isCanvasNoisy('data:a', 'data:a'), false);
         assert.equal(isCanvasNoisy('data:a', 'data:b'), true);
-        assert.equal(isCanvasNoisy('', 'data:b'), false);
+        assert.equal(isCanvasNoisy('', 'data:b'), null, 'a failed readback measures nothing');
+        assert.equal(isCanvasNoisy('data:a', ''), null);
 
         assert.equal(isHostCandidateMasked([]), null);
         assert.equal(isHostCandidateMasked(['']), null);
@@ -602,6 +652,9 @@ describe('probes.js pure helpers', () => {
         assert.equal(result.craft.installedPwa, false);
         assert.equal(result.craft.reducedMotion, false);
         assert.deepEqual(result.craft.extensions, { categories: [], count: 0 });
+        assert.equal(result.privacy.canvasRandomized, null, 'no canvas: unknown, not standard');
+        assert.equal(result.craft.devFonts, null, 'no font metrics: unknown, not system default');
+        assert.equal(result.craft.designFonts, null);
         assert.equal(await probeCosmeticAdblock({ waitMs: 10, pollMs: 5 }), false);
     });
 

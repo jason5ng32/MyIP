@@ -128,11 +128,10 @@ export const summarizeNetworkExits = ({ ip, webrtc, dns, trace, browser, anonymi
             .map((provider) => normalizeCountry(provider?.countryCode))
             .filter(Boolean),
     )];
-    const dnsCrossBorder = Boolean(
-        dnsCountries.length > 0
-        && primaryCountry
-        && dnsCountries.some((country) => country !== primaryCountry),
-    );
+    // Null without an exit country to compare the resolvers with.
+    const dnsCrossBorder = primaryCountry
+        ? dnsCountries.some((country) => country !== primaryCountry)
+        : null;
 
     const webrtcRan = Boolean(webrtc && Array.isArray(webrtc.servers));
     const webrtcBlocked = Boolean(webrtc && Array.isArray(webrtc.servers) && webrtc.servers.length === 0);
