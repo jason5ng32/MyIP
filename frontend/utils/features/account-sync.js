@@ -159,13 +159,16 @@ export const preparePull = (record, userId, now) => {
     return { mode: 'own', stale, since: stale ? 0 : record.cursor };
 };
 
-// The cloud's item replaces the local one.
+// The cloud's item replaces the local one, and any change an earlier page of the same pull queued for it.
 const take = (state, item, local) => {
+    delete state.upserts[item.id];
     if (item.deleted) {
         state.items[item.id] = { deleted: true, at: item.updatedAt, ack: item.updatedAt };
-        if (Object.hasOwn(local, item.id)) state.deletes.push(item.id);
+        if (Object.hasOwn(local, item.id) && !state.deletes.includes(item.id)) state.deletes.push(item.id);
         return;
     }
+    const queued = state.deletes.indexOf(item.id);
+    if (queued !== -1) state.deletes.splice(queued, 1);
     const hash = hashSyncValue(item.value);
     state.items[item.id] = { hash, at: item.updatedAt, ack: item.updatedAt };
     if (!Object.hasOwn(local, item.id) || hashSyncValue(local[item.id]) !== hash) state.upserts[item.id] = item.value;

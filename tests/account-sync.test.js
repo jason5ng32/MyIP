@@ -225,6 +225,29 @@ describe('account sync — merging a pull', () => {
         assert.deepEqual(result.upserts, { a: 'x2' });
     });
 
+    it('a later page\'s delete of the same id drops the earlier page\'s upsert', () => {
+        const rec = record({ a: { hash: h('x'), at: 3, ack: 3 } });
+        const result = merge(rec, { a: 'x' }, [live('a', 'x2', 5), gone('a', 8)]);
+        assert.deepEqual(result.upserts, {});
+        assert.deepEqual(result.deletes, ['a']);
+        assert.deepEqual(result.record.items.a, { deleted: true, at: 8, ack: 8 });
+    });
+
+    it('a later page\'s live version of the same id cancels the earlier page\'s delete', () => {
+        const rec = record({ a: { hash: h('x'), at: 3, ack: 3 } });
+        const result = merge(rec, { a: 'x' }, [gone('a', 5), live('a', 'x2', 8)]);
+        assert.deepEqual(result.upserts, { a: 'x2' });
+        assert.deepEqual(result.deletes, []);
+        assert.deepEqual(result.record.items.a, { hash: h('x2'), at: 8, ack: 8 });
+    });
+
+    it('the same delete on two pages queues the id once', () => {
+        const rec = record({ a: { hash: h('x'), at: 3, ack: 3 } });
+        const result = merge(rec, { a: 'x' }, [gone('a', 5), gone('a', 8)]);
+        assert.deepEqual(result.deletes, ['a']);
+        assert.deepEqual(result.record.items.a, { deleted: true, at: 8, ack: 8 });
+    });
+
     describe('adoption (a guest record or none)', () => {
         const adopt = (local, items, rec = null) => mergePull({
             prepared: prepared(rec), record: rec, local, items, cursor: 4, userId: 'u1', now: 2000,
@@ -249,6 +272,17 @@ describe('account sync — merging a pull', () => {
             const result = adopt({ a: 'mine' }, [gone('z', 3)]);
             assert.deepEqual(result.deletes, ['a']);
             assert.deepEqual(result.upserts, {});
+        });
+
+        it('the same id on two pages: the later item replaces the earlier one\'s change, in either order', () => {
+            const deletedLater = adopt({ a: 'mine' }, [live('a', 'cloud', 3), gone('a', 6)]);
+            assert.deepEqual(deletedLater.upserts, {});
+            assert.deepEqual(deletedLater.deletes, ['a']);
+            assert.deepEqual(deletedLater.record.items.a, { deleted: true, at: 6, ack: 6 });
+            const liveLater = adopt({ a: 'mine' }, [gone('a', 3), live('a', 'cloud', 6)]);
+            assert.deepEqual(liveLater.upserts, { a: 'cloud' });
+            assert.deepEqual(liveLater.deletes, []);
+            assert.deepEqual(liveLater.record.items.a, { hash: h('cloud'), at: 6, ack: 6 });
         });
 
         it('edits of this signed-in session (`keep`) stay, stamped now, whatever the account holds', () => {

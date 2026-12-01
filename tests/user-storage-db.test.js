@@ -193,22 +193,22 @@ describe('user storage on Postgres', { skip: url ? false : 'DATABASE_URL_TEST is
     });
 
     it('sync settings: turning a collection off deletes its rows in every version; others and other users stay', async (t) => {
-        const mine = await userWith('i');
+        const me = await userWith('i');
         const theirs = await userWith('j');
-        for (const user of [mine, theirs]) {
+        for (const user of [me, theirs]) {
             await user.save([pref('theme', 1, 'dark')]);
             await user.save([pref('theme', 1, 'dark')], { ...preferences, version: preferences.version - 1 });
             await user.save([mine], connectivity);
         }
-        const count = async (user) => (await mine.query(
+        const count = async (user) => (await me.query(
             'SELECT collection, count(*)::int AS n FROM synced_items WHERE user_id = $1 GROUP BY collection ORDER BY collection', [user.id])).rows;
-        await saveSyncSettings(mine.transaction, { userId: mine.id, collections: ['connectivity'] });
-        assert.deepEqual(await count(mine), [{ collection: 'connectivity', n: 1 }]);
-        await saveSyncSettings(mine.transaction, { userId: mine.id, collections: [] });
-        assert.deepEqual(await count(mine), []);
+        await saveSyncSettings(me.transaction, { userId: me.id, collections: ['connectivity'] });
+        assert.deepEqual(await count(me), [{ collection: 'connectivity', n: 1 }]);
+        await saveSyncSettings(me.transaction, { userId: me.id, collections: [] });
+        assert.deepEqual(await count(me), []);
         assert.deepEqual(await count(theirs), [{ collection: 'connectivity', n: 1 }, { collection: 'preferences', n: 2 }]);
-        const { rows } = await mine.query(
-            'EXPLAIN DELETE FROM synced_items WHERE user_id = $1 AND collection <> ALL($2::text[])', [mine.id, ['connectivity']]);
+        const { rows } = await me.query(
+            'EXPLAIN DELETE FROM synced_items WHERE user_id = $1 AND collection <> ALL($2::text[])', [me.id, ['connectivity']]);
         t.diagnostic(rows.map((row) => row['QUERY PLAN']).join(' | '));
     });
 });
