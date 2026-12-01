@@ -2551,5 +2551,44 @@
         }
       }
     ]
+  },
+  {
+    "version": "v8.4.0",
+    "date": "Beta",
+    "content": [
+      {
+        "type": "add",
+        "change": {
+          "en": "New tool: Cyber Archetype Atlas — four quick checks of your browser and network reveal which of the 16 Cyber Archetypes you are and how rare it is, with a poster to share",
+          "zh": "新增工具：赛博人格图鉴——通过四项浏览器与网络检测，看看你是 16 个赛博人格中的哪一个、有多稀有，还能生成海报分享",
+          "zh-TW": "新增工具：賽博人格圖鑑——透過四項瀏覽器與網路檢測，看看你是 16 個賽博人格中的哪一個、有多稀有，還能產生海報分享",
+          "fr": "Nouvel outil : Atlas des Archétypes Cyber — quatre vérifications rapides de votre navigateur et de votre réseau révèlent lequel des 16 archétypes cyber vous êtes et sa rareté, avec une affiche à partager",
+          "ru": "Новый инструмент: Атлас киберархетипов — четыре быстрые проверки браузера и сети покажут, какой вы из 16 киберархетипов и насколько он редкий, а результатом можно поделиться в виде постера",
+          "pt-BR": "Nova ferramenta: Atlas de Arquétipos Cyber — quatro verificações rápidas do seu navegador e da sua rede revelam qual dos 16 arquétipos cyber você é e quão raro ele é, com um pôster para compartilhar"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Screenshots are sharper on high-resolution screens",
+          "zh": "截图在高分辨率屏幕上更清晰",
+          "zh-TW": "截圖在高解析度螢幕上更清晰",
+          "fr": "Les captures d'écran sont plus nettes sur les écrans haute résolution",
+          "ru": "Скриншоты стали чётче на экранах высокого разрешения",
+          "pt-BR": "As capturas de tela ficam mais nítidas em telas de alta resolução"
+        }
+      },
+      {
+        "type": "fix",
+        "change": {
+          "en": "Fixed some issues",
+          "zh": "修复了一些问题",
+          "zh-TW": "修正了一些問題",
+          "fr": "Correction de divers problèmes",
+          "ru": "Исправлены некоторые проблемы",
+          "pt-BR": "Corrigidos alguns problemas"
+        }
+      }
+    ]
   }
 ]
