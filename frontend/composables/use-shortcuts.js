@@ -169,6 +169,7 @@ const buildShortcutConfig = ({ refs, store, t, capabilities, userPreferences }) 
         { keys: 'L', action: () => goToAdvancedTool('bulklookup'), description: t('shortcutKeys.BulkLookup') },
         { keys: 't', action: () => goToAdvancedTool('mtrtest'), description: t('shortcutKeys.MTRTest') },
         { keys: 'S', action: () => goToAdvancedTool('securitychecklist'), description: t('shortcutKeys.SecurityChecklist') },
+        { keys: 'y', action: () => goToAdvancedTool('cyberatlas'), description: t('shortcutKeys.CyberAtlas') },
         { keys: 'r', action: () => goToAdvancedTool('ruletest'), description: t('shortcutKeys.RuleTest') },
         { keys: 'n', action: () => goToAdvancedTool('dnsresolver'), description: t('shortcutKeys.DNSResolver') },
         { keys: 'C', action: () => goToAdvancedTool('censorshipcheck'), description: t('shortcutKeys.CensorshipCheck') },

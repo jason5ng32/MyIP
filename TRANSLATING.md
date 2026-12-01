@@ -54,27 +54,30 @@ can see at a glance which strings you actually wrote.
 
 | File | What it is | Required? |
 |---|---|---|
-| `frontend/locales/<code>.json` | The main pack — every string in the app UI (~1,650 keys) | **Yes** — all keys, values may be `""` |
-| `frontend/locales/privacy/<code>.json` | Privacy policy copy (~50 keys) | No — but whole or not at all |
+| `frontend/locales/<code>.json` | The main pack — every string in the app UI (~2,000 keys) | **Yes** — all keys, values may be `""` |
+| `frontend/locales/privacy/<code>.json` | Privacy policy copy (~60 keys) | No — but whole or not at all |
 | `frontend/locales/security-checklist/<code>.json` | The Cybersecurity Checklist dataset (~1,080 keys, 258 items) | No — but whole or not at all |
+| `frontend/locales/cyber-atlas/<code>.json` | The Cyber Archetype Atlas copy (~200 keys, 16 archetypes) | No — but whole or not at all |
 | `frontend/data/changelog.json` | Release history, one string per language per entry | No — beta languages are exempt |
 
 `en.json` is the reference for all of them: a translation may lag behind English, never
 contradict it.
 
-**The two optional files ship whole or not at all.** Unlike the main pack, they load as one
+**The optional dataset files ship whole or not at all.** Unlike the main pack, they load as one
 file each with no per-key fallback inside, so a half-finished one renders a half-English
-page. The gate rejects a `""` in either.
+page. The gate rejects a `""` in any of them.
 
 - **Privacy copy** is short — translate it in one sitting, or leave it out. Partial privacy
   files don't ship.
 - **The checklist** is long (258 items). Same rule: showing the full English checklist beats
   showing gaps, so leave the file out until it's done.
+- **Cyber Archetype Atlas** holds the 16 archetype portraits and trait checks (~200 keys) —
+  translate the whole pack or leave it out.
 
 When you're ready to do one, scaffold it the same way you scaffolded the main pack:
 
 ```bash
-pnpm i18n-new es-MX --privacy --checklist    # either flag, or both
+pnpm i18n-new es-MX --privacy --checklist --atlas    # any combination of flags
 ```
 
 Both need the language registered already (the plain `pnpm i18n-new <code>` run). The

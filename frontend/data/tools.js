@@ -43,6 +43,7 @@ export const ADVANCED_TOOLS = [
   { slug: 'blocklist', emoji: '🚫', motion: 'slam', fx: 'ripple', tone: 'destructive', titleKey: 'ipblocklist.Title', noteKey: 'advancedtools.IpBlocklist', category: 'deep', component: () => import('@/components/advanced-tools/IpBlocklist.vue'), requiresConfig: 'ipChecking', requiresAccount: true, quotaKey: 'ip_hitlist' },
   { slug: 'personacheck', emoji: '🎭', motion: 'flip', fx: 'spark', tone: 'warning', titleKey: 'personacheck.Title', noteKey: 'advancedtools.PersonaCheck', category: 'deep', component: () => import('@/components/advanced-tools/PersonaCheck.vue'), requiresConfig: 'ipChecking', requiresAccount: true, quotaKey: 'persona_check' },
   { slug: 'securitychecklist', emoji: '📋', motion: 'toss', fx: 'spark', tone: 'success', titleKey: 'securitychecklist.Title', noteKey: 'advancedtools.SecurityChecklist', category: 'reference', component: () => import('@/components/advanced-tools/SecurityChecklist.vue') },
+  { slug: 'cyberatlas', emoji: '🧬', motion: 'flip', fx: 'spark', tone: 'info', titleKey: 'cyberatlas.Title', noteKey: 'advancedtools.CyberAtlas', category: 'reference', component: () => import('@/components/advanced-tools/CyberAtlas.vue') },
 ];
 
 // slug → entry.

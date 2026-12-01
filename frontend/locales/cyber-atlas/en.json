@@ -1,0 +1,279 @@
+{
+  "cyberatlas": {
+    "Note": "Every time you open a web page, the site can read a few things about you: where you connect from, whether you block tracking, what device you use and how your browser is set up. Plenty of sites use this to profile you and decide what to show you. We sort it into 4 traits that combine, MBTI-style, into 16 Cyber Archetypes. Run the checks below to find yours.",
+    "format": {
+      "quoted": "“{quote}”",
+      "percent": "{pct}%",
+      "rarity": "Rarity: {pct}"
+    },
+    "steps": {
+      "title": "Four-step trait check",
+      "subtitle": "Finish the 4 checks in order to reveal your Cyber Archetype",
+      "checkButton": "Check trait #{step}",
+      "checkWithHomeButton": "Run the network checks · Get trait #1",
+      "checking": "Checking…",
+      "checkedButton": "Got Trait {letter}",
+      "lockedHint": "Complete step {prev} first"
+    },
+    "stage": {
+      "waitingBadge": "Traits collected · {done}/4",
+      "waitingDesc": "Run the 4 checks in order. Collect all four to meet your Cyber Archetype.",
+      "myArchetypeBadge": "Your Cyber Archetype",
+      "sharePoster": "Generate Share Poster"
+    },
+    "axes": {
+      "route": {
+        "name": "Route",
+        "low": "Settled",
+        "high": "Roaming",
+        "question": "Do your IP, time zone and language point to one place (N) or to several (R)?",
+        "lowSummary": "Your exit is in one country, and your time zone, language and DNS all match it.",
+        "highSummary": "Your exits span several countries, come from a data center, or don't match your time zone or language."
+      },
+      "stance": {
+        "name": "Stance",
+        "low": "Open",
+        "high": "Shielded",
+        "question": "When sites try to track you or read your fingerprint, do you let them (O) or block them (S)?",
+        "lowSummary": "Ad bait stayed visible and fingerprint readings look standard. Low effort, best compatibility.",
+        "highSummary": "Ad bait was hidden, a privacy signal was sent, or your fingerprint was altered. Trackers have to work harder."
+      },
+      "rig": {
+        "name": "Rig",
+        "low": "Light",
+        "high": "Heavy",
+        "question": "Are you on a light, portable device (L) or a high-spec desktop (H)?",
+        "lowSummary": "A touch screen, integrated graphics or a standard 60Hz display: looks like a light, portable device.",
+        "highSummary": "A discrete GPU, lots of CPU threads, a high refresh rate or several screens: looks like a high-spec desktop."
+      },
+      "craft": {
+        "name": "Craft",
+        "low": "Vanilla",
+        "high": "Tinkered",
+        "question": "Is your browser straight out of the box (V) or tuned by you (T)?",
+        "lowSummary": "No extensions detected, default fonts and theme. Your browser is close to factory settings.",
+        "highSummary": "Extensions, coding fonts, dark mode and the like turned up. You've tuned this browser."
+      }
+    },
+    "signals": {
+      "multi_country_exits": "Exits in several countries",
+      "tz_exit_mismatch": "Clock ≠ exit country",
+      "lang_exit_mismatch": "Language ≠ exit country",
+      "dns_cross_border": "DNS ≠ exit country",
+      "webrtc_exit_mismatch": "WebRTC ≠ HTTP exit",
+      "datacenter_or_proxy_exit": "Data center or proxy exit",
+      "single_country_exit": "One exit country",
+      "tz_exit_aligned": "Clock matches exit",
+      "lang_exit_aligned": "Language matches exit",
+      "local_dns_aligned": "DNS matches exit",
+      "adblock_active": "Ad bait element hidden",
+      "canvas_shield": "Canvas anti-fingerprinting",
+      "webgl_masked": "Masked WebGL renderer",
+      "webrtc_blocked": "WebRTC candidates blocked",
+      "webrtc_mdns_masked": "mDNS LAN concealing",
+      "privacy_signal_on": "GPC / Do Not Track on",
+      "cookies_restricted": "Cookies restricted",
+      "open_ad_path": "Ad bait element shown",
+      "standard_canvas": "Standard Canvas profile",
+      "webrtc_open": "WebRTC candidates not blocked",
+      "default_cookies": "Standard cookie storage",
+      "discrete_or_pro_gpu": "Discrete or Pro GPU",
+      "many_cpu_threads": "High-thread CPU",
+      "high_refresh_display": "High-refresh display",
+      "wide_gamut_or_hdr": "P3 / HDR wide gamut",
+      "multi_screen_desk": "Multi-monitor setup",
+      "retina_desktop_viewport": "HiDPI desktop viewport",
+      "touch_mobile_posture": "Touch-screen mobile device",
+      "compact_cpu_threads": "Fewer CPU cores",
+      "standard_60hz_panel": "Standard 60Hz refresh",
+      "lightweight_gpu": "Integrated / mobile GPU",
+      "dev_or_wallet_extensions": "DevTools or Web3 extensions",
+      "utility_extensions": "Browser utility add-ons",
+      "coding_font_stack": "Developer monospace fonts",
+      "design_font_stack": "Design & studio fonts",
+      "geek_browser_flavor": "Enthusiast browser build",
+      "dark_mode_habit": "Dark color scheme",
+      "modern_dual_stack_h3": "Dual-stack IPv6 + HTTP/3",
+      "night_owl_session": "Online late at night",
+      "custom_ui_prefs": "Custom motion / font scale",
+      "installed_pwa": "Running as an installed web app",
+      "clean_no_extensions": "No extension traces detected",
+      "system_default_fonts": "Stock system fonts",
+      "mainstream_stock_browser": "Mainstream default browser",
+      "light_default_theme": "Light default appearance"
+    },
+    "clans": {
+      "RS": {
+        "name": "Shadow Order",
+        "tagline": "On the move × Locked down"
+      },
+      "RO": {
+        "name": "Star Voyagers",
+        "tagline": "On the move × Doors open"
+      },
+      "NS": {
+        "name": "Sanctum Wardens",
+        "tagline": "Settled in × Locked down"
+      },
+      "NO": {
+        "name": "Golden Crown",
+        "tagline": "Settled in × Doors open"
+      }
+    },
+    "archetypes": {
+      "RSHT": {
+        "name": "Cipher Hacker",
+        "quote": "Go ahead, track me. See what you get.",
+        "portrait": "A beefy computer, traffic routed halfway around the planet, and an extension bar stuffed with blockers. Ad networks start sketching your profile and give up halfway. The odd CAPTCHA turns up; you click through and carry on.",
+        "trait1": "🕶️ Every tracker blocked",
+        "trait2": "⌨️ Extension bar maxed",
+        "trait3": "🌐 Globe-trotting packets"
+      },
+      "RSHV": {
+        "name": "Abyssal Captain",
+        "quote": "Quiet. Don't let the sonar hear us.",
+        "portrait": "A high-spec machine, traffic taking the long way round, and a browser with zero extensions. Your whole defence is a few checkboxes on the settings page. Trackers circle the surface for a while and come up empty.",
+        "trait1": "⚓ Takes the long route",
+        "trait2": "🖥️ Big rig, no add-ons",
+        "trait3": "🛡️ Settings do the work"
+      },
+      "RSLT": {
+        "name": "Secret Agent",
+        "quote": "One thin laptop. That's all I need.",
+        "portrait": "You hop regions with a thin laptop, but every extension on it is pro-grade. Blocking, anti-fingerprinting, cookie cleanup: all dialed in. Looks like a business trip; it's counter-surveillance the whole way.",
+        "trait1": "🎩 One laptop, any border",
+        "trait2": "💼 Pro-grade extensions",
+        "trait3": "🕵️ Covert all the way"
+      },
+      "RSLV": {
+        "name": "Star Wayfarer",
+        "quote": "I pack light and leave no trace.",
+        "portrait": "One portable device, one cross-region route, and a browser left as it came. Protection comes from the built-in privacy settings; extensions aren't worth the bother. Trackers are still looking for you, and you've already hopped to the next node.",
+        "trait1": "🎒 One device, that's it",
+        "trait2": "🛡️ Built-in protection",
+        "trait3": "✨ Next node, gone"
+      },
+      "ROHT": {
+        "name": "Portal Navigator",
+        "quote": "Don't block me, I'm deploying.",
+        "portrait": "Your node sits on another continent and half your extension bar is dev tools. No ad blocker, though: the last one blocked your API docs. The hardware has muscle to spare, so twenty open tabs barely register.",
+        "trait1": "🌀 A node continents away",
+        "trait2": "🛠️ A row of dev tools",
+        "trait3": "⚡ 20 tabs, no lag"
+      },
+      "ROHV": {
+        "name": "Starship Captain",
+        "quote": "Full speed ahead. No buffering this episode.",
+        "portrait": "A cross-ocean route, a flagship monitor and an untouched browser. You skip blockers because they'd block the video player too. Everyone else is still tweaking settings; you're two episodes in.",
+        "trait1": "🚀 Cross-ocean route",
+        "trait2": "🍿 No buffering, ever",
+        "trait3": "✨ Browser untouched"
+      },
+      "ROLT": {
+        "name": "Chrono Traveler",
+        "quote": "Got Wi-Fi? Then I've got an office.",
+        "portrait": "You carry a thin laptop everywhere and change time zones more often than socks. Your browser is packed with shortcuts and productivity extensions, but not a single blocker. Ten seconds on café Wi-Fi and you're in the meeting.",
+        "trait1": "☕ The café is my desk",
+        "trait2": "⌨️ Shortcuts galore",
+        "trait3": "🌍 New time zone daily"
+      },
+      "ROLV": {
+        "name": "Grand Explorer",
+        "quote": "Settings page? Never opened it.",
+        "portrait": "One portable device, several time zones, and a browser exactly as it shipped. No extensions, no tweaks, nothing blocked. Your time goes on the road, not on filter rules.",
+        "trait1": "🧭 Never opened settings",
+        "trait2": "🎒 Grab and go",
+        "trait3": "☀️ Blocks nothing"
+      },
+      "NSHT": {
+        "name": "Night Sentinel",
+        "quote": "My turf. You go through me first.",
+        "portrait": "Your IP and time zone line up, and there's a row of monitors on your desk. The extension bar is full to the brim, and not one third-party script gets in. Anyone after your data has several checkpoints to clear first.",
+        "trait1": "🧱 No script gets in",
+        "trait2": "🔧 Extensions to the brim",
+        "trait3": "🖥️ A wall of monitors"
+      },
+      "NSHV": {
+        "name": "Order Grandmaster",
+        "quote": "Good habits beat extensions.",
+        "portrait": "Everything points to one place, the hardware is high-end, and the browser has zero extensions. The built-in privacy settings alone keep third-party trackers at the door. The toolbar is clean enough to calm a neat freak.",
+        "trait1": "⚔️ Guarded, zero add-ons",
+        "trait2": "💎 Spotless toolbar",
+        "trait3": "🔒 Privacy settings maxed"
+      },
+      "NSLT": {
+        "name": "Master Detective",
+        "quote": "I know what every script is up to.",
+        "portrait": "A light device whose IP and time zone line up: nothing to see here. But the extension bar hides a blocker, an anti-fingerprinting tool and a pile of gadgets. Every ad tracker that comes calling leaves empty-handed.",
+        "trait1": "🔍 Sees through scripts",
+        "trait2": "🕵️ Anti-fingerprint kit",
+        "trait3": "📱 Looks totally ordinary"
+      },
+      "NSLV": {
+        "name": "Sanctum Sage",
+        "quote": "I did nothing. They just left.",
+        "portrait": "An everyday device, everything pointing to one place, and a browser left as it came. No extensions, just the browser's own tracking protection. Trackers wander by, take one look and walk around you.",
+        "trait1": "🪄 Did literally nothing",
+        "trait2": "🌿 No add-ons, no upkeep",
+        "trait3": "🕊️ Trackers walk around"
+      },
+      "NOHT": {
+        "name": "Exo Inventor",
+        "quote": "Another hundred tabs? Still no lag.",
+        "portrait": "Your IP and time zone line up, and a high-refresh workstation sits on your desk. Fonts, themes, extensions: each one tuned to taste, and none of them a blocker. Sites trust your connection, so CAPTCHAs rarely bother you.",
+        "trait1": "⚙️ 100 tabs, no lag",
+        "trait2": "🎨 Fonts and themes tuned",
+        "trait3": "🟢 CAPTCHAs are rare"
+      },
+      "NOHV": {
+        "name": "Crown Magnate",
+        "quote": "CAPTCHAs? I don't think we've met.",
+        "portrait": "Top-tier hardware, IP and time zone in line, and a browser just as it shipped. You don't block or disguise anything, so sites wave you straight in. Flash sales, checkouts, high-bitrate video: green lights all the way.",
+        "trait1": "🥂 Waved straight in",
+        "trait2": "🖥️ Top-tier hardware",
+        "trait3": "🛒 Checkout, no hiccups"
+      },
+      "NOLT": {
+        "name": "Gadget Prodigy",
+        "quote": "There's a shortcut for that.",
+        "portrait": "Your connection points to one place and your device fits in a bag; you fuss over neither. Your energy goes into handy extensions (no blockers) and keyboard shortcuts. Others are still hunting through menus while you've fired off three key combos.",
+        "trait1": "⌨️ Shortcuts for all",
+        "trait2": "🧩 All-in on extensions",
+        "trait3": "⚡ Half a beat ahead"
+      },
+      "NOLV": {
+        "name": "Grand Ambassador",
+        "quote": "Select all traffic lights? Never had to.",
+        "portrait": "Everything points to one place, the device is everyday, the browser is factory-fresh and nothing is disguised. While modded browsers wrestle with CAPTCHAs, you're already inside. Sites treat you like a regular: one push and the door opens.",
+        "trait1": "🪪 Treated like a regular",
+        "trait2": "🚪 Doors just open",
+        "trait3": "☀️ Factory-fresh, no mask"
+      }
+    },
+    "atlas": {
+      "title": "Archetype Atlas",
+      "subtitle": "Click any card to open its archetype profile",
+      "mineTag": "Mine"
+    },
+    "atlasDialog": {
+      "title": "Archetype Profile",
+      "mineBadge": "Your Measured Archetype",
+      "codeBreakdown": "Four-Axis Makeup",
+      "prevArchetype": "Previous archetype",
+      "nextArchetype": "Next archetype"
+    },
+    "poster": {
+      "dialogTitle": "Share Archetype Poster",
+      "headerTitle": "My Cyber Archetype",
+      "themeLabel": "Poster Style",
+      "themeDark": "Cyber Dark",
+      "themeLight": "Editorial Light",
+      "showAvatar": "Show my avatar",
+      "showNickname": "Show my nickname",
+      "scanPrompt": "Scan to find your match among all 16 Cyber Archetypes",
+      "madeWith": "Made with MyIP, the open-source IP toolbox",
+      "saveImage": "Save Poster",
+      "savingImage": "Rendering…"
+    }
+  }
+}

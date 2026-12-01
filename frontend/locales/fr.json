@@ -1165,7 +1165,8 @@
     "AdblockTest": "Vérifiez ce que votre bloqueur de pubs, filtre DNS ou VPN bloque vraiment",
     "SecurityChecklist": "Guide pour sécuriser votre vie numérique",
     "PersonaCheck": "Comparez ce que voient les sites avec le pays dont vous voulez avoir l'air d'être un habitant",
-    "IpBlocklist": "Vérifiez si une IP figure sur des listes noires de spam, d’abus, de proxy ou de VPN"
+    "IpBlocklist": "Vérifiez si une IP figure sur des listes noires de spam, d’abus, de proxy ou de VPN",
+    "CyberAtlas": "Découvrez lequel des 16 archétypes cyber vous êtes"
   },
   "macchecker": {
     "Title": "Recherche MAC",
@@ -2400,7 +2401,10 @@
     "IpGeoSourceFallbackTitle": "Source de géolocalisation IP changée",
     "IpGeoSourceFallbackMessage": "{from} est momentanément indisponible — ce résultat provient temporairement de {to}.",
     "SignInEmailTakenTitle": "Cette adresse e-mail est déjà utilisée",
-    "SignInEmailTakenMessage": "Un compte existe déjà pour cette adresse e-mail. Veuillez vous connecter avec {other}."
+    "SignInEmailTakenMessage": "Un compte existe déjà pour cette adresse e-mail. Veuillez vous connecter avec {other}.",
+    "HomeTestsTripTitle": "Exécution des tests de base requis par {tool}",
+    "HomeTestsTripMessage": "Vous y serez ramené une fois qu'ils seront terminés.",
+    "HomeTestsTripBack": "Revenir maintenant"
   },
   "shortcutKeys": {
     "GoToTop": "Aller en haut",
@@ -2440,7 +2444,8 @@
     "SecurityChecklist": "Ouvrir la Liste de sécurité",
     "PersonaCheck": "Ouvrir le panneau Vérification de persona approfondie",
     "IpBlocklist": "Ouvrir la Vérification des listes noires IP",
-    "AsnProfile": "Ouvrir le panneau Recherche de profil ASN"
+    "AsnProfile": "Ouvrir le panneau Recherche de profil ASN",
+    "CyberAtlas": "Ouvrir l'Atlas des Archétypes Cyber"
   },
   "page": {
     "title": "IPCheck.ing - Vérifier mon adresse IP et géolocalisation - Test de fuite IP - Test de fuite DNS - Vérification de la qualité IP - Test de vitesse réseau - Boîte à outils IP tout-en-un",
@@ -2512,5 +2517,8 @@
   "pwa": {
     "appDescription": "La boîte à outils IP tout-en-un",
     "installDescription": "Vous avez déjà utilisé IPCheck.ing {count} fois — installez-le comme application pour une expérience plus fluide et un accès plus rapide."
+  },
+  "cyberatlas": {
+    "Title": "Atlas des Archétypes Cyber"
   }
 }

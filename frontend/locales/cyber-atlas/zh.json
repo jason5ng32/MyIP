@@ -1,0 +1,279 @@
+{
+  "cyberatlas": {
+    "Note": "你每次打开网页，网站都能读到一些信息：你从哪里连进来、有没有挡追踪、用的什么设备、浏览器怎么设置。不少网站会拿这些给你画像、推荐内容。我们把这些信息归成 4 项特征，像 MBTI 一样组合出 16 种赛博人格。跑一遍下面的检测，看看你是哪一种。",
+    "format": {
+      "quoted": "「{quote}」",
+      "percent": "{pct}%",
+      "rarity": "稀有度：{pct}"
+    },
+    "steps": {
+      "title": "四步特征检测",
+      "subtitle": "依次完成 4 项检测，揭晓你的赛博人格",
+      "checkButton": "检测第 {step} 项特征",
+      "checkWithHomeButton": "先跑网络检测 · 拿到第 1 项特征",
+      "checking": "正在检测…",
+      "checkedButton": "拿到特征 {letter}",
+      "lockedHint": "请先完成第 {prev} 步"
+    },
+    "stage": {
+      "waitingBadge": "已收集特征 {done}/4",
+      "waitingDesc": "依次完成 4 项检测，集齐后就能看到你的赛博人格。",
+      "myArchetypeBadge": "你的赛博人格",
+      "sharePoster": "生成分享海报"
+    },
+    "axes": {
+      "route": {
+        "name": "行踪",
+        "low": "定居",
+        "high": "漫游",
+        "question": "你的 IP、时区和语言，指向同一个地方（N），还是好几个地方（R）？",
+        "lowSummary": "出口只在一个国家，时区、语言和 DNS 也都对得上。",
+        "highSummary": "出口分散在多个国家、来自机房，或者和时区、语言对不上。"
+      },
+      "stance": {
+        "name": "边界",
+        "low": "坦荡",
+        "high": "设防",
+        "question": "网站想追踪你、读你的指纹，你是随它去（O），还是挡下来（S）？",
+        "lowSummary": "广告诱饵正常显示，指纹读数也是标准值。省心，兼容性最好。",
+        "highSummary": "广告诱饵被隐藏、发出了隐私信号，或者指纹被改过。追踪要多费点劲。"
+      },
+      "rig": {
+        "name": "座舱",
+        "low": "轻骑",
+        "high": "重装",
+        "question": "你手上是一台轻便设备（L），还是一台高配桌面机（H）？",
+        "lowSummary": "触控屏、核显或标准 60Hz 刷新率，像一台轻便的随身设备。",
+        "highSummary": "独立显卡、多线程 CPU、高刷或多块屏幕，像一台高配桌面机。"
+      },
+      "craft": {
+        "name": "习性",
+        "low": "原厂",
+        "high": "改装",
+        "question": "你的浏览器是开箱即用（V），还是被你调过一遍（T）？",
+        "lowSummary": "没测到扩展，字体和外观都是默认的，浏览器基本保持出厂状态。",
+        "highSummary": "测到了扩展、编程字体、深色模式之类的痕迹，浏览器被你调过。"
+      }
+    },
+    "signals": {
+      "multi_country_exits": "出口分布在多个国家",
+      "tz_exit_mismatch": "系统时区 ≠ 出口国",
+      "lang_exit_mismatch": "浏览器语言 ≠ 出口国",
+      "dns_cross_border": "DNS 与出口不在同一国家",
+      "webrtc_exit_mismatch": "WebRTC ≠ HTTP 出口",
+      "datacenter_or_proxy_exit": "出口在机房或代理上",
+      "single_country_exit": "只有一个出口国家",
+      "tz_exit_aligned": "时区与出口一致",
+      "lang_exit_aligned": "语言与出口一致",
+      "local_dns_aligned": "DNS 与出口在同一国家",
+      "adblock_active": "广告诱饵元素被隐藏",
+      "canvas_shield": "Canvas 防指纹保护",
+      "webgl_masked": "WebGL 渲染器已隐藏",
+      "webrtc_blocked": "已屏蔽 WebRTC 候选地址",
+      "webrtc_mdns_masked": "mDNS 隐藏局域网地址",
+      "privacy_signal_on": "已开启 GPC / 请勿追踪",
+      "cookies_restricted": "Cookie 存储受限",
+      "open_ad_path": "广告诱饵元素正常显示",
+      "standard_canvas": "标准 Canvas 指纹",
+      "webrtc_open": "WebRTC 候选地址未屏蔽",
+      "default_cookies": "默认 Cookie 策略",
+      "discrete_or_pro_gpu": "独立或专业级 GPU",
+      "many_cpu_threads": "多线程高性能 CPU",
+      "high_refresh_display": "高刷新率屏幕",
+      "wide_gamut_or_hdr": "P3 / HDR 广色域",
+      "multi_screen_desk": "多显示器桌面",
+      "retina_desktop_viewport": "高分桌面视口",
+      "touch_mobile_posture": "触控屏移动设备",
+      "compact_cpu_threads": "CPU 核心数较少",
+      "standard_60hz_panel": "标准 60Hz 刷新率",
+      "lightweight_gpu": "核显或移动端 GPU",
+      "dev_or_wallet_extensions": "开发者或 Web3 扩展",
+      "utility_extensions": "效率类浏览器扩展",
+      "coding_font_stack": "编程等宽字体栈",
+      "design_font_stack": "设计与创意字体栈",
+      "geek_browser_flavor": "小众极客浏览器",
+      "dark_mode_habit": "偏爱深色模式",
+      "modern_dual_stack_h3": "IPv6 双栈 + HTTP/3",
+      "night_owl_session": "深夜上网时段",
+      "custom_ui_prefs": "自定义动效或字号缩放",
+      "installed_pwa": "以安装的网页应用运行",
+      "clean_no_extensions": "未检测到扩展痕迹",
+      "system_default_fonts": "系统默认字体",
+      "mainstream_stock_browser": "主流原厂浏览器",
+      "light_default_theme": "浅色默认外观"
+    },
+    "clans": {
+      "RS": {
+        "name": "暗影议会",
+        "tagline": "多地漫游 × 层层设防"
+      },
+      "RO": {
+        "name": "星际远航团",
+        "tagline": "多地漫游 × 敞开大门"
+      },
+      "NS": {
+        "name": "秘境守望者",
+        "tagline": "定居一处 × 层层设防"
+      },
+      "NO": {
+        "name": "黄金执政厅",
+        "tagline": "定居一处 × 敞开大门"
+      }
+    },
+    "archetypes": {
+      "RSHT": {
+        "name": "暗影骇客",
+        "quote": "想追踪我？先看看你能拿到什么。",
+        "portrait": "电脑配置不低，流量绕了半个地球，插件栏挤得放不下。广告商给你画像，画到一半就放弃了。验证码偶尔找上门，你点完继续。",
+        "trait1": "🕶️ 追踪脚本全拦下",
+        "trait2": "⌨️ 插件栏挤爆了",
+        "trait3": "🌐 流量绕地球一圈"
+      },
+      "RSHV": {
+        "name": "深海艇长",
+        "quote": "安静点，别让声呐听见我们。",
+        "portrait": "高配主机，流量绕了远路，浏览器却干干净净，一个插件都没装。你靠的是设置页里那几个勾选项。追踪器在海面上转了几圈，什么也没捞到。",
+        "trait1": "⚓ 线路绕了远路",
+        "trait2": "🖥️ 高配但不装插件",
+        "trait3": "🛡️ 靠设置页防追踪"
+      },
+      "RSLT": {
+        "name": "王牌特工",
+        "quote": "行李只有一台轻薄本，够用了。",
+        "portrait": "你拎着一台轻薄本跨区上网，插件却一个比一个专业。拦截、防指纹、清 Cookie，全都调好了。看着像出差，其实一路都在反侦察。",
+        "trait1": "🎩 轻薄本走天下",
+        "trait2": "💼 插件都是专业款",
+        "trait3": "🕵️ 一路反侦察"
+      },
+      "RSLV": {
+        "name": "星际游侠",
+        "quote": "我不带多余的东西，也不留下痕迹。",
+        "portrait": "一台随身设备，一条跨区线路，浏览器保持原样。防护全靠自带的隐私设置，插件一个都懒得装。追踪脚本还在找你，你已经换到下一个节点了。",
+        "trait1": "🎒 只带一台设备",
+        "trait2": "🛡️ 只用自带防护",
+        "trait3": "✨ 换个节点就走"
+      },
+      "ROHT": {
+        "name": "时空领航员",
+        "quote": "别拦我，我在上线。",
+        "portrait": "节点开在别的大洲，插件栏一半是开发工具。广告拦截倒是没装，它上次连接口文档都拦了。配置够高，开二十个标签页也不卡。",
+        "trait1": "🌀 节点在别的大洲",
+        "trait2": "🛠️ 开发插件一大排",
+        "trait3": "⚡ 二十个标签不卡"
+      },
+      "ROHV": {
+        "name": "星舰舰长",
+        "quote": "全速前进，这一集不许卡。",
+        "portrait": "跨洋线路，旗舰显示器，浏览器原封不动。你不装拦截，因为它会把播放器一起拦掉。别人还在调设置，你已经看完第二集了。",
+        "trait1": "🚀 跨洋线路",
+        "trait2": "🍿 播放器不能卡",
+        "trait3": "✨ 浏览器原封不动"
+      },
+      "ROLT": {
+        "name": "超时空旅人",
+        "quote": "有 Wi-Fi 的地方，就是我的工位。",
+        "portrait": "你带着一台轻薄本到处跑，时区换得比衣服还勤。浏览器里装满快捷键和效率插件，拦截却一个没开。连上咖啡馆的网，十秒后就能开会。",
+        "trait1": "☕ 咖啡馆就是工位",
+        "trait2": "⌨️ 快捷键装满",
+        "trait3": "🌍 时区天天换"
+      },
+      "ROLV": {
+        "name": "环球冒险家",
+        "quote": "设置页？我没打开过。",
+        "portrait": "一台随身设备，跨了好几个时区，浏览器还是出厂时的样子。不装插件，不改设置，也不拦什么。你的时间都花在路上，没花在过滤规则上。",
+        "trait1": "🧭 设置页从没开过",
+        "trait2": "🎒 拎包就走",
+        "trait3": "☀️ 什么都不拦"
+      },
+      "NSHT": {
+        "name": "暗夜领主",
+        "quote": "进我的地盘，先过我这一关。",
+        "portrait": "线路直来直去，IP 和时区对得上，桌上摆着好几块屏幕。插件装得满满当当，第三方脚本一个也进不来。想从你这儿拿数据，得先过好几道关。",
+        "trait1": "🧱 脚本一个进不来",
+        "trait2": "🔧 插件满满当当",
+        "trait3": "🖥️ 好几块屏幕"
+      },
+      "NSHV": {
+        "name": "秩序宗师",
+        "quote": "规矩比插件管用。",
+        "portrait": "线路直来直去，高配主机，浏览器一个插件都没有。光靠内置的隐私设置，你就把第三方追踪挡在了门外。工具栏干干净净，强迫症看了都舒服。",
+        "trait1": "⚔️ 零插件也能防",
+        "trait2": "💎 工具栏一尘不染",
+        "trait3": "🔒 隐私设置全打开"
+      },
+      "NSLT": {
+        "name": "首席侦探",
+        "quote": "每个脚本想干什么，我都看得出来。",
+        "portrait": "一台轻巧的设备，IP 和时区对得上，看着平平无奇。可插件栏里藏着拦截器、防指纹和一堆小工具。广告追踪器每次上门，都扑了个空。",
+        "trait1": "🔍 每个脚本都看穿",
+        "trait2": "🕵️ 防指纹插件在手",
+        "trait3": "📱 设备平平无奇"
+      },
+      "NSLV": {
+        "name": "秘境贤者",
+        "quote": "我什么都没做，它们自己就走了。",
+        "portrait": "日常设备，线路直来直去，浏览器保持原样。你一个插件都没装，只靠浏览器自带的防追踪。追踪器路过，看了一眼就绕道走了。",
+        "trait1": "🪄 什么都没做",
+        "trait2": "🌿 零插件零维护",
+        "trait3": "🕊️ 追踪器自己绕道"
+      },
+      "NOHT": {
+        "name": "机甲造物主",
+        "quote": "再开一百个标签页，也不会卡。",
+        "portrait": "IP 和时区对得上，桌上一台高刷工作站。字体、主题、插件，你一样一样调到顺手。网站对你的连接很放心，验证码基本不来打扰。",
+        "trait1": "⚙️ 一百个标签不卡",
+        "trait2": "🎨 字体主题全调过",
+        "trait3": "🟢 验证码很少来"
+      },
+      "NOHV": {
+        "name": "黄金大亨",
+        "quote": "验证码？我好像没见过。",
+        "portrait": "顶配硬件，IP 和时区对得上，浏览器是出厂的样子。你不拦截，也不伪装，网站一看就放行。抢购付款、高码率视频，一路畅通。",
+        "trait1": "🥂 网站一看就放行",
+        "trait2": "🖥️ 顶配硬件",
+        "trait3": "🛒 抢购一路畅通"
+      },
+      "NOLT": {
+        "name": "街头奇才",
+        "quote": "这个操作，我有快捷键。",
+        "portrait": "线路不绕路，设备是随身的，这两样你都不折腾。你的心思全花在插件和快捷键上。别人还在找菜单，你已经按完三个组合键了。",
+        "trait1": "⌨️ 什么都有快捷键",
+        "trait2": "🧩 心思全在插件上",
+        "trait3": "⚡ 比别人快半拍"
+      },
+      "NOLV": {
+        "name": "免签外交官",
+        "quote": "红绿灯？我从来不用选。",
+        "portrait": "线路不绕路，设备很日常，浏览器是出厂设置，一点伪装都没有。改装玩家还在和验证码较劲，你已经进门了。网站都把你当熟客，门一推就开。",
+        "trait1": "🪪 网站当你熟客",
+        "trait2": "🚪 门一推就开",
+        "trait3": "☀️ 零伪装出厂态"
+      }
+    },
+    "atlas": {
+      "title": "人格图鉴",
+      "subtitle": "点击任意卡片打开人格档案",
+      "mineTag": "我的"
+    },
+    "atlasDialog": {
+      "title": "人格图鉴档案",
+      "mineBadge": "你的实测人格",
+      "codeBreakdown": "四维构成",
+      "prevArchetype": "上一个人格",
+      "nextArchetype": "下一个人格"
+    },
+    "poster": {
+      "dialogTitle": "分享人格海报",
+      "headerTitle": "我的赛博人格",
+      "themeLabel": "海报风格",
+      "themeDark": "赛博暗夜",
+      "themeLight": "杂志浅色",
+      "showAvatar": "显示我的头像",
+      "showNickname": "显示我的昵称",
+      "scanPrompt": "扫码测测你是 16 种赛博人格的哪一种",
+      "madeWith": "由开源 IP 工具箱 MyIP 生成",
+      "saveImage": "保存海报",
+      "savingImage": "生成中…"
+    }
+  }
+}

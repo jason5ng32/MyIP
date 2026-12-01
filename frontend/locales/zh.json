@@ -1165,7 +1165,8 @@
     "AdblockTest": "检查你的广告拦截器、DNS 过滤或 VPN 实际拦住了什么",
     "SecurityChecklist": "全面的数字生活安全检查清单",
     "PersonaCheck": "把网站看到的你，和你想扮成的本地人做对照",
-    "IpBlocklist": "查看 IP 是否出现在垃圾邮件、滥用、代理或 VPN 黑名单上"
+    "IpBlocklist": "查看 IP 是否出现在垃圾邮件、滥用、代理或 VPN 黑名单上",
+    "CyberAtlas": "看看你是 16 个赛博人格中的哪一个"
   },
   "macchecker": {
     "Title": "MAC 地址查询",
@@ -2400,7 +2401,10 @@
     "IpGeoSourceFallbackTitle": "IP 解析数据源已切换",
     "IpGeoSourceFallbackMessage": "解析源 {from} 暂时不可用，本次结果临时改由 {to} 提供。",
     "SignInEmailTakenTitle": "该邮箱已被使用",
-    "SignInEmailTakenMessage": "该邮箱已经注册过账号，请改用 {other} 登录。"
+    "SignInEmailTakenMessage": "该邮箱已经注册过账号，请改用 {other} 登录。",
+    "HomeTestsTripTitle": "正在为「{tool}」运行需要的基本测试",
+    "HomeTestsTripMessage": "完成后会自动带你回到该工具。",
+    "HomeTestsTripBack": "立即返回"
   },
   "shortcutKeys": {
     "GoToTop": "回到顶部",
@@ -2440,7 +2444,8 @@
     "SecurityChecklist": "打开安全检查清单",
     "PersonaCheck": "打开深度画像检测面板",
     "IpBlocklist": "打开 IP 黑名单检查面板",
-    "AsnProfile": "打开 ASN 档案查询面板"
+    "AsnProfile": "打开 ASN 档案查询面板",
+    "CyberAtlas": "打开赛博人格图鉴面板"
   },
   "page": {
     "title": "IPCheck.ing - 查看我的 IP 地址及归属地 - IP 泄露检测 - DNS 泄露检测 - IP 质量检查 - 网速测试 - 多合一 IP 工具箱",
@@ -2512,5 +2517,8 @@
   "pwa": {
     "appDescription": "一站式 IP 工具箱",
     "installDescription": "这已经是你第 {count} 次使用 IPCheck.ing 了，把它安装为应用，可以获得更好的使用体验，打开也更方便。"
+  },
+  "cyberatlas": {
+    "Title": "赛博人格图鉴"
   }
 }

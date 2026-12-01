@@ -32,6 +32,8 @@ import { isCompleteProfile } from '../server/asn-profile.js';
 import { createAchievementHandlers } from '../api/achievements.js';
 import { createSyncHandlers } from '../api/sync.js';
 import { createSyncSettingsHandlers } from '../api/sync-settings.js';
+import { createCyberAtlasTallyHandlers } from '../api/cyber-atlas-tally.js';
+import { ARCHETYPE_CODES } from '../common/codes/cyber-atlas.js';
 import { SYNC_COLLECTIONS, SYNC_COLLECTION_IDS, SYNC_OFF_CODE } from '../common/sync-collections.js';
 import { sanitizeLists } from '../frontend/utils/features/connectivity-lists.js';
 import { requireUser, requireUserStorage, requireValidSyncCollection } from '../server/guards.js';
@@ -1133,6 +1135,88 @@ describe('achievements handlers', () => {
         const putRes = await route(handlers.unlock, put({ name: 'IAmHuman' }), { storage });
         assert.equal(putRes.statusCode, 500);
         assert.deepEqual(putRes.body, { error: 'Achievement not saved' });
+    });
+});
+
+// -- cyber atlas tally handlers -------------------------------------------
+
+describe('cyber atlas tally handlers', () => {
+    // The route's chain: requireUserStorage(), then the handler; no sign-in.
+    const route = async (handler, req, storage) => {
+        const res = createResponse();
+        let advanced = false;
+        await requireUserStorage(storage)(req, res, () => { advanced = true; });
+        if (advanced) await handler(req, res);
+        return res;
+    };
+    const setup = () => {
+        const db = fakeUserDb();
+        const storage = fakeStorage(db);
+        return { db, storage, handlers: createCyberAtlasTallyHandlers(storage) };
+    };
+    const post = (body) => createRequest({ method: 'POST', body });
+
+    it('rejects the wrong method with 405', async () => {
+        const { handlers } = setup();
+        const res = createResponse();
+        await handlers.read(createRequest({ method: 'POST' }), res);
+        assert.equal(res.statusCode, 405);
+        const res2 = createResponse();
+        await handlers.record(createRequest({ method: 'GET' }), res2);
+        assert.equal(res2.statusCode, 405);
+    });
+
+    it('storage off or not ready → 503', async () => {
+        const { db, handlers } = setup();
+        for (const options of [{ configured: false }, { ready: false }]) {
+            const storage = fakeStorage(db, options);
+            for (const [handler, req] of [[handlers.read, createRequest()], [handlers.record, post({ code: 'RSHT' })]]) {
+                const res = await route(handler, req, storage);
+                assert.equal(res.statusCode, 503);
+            }
+        }
+        assert.equal(db.calls.length, 0);
+    });
+
+    it('POST with an unknown, missing or non-string code → 400, nothing stored', async () => {
+        const { db, storage, handlers } = setup();
+        for (const body of [{ code: 'XXXX' }, { code: 'rsht' }, {}, undefined, { code: 42 }, { code: 'constructor' }, { name: 'RSHT' }]) {
+            const res = await route(handlers.record, post(body), storage);
+            assert.equal(res.statusCode, 400, JSON.stringify(body));
+            assert.deepEqual(res.body, { error: 'Unknown archetype' });
+        }
+        assert.equal(db.calls.length, 0);
+    });
+
+    it('POST counts with 204 and no body; GET answers every code with the total', async () => {
+        const { db, storage, handlers } = setup();
+        const empty = await route(handlers.read, createRequest(), storage);
+        assert.equal(empty.statusCode, 200);
+        assert.equal(empty.body.total, 0);
+        assert.deepEqual(Object.keys(empty.body.counts), [...ARCHETYPE_CODES]);
+
+        for (const code of ['NOLV', 'NOLV', 'RSHT']) {
+            const res = await route(handlers.record, post({ code }), storage);
+            assert.equal(res.statusCode, 204);
+            assert.equal(res.body, undefined);
+        }
+        assert.equal(db.users.size, 0);
+        const res = await route(handlers.read, createRequest(), storage);
+        assert.equal(res.body.total, 3);
+        assert.equal(res.body.counts.NOLV, 2);
+        assert.equal(res.body.counts.RSHT, 1);
+        assert.equal(res.body.counts.ROHT, 0);
+    });
+
+    it('a storage failure answers 500 without its details', async () => {
+        const storage = fakeStorage({ query: async () => { throw new Error('relation "x" does not exist'); } });
+        const handlers = createCyberAtlasTallyHandlers(storage);
+        const readRes = await route(handlers.read, createRequest(), storage);
+        assert.equal(readRes.statusCode, 500);
+        assert.deepEqual(readRes.body, { error: 'Tally unavailable' });
+        const postRes = await route(handlers.record, post({ code: 'RSHT' }), storage);
+        assert.equal(postRes.statusCode, 500);
+        assert.deepEqual(postRes.body, { error: 'Tally not saved' });
     });
 });
 
