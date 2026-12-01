@@ -14,7 +14,8 @@ services:
         # environment:
         #     DATABASE_URL: postgres://myip:change-me@db:5432/myip
         # depends_on:
-        #     - db
+        #     db:
+        #         condition: service_healthy
 
     # Optional Postgres for user storage (only with sign-in configured too).
     # db:
@@ -27,6 +28,11 @@ services:
     #         POSTGRES_DB: myip
     #     volumes:
     #         - myip-db-data:/var/lib/postgresql
+    #     healthcheck:
+    #         test: ["CMD-SHELL", "pg_isready -U myip -d myip"]
+    #         interval: 5s
+    #         timeout: 5s
+    #         retries: 10
 
 # volumes:
 #     myip-db-data:
