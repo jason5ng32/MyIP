@@ -117,7 +117,13 @@
                                             </div>
                                             <span v-if="(side === 'high') === axis.isHigh"
                                                 class="text-[11px] font-semibold text-(--poster-text)" :class="{ 'text-end': side === 'low' }">
-                                                {{ t(`cyberatlas.axes.${axis.key}.${side}`) }} <span class="font-mono tabular-nums text-(--poster-accent)">{{ t('cyberatlas.format.percent', { pct: axis.pct }) }}</span>
+                                                <!-- The lean sits on the outer side, mirrored around the bar -->
+                                                <template v-if="side === 'low'">
+                                                    <span class="font-mono tabular-nums text-(--poster-accent)">{{ t('cyberatlas.format.percent', { pct: axis.pct }) }}</span> {{ t(`cyberatlas.axes.${axis.key}.low`) }}
+                                                </template>
+                                                <template v-else>
+                                                    {{ t(`cyberatlas.axes.${axis.key}.high`) }} <span class="font-mono tabular-nums text-(--poster-accent)">{{ t('cyberatlas.format.percent', { pct: axis.pct }) }}</span>
+                                                </template>
                                             </span>
                                             <span v-else class="text-[10px] text-(--poster-muted)" :class="{ 'text-end': side === 'low' }">
                                                 {{ t(`cyberatlas.axes.${axis.key}.${side}`) }}
