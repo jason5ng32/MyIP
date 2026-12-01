@@ -1,7 +1,7 @@
 // Unit tests for the pure helpers behind the Cyber Archetype views: the shared
 // archetype copy, spectrum bar geometry, the `--clan` / `--poster-*` custom
 // property sets, the locale format keys, and the composable's code
-// normalisation and single-flight runner.
+// normalisation, detail query and single-flight runner.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ import { SPECTRUM_MIN_FILL, spectrumGeometry } from '../frontend/utils/features/
 import { POSTER_VAR_NAMES, clanCssVars, posterCssVars } from '../frontend/utils/features/cyber-atlas/css-vars.js';
 import { contrastRatio } from '../frontend/utils/features/cyber-atlas/color-contrast.js';
 import { resolvePosterStyle } from '../frontend/utils/features/cyber-atlas/poster.js';
-import { normalizeArchetypeCode, singleFlight } from '../frontend/composables/use-cyber-atlas.js';
+import { detailQueryFor, normalizeArchetypeCode, singleFlight } from '../frontend/composables/use-cyber-atlas.js';
 
 // Echoes the key plus its params, so each assertion names the key it expects.
 const fakeT = (key, params) => (params ? `${key}|${JSON.stringify(params)}` : key);
@@ -131,6 +131,33 @@ describe('cyber-atlas normalizeArchetypeCode', () => {
         for (const raw of [undefined, null, '', 'XXXX', 42, [], [null], {}]) {
             assert.equal(normalizeArchetypeCode(raw), '');
         }
+    });
+});
+
+describe('cyber-atlas detailQueryFor', () => {
+    const atlasRoute = (query = {}) => ({ name: 'tool', params: { slug: 'cyberatlas' }, query });
+
+    it('opens a code into `q`, keeping the other keys', () => {
+        assert.deepEqual(detailQueryFor(atlasRoute({ hl: 'en' }), 'NOLV'), { hl: 'en', q: 'NOLV' });
+        assert.deepEqual(detailQueryFor(atlasRoute({ q: 'RSHT' }), 'NOLV'), { q: 'NOLV' });
+    });
+
+    it('writes nothing when `q` already shows the code', () => {
+        assert.equal(detailQueryFor(atlasRoute({ q: 'NOLV' }), 'NOLV'), null);
+        assert.equal(detailQueryFor(atlasRoute({ q: 'nolv' }), 'NOLV'), null);
+    });
+
+    it('closes by dropping `q` only, and writes nothing without one', () => {
+        assert.deepEqual(detailQueryFor(atlasRoute({ q: 'NOLV', hl: 'en' }), ''), { hl: 'en' });
+        assert.equal(detailQueryFor(atlasRoute({ hl: 'en' }), ''), null);
+    });
+
+    it('never writes once the route belongs to another page', () => {
+        const blocklist = { name: 'tool', params: { slug: 'blocklist' }, query: { q: '8.8.8.8' } };
+        assert.equal(detailQueryFor(blocklist, ''), null, 'a closing dialog keeps the next page\'s `q`');
+        assert.equal(detailQueryFor(blocklist, 'NOLV'), null);
+        assert.equal(detailQueryFor({ name: 'home', params: {}, query: { q: 'x' } }, ''), null);
+        assert.equal(detailQueryFor(undefined, ''), null);
     });
 });
 

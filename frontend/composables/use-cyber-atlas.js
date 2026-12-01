@@ -18,13 +18,26 @@ import { evaluateArchetype } from '../utils/features/cyber-atlas/scorer.js';
 import { useHomeTests } from './use-home-tests.js';
 import { usePersonaSnapshots } from './use-persona-collector.js';
 import { useCollectedReport } from './use-report-collector.js';
-import { useActiveValue } from './use-route-active.js';
+import { useActiveValue, useRouteActive } from './use-route-active.js';
 
 const STEP_MIN_BEAT_MS = 220;
 
 const waitBeat = () => new Promise((resolve) => setTimeout(resolve, STEP_MIN_BEAT_MS));
 
 export const normalizeArchetypeCode = (raw) => findArchetype(raw)?.code ?? '';
+
+// The query that shows `code` in the detail dialog ('' closes it), or null
+// when nothing is to be written: already there, or the route is no longer
+// the Atlas page (its dialog closes after the route has moved on).
+export const detailQueryFor = (route, code) => {
+    if (route?.name !== 'tool' || route.params?.slug !== 'cyberatlas') return null;
+    const query = route.query ?? {};
+    if (code) return normalizeArchetypeCode(query.q) === code ? null : { ...query, q: code };
+    if (!('q' in query)) return null;
+    const rest = { ...query };
+    delete rest.q;
+    return rest;
+};
 
 // One run in flight at a time: `cached()` returns `{ value }` once the result
 // is final, otherwise callers share the pending `run()`; `run` owns its own
@@ -249,19 +262,23 @@ export const useCyberAtlas = ({ store }) => {
 
     const inspectedCode = ref('');
 
-    const sharedQuery = useActiveValue(() => route.query.q, { pathOf: () => route.path });
+    const active = useRouteActive();
+    const sharedQuery = useActiveValue(() => route.query.q, { pathOf: () => route.path, active });
 
     watch(sharedQuery, (raw) => {
         inspectedCode.value = normalizeArchetypeCode(raw);
     }, { immediate: true });
 
+    const syncDetailQuery = (code) => {
+        const query = active.value ? detailQueryFor(route, code) : null;
+        if (query) router.replace({ query });
+    };
+
     const showArchetypeDetail = (code) => {
         const normalized = normalizeArchetypeCode(code);
         if (!normalized) return '';
         inspectedCode.value = normalized;
-        if (normalizeArchetypeCode(route.query.q) !== normalized) {
-            router.replace({ query: { ...route.query, q: normalized } });
-        }
+        syncDetailQuery(normalized);
         return normalized;
     };
 
@@ -273,10 +290,7 @@ export const useCyberAtlas = ({ store }) => {
 
     const closeArchetypeDetail = () => {
         inspectedCode.value = '';
-        if (!('q' in route.query)) return;
-        const nextQuery = { ...route.query };
-        delete nextQuery.q;
-        router.replace({ query: nextQuery });
+        syncDetailQuery('');
     };
 
     const stepArchetypeDetail = (delta) => {
