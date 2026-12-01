@@ -220,24 +220,22 @@
                                         </span>
                                     </div>
 
-                                    <!-- Compact bipolar spectrum bar -->
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[11px] shrink-0"
+                                    <!-- Position bar between the two poles, named; the resolved one is bold -->
+                                    <div class="flex items-center gap-2.5 text-xs whitespace-nowrap">
+                                        <span class="shrink-0"
                                             :class="!axis.isHigh ? 'font-semibold text-foreground' : 'text-muted-foreground'">
-                                            {{ axis.low }}
+                                            {{ t(`cyberatlas.axes.${axis.key}.low`) }}
                                         </span>
                                         <ArchetypeSpectrumBar
                                             :axis="axis"
-                                            :from="copy.palette.primary"
-                                            :to="copy.palette.secondary"
                                             track-class="flex-1 bg-muted"
                                             tick-class="bg-border"
-                                            dot-class="border-card shadow-xs bg-(--clan)"
+                                            dot-class="bg-(--clan)"
                                             animated
                                         />
-                                        <span class="font-mono text-[11px] shrink-0"
+                                        <span class="shrink-0"
                                             :class="axis.isHigh ? 'font-semibold text-foreground' : 'text-muted-foreground'">
-                                            {{ axis.high }}
+                                            {{ t(`cyberatlas.axes.${axis.key}.high`) }}
                                         </span>
                                     </div>
 

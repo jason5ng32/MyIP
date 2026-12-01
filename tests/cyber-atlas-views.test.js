@@ -1,14 +1,13 @@
 // Unit tests for the pure helpers behind the Cyber Archetype views: the shared
-// archetype copy, spectrum bar geometry, the `--clan` / `--poster-*` custom
-// property sets, the locale format keys, and the composable's code
-// normalisation, detail query and single-flight runner.
+// archetype copy, the `--clan` / `--poster-*` custom property sets, the locale
+// format keys, and the composable's code normalisation, detail query and
+// single-flight runner.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { describe, it } from 'node:test';
 import { ATLAS_CLANS, CYBER_ARCHETYPES } from '../frontend/data/cyber-atlas.js';
 import { archetypeCopy } from '../frontend/utils/features/cyber-atlas/archetype-copy.js';
-import { SPECTRUM_MIN_FILL, spectrumGeometry } from '../frontend/utils/features/cyber-atlas/spectrum.js';
 import { POSTER_VAR_NAMES, clanCssVars, posterCssVars } from '../frontend/utils/features/cyber-atlas/css-vars.js';
 import { contrastRatio } from '../frontend/utils/features/cyber-atlas/color-contrast.js';
 import { resolvePosterStyle } from '../frontend/utils/features/cyber-atlas/poster.js';
@@ -52,23 +51,6 @@ describe('cyber-atlas archetypeCopy', () => {
             assert.deepEqual(copy.traits, []);
             assert.equal(copy.palette, ATLAS_CLANS.RS.palette);
         }
-    });
-});
-
-describe('cyber-atlas spectrumGeometry', () => {
-    it('grows a high pole from the centre to the right', () => {
-        assert.deepEqual(spectrumGeometry({ score: 84, isHigh: true }), { left: 50, width: 34, angle: 90 });
-        assert.deepEqual(spectrumGeometry({ score: 100, isHigh: true }), { left: 50, width: 50, angle: 90 });
-    });
-
-    it('grows a low pole from the centre to the left', () => {
-        assert.deepEqual(spectrumGeometry({ score: 37, isHigh: false }), { left: 37, width: 13, angle: 270 });
-        assert.deepEqual(spectrumGeometry({ score: 0, isHigh: false }), { left: 0, width: 50, angle: 270 });
-    });
-
-    it('never draws a fill thinner than the minimum sliver', () => {
-        assert.deepEqual(spectrumGeometry({ score: 50, isHigh: true }), { left: 50, width: SPECTRUM_MIN_FILL, angle: 90 });
-        assert.deepEqual(spectrumGeometry({ score: 49, isHigh: false }), { left: 46, width: SPECTRUM_MIN_FILL, angle: 270 });
     });
 });
 
