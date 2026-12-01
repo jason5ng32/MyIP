@@ -4,7 +4,7 @@
   the character's line in a speech bubble above the archetype totem, code
   wordmark, archetype name, its rarity (when known), the portrait panel, a
   one-row-per-axis strip (label chip, both poles around a dot-only position
-  bar, the resolved one carrying the lean), traits, a QR code to
+  bar, the resolved one in bold), traits, a QR code to
   the site (when `VITE_SITE_URL` is set) and a project credit line, captured
   via html-to-image (`useScreenshot`). The resolved poster colours are bound
   once on the capture root as `--poster-*` properties; children colour
@@ -102,7 +102,7 @@
 
                                 <!-- Axis strip, one row per axis in one grid (so chips, poles and bars
                                      line up): label chip, low pole, position bar (centre tick + dot at
-                                     the score), high pole; the resolved pole carries the lean -->
+                                     the score), high pole; the resolved pole is bold -->
                                 <div class="grid grid-cols-[auto_auto_minmax(2.5rem,1fr)_auto] items-center gap-x-2 gap-y-2.5 rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) p-2.5 leading-none whitespace-nowrap">
                                     <template v-for="axis in evaluation.axisList" :key="axis.key">
                                         <span class="rounded px-1.5 py-1 text-center text-[10px] bg-(--poster-pill-bg) text-(--poster-pill-text)">
@@ -115,17 +115,7 @@
                                                 <span class="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--poster-accent)"
                                                     :style="{ left: `${axis.score}%` }" />
                                             </div>
-                                            <span v-if="(side === 'high') === axis.isHigh"
-                                                class="text-[11px] font-semibold text-(--poster-text)" :class="{ 'text-end': side === 'low' }">
-                                                <!-- The lean sits on the outer side, mirrored around the bar -->
-                                                <template v-if="side === 'low'">
-                                                    <span class="font-mono tabular-nums text-(--poster-accent)">{{ t('cyberatlas.format.percent', { pct: axis.pct }) }}</span> {{ t(`cyberatlas.axes.${axis.key}.low`) }}
-                                                </template>
-                                                <template v-else>
-                                                    {{ t(`cyberatlas.axes.${axis.key}.high`) }} <span class="font-mono tabular-nums text-(--poster-accent)">{{ t('cyberatlas.format.percent', { pct: axis.pct }) }}</span>
-                                                </template>
-                                            </span>
-                                            <span v-else class="text-[10px] text-(--poster-muted)" :class="{ 'text-end': side === 'low' }">
+                                            <span :class="[(side === 'high') === axis.isHigh ? 'text-[11px] font-semibold text-(--poster-text)' : 'text-[10px] text-(--poster-muted)', { 'text-end': side === 'low' }]">
                                                 {{ t(`cyberatlas.axes.${axis.key}.${side}`) }}
                                             </span>
                                         </template>
