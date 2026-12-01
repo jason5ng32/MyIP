@@ -2401,7 +2401,10 @@
     "IpGeoSourceFallbackTitle": "Источник IP-геоданных переключён",
     "IpGeoSourceFallbackMessage": "{from} временно недоступен — этот результат временно получен из {to}.",
     "SignInEmailTakenTitle": "Этот адрес уже используется",
-    "SignInEmailTakenMessage": "Аккаунт с этим адресом электронной почты уже существует. Войдите через {other}."
+    "SignInEmailTakenMessage": "Аккаунт с этим адресом электронной почты уже существует. Войдите через {other}.",
+    "HomeTestsTripTitle": "Выполняются базовые тесты, нужные для «{tool}»",
+    "HomeTestsTripMessage": "Когда они завершатся, вы вернётесь к инструменту.",
+    "HomeTestsTripBack": "Вернуться сейчас"
   },
   "shortcutKeys": {
     "GoToTop": "Перейти наверх",

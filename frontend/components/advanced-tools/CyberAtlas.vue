@@ -68,6 +68,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMainStore } from '@/store';
 import { datasetLoaders, loadLocaleDataset } from '@/utils/locale-datasets.js';
 import { useCyberAtlas } from '@/composables/use-cyber-atlas.js';
 import { useCyberAtlasTally } from '@/composables/use-cyber-atlas-tally.js';
@@ -112,7 +113,7 @@ const {
     openArchetypeDetail,
     closeArchetypeDetail,
     stepArchetypeDetail,
-} = useCyberAtlas();
+} = useCyberAtlas({ store: useMainStore() });
 
 // Rarity of the revealed archetype, null without user storage or on failure;
 // an empty label hides it on the stage and the poster.

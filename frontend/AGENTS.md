@@ -130,7 +130,12 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
   collectors and the command bus: a cached Home keeps its commands registered,
   so a caller dispatches in place and goes home first only when
   `hasAppCommand()` says Home never mounted (Snapshot History's save; the
-  homepage tests a tool depends on: `utils/home-tests.js`).
+  homepage tests a tool depends on: `use-home-tests.js` over
+  `utils/home-tests.js`). That trip listens for the `*:finished` events of
+  what Home's initial load runs (ipinfo, the `autoRun*` sections) instead of
+  dispatching them, then returns to the origin's fullPath while still on
+  Home — a history step when it is the previous entry
+  (`resolveReturnTarget`); a toast names the tool until it ends.
 
 ### ASN Profile
 
@@ -167,7 +172,7 @@ the feature, `archetype` for one of the sixteen types).
 and the closed signal id list (`ATLAS_SIGNAL_IDS`). The pure layer is
 `utils/features/cyber-atlas/` (probes, place, scorer, then the visuals),
 driven by `use-cyber-atlas.js`: persona snapshots (the missing homepage
-tests run through `utils/home-tests.js`), the report collector's IP section
+tests run through `use-home-tests.js`), the report collector's IP section
 for anonymity codes, the Cloudflare trace and local probes. A signal weighs
 in only when its input exists (anonymity codes only from sources with an
 anonymizer verdict). New signal = an id in the registry + its probe /
@@ -357,7 +362,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
 - **Dialog header** — the `<DialogHeader :icon :title />` primitive.
 - **Toasts** — an immediate one is `store.setAlert`; one that waits, updates
   in place or shows once per page load is `store.queueToast` (plain object;
-  `when: { delayMs, reach }` = `use-attention-gate.js`, `action.to` a route,
+  `when: { delayMs, reach }` = `use-attention-gate.js`, `action.to` a route
+  (a history step when it is the previous entry),
   `track` / `action.track` = `trackEvent` args on show / click),
   run by `use-toast-queue.js` in `Toast.vue` — never feature code there.
 - **Site navigation** — one `Nav.vue` in `App.vue` above every route (fixed;

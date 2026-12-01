@@ -2401,7 +2401,10 @@
     "IpGeoSourceFallbackTitle": "IP Geolocation Source Switched",
     "IpGeoSourceFallbackMessage": "{from} is temporarily unavailable — this result comes from {to} for now.",
     "SignInEmailTakenTitle": "This email is already in use",
-    "SignInEmailTakenMessage": "An account already exists for this email address. Please sign in with {other} instead."
+    "SignInEmailTakenMessage": "An account already exists for this email address. Please sign in with {other} instead.",
+    "HomeTestsTripTitle": "Running the basic tests {tool} needs",
+    "HomeTestsTripMessage": "You'll be taken back to it when they finish.",
+    "HomeTestsTripBack": "Back now"
   },
   "shortcutKeys": {
     "GoToTop": "Go to Top",

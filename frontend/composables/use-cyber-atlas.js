@@ -3,17 +3,19 @@
 // homepage persona snapshots, Cloudflare trace, and permission-free local
 // browser probes, automatically reveals the visitor's archetype once all four
 // checks complete, and keeps the field-guide detail dialog synced with `?q=`.
+// Missing homepage tests run through use-home-tests.js, with the store the
+// page passes in.
 // Sends the page's GA funnel events (start, steps, reveal, detail opens).
 
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ATLAS_AXES, CYBER_ARCHETYPES, findArchetype } from '../data/cyber-atlas.js';
 import { trackEvent } from '../utils/analytics.js';
-import { runMissingHomeTests } from '../utils/home-tests.js';
 import { observeBrowser } from '../utils/persona/observe-browser.js';
 import { probeTrace } from '../utils/persona/probe-server.js';
 import { probeCosmeticAdblock, runCyberAtlasProbes } from '../utils/features/cyber-atlas/probes.js';
 import { evaluateArchetype } from '../utils/features/cyber-atlas/scorer.js';
+import { useHomeTests } from './use-home-tests.js';
 import { usePersonaSnapshots } from './use-persona-collector.js';
 import { useCollectedReport } from './use-report-collector.js';
 import { useActiveValue } from './use-route-active.js';
@@ -39,10 +41,11 @@ export const singleFlight = ({ cached, run }) => {
     };
 };
 
-export const useCyberAtlas = () => {
+export const useCyberAtlas = ({ store }) => {
     const route = useRoute();
     const router = useRouter();
     const { snapshots, missingSources } = usePersonaSnapshots();
+    const { runMissingHomeTests } = useHomeTests({ slug: 'cyberatlas', store });
     // The report collector's IP section carries each card's anonymity code,
     // which the persona snapshot does not.
     const { sections: reportSections } = useCollectedReport();
@@ -128,7 +131,7 @@ export const useCyberAtlas = () => {
     const runMissingHomeChecks = () => {
         const missing = missingSources.value;
         if (missing.length > 0) trackEvent('CyberAtlas', 'HomeChecksRun', String(missing.length));
-        return runMissingHomeTests(router, missing, { returnTo: '/tools/cyberatlas' });
+        return runMissingHomeTests(missing);
     };
 
     const unlockStep = (axisKey) => {

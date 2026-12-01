@@ -2401,7 +2401,10 @@
     "IpGeoSourceFallbackTitle": "Fonte de geolocalização de IP alterada",
     "IpGeoSourceFallbackMessage": "{from} está temporariamente indisponível — este resultado vem de {to} por enquanto.",
     "SignInEmailTakenTitle": "Este e-mail já está em uso",
-    "SignInEmailTakenMessage": "Já existe uma conta para este e-mail. Entre com {other} em vez disso."
+    "SignInEmailTakenMessage": "Já existe uma conta para este e-mail. Entre com {other} em vez disso.",
+    "HomeTestsTripTitle": "Executando os testes básicos de que {tool} precisa",
+    "HomeTestsTripMessage": "Você voltará à ferramenta quando terminarem.",
+    "HomeTestsTripBack": "Voltar agora"
   },
   "shortcutKeys": {
     "GoToTop": "Ir para o topo",

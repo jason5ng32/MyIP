@@ -266,15 +266,14 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { REGEXP_ONLY_DIGITS } from 'vue-input-otp';
 import { useMainStore } from '@/store';
 import { TOOL_BY_SLUG } from '@/data/tools.js';
 import { trackEvent } from '@/utils/analytics';
 import { emitAppEvent } from '@/utils/app-events.js';
-import { runMissingHomeTests } from '@/utils/home-tests.js';
 import { authenticatedFetch, fetchErrorLabel } from '@/utils/authenticated-fetch';
 import { SERVICE_ERROR_CODE, AUTH_REASON } from '@/utils/codes/service-errors.js';
+import { useHomeTests } from '@/composables/use-home-tests.js';
 import { buildObservation, usePersonaSnapshots } from '@/composables/use-persona-collector.js';
 import { localProfile } from '@/utils/persona/local-profile.js';
 import { probeGeolocation } from '@/utils/persona/probe-geolocation.js';
@@ -292,8 +291,8 @@ const { t } = useI18n();
 const store = useMainStore();
 // This tool's metered feature in the quota snapshot.
 const QUOTA_KEY = TOOL_BY_SLUG.get('personacheck').quotaKey;
-const router = useRouter();
 const { snapshots, missingSources } = usePersonaSnapshots();
+const { runMissingHomeTests } = useHomeTests({ slug: 'personacheck', store });
 
 // Sign-in gates the whole rail, not just the run button: every run spends
 // quota, so a signed-out visitor gets a display-only preview and one hint.
@@ -368,7 +367,7 @@ const requestLocation = async () => {
 const dependencyRows = computed(() => ['ipinfo', 'webrtc', 'dnsleak']
     .map((id) => ({ id, ready: Boolean(snapshots[id]) })));
 
-// The repair click runs only the tests that never ran (utils/home-tests.js).
+// The repair click runs only the tests that never ran (use-home-tests.js).
 // The button holds its running state until every one settles or times out.
 const runningDependencies = ref(false);
 
@@ -378,7 +377,7 @@ const runDependencies = async () => {
     if (!missing.length) return;
     runningDependencies.value = true;
     try {
-        await runMissingHomeTests(router, missing);
+        await runMissingHomeTests(missing);
     } finally {
         runningDependencies.value = false;
     }

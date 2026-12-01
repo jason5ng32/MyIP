@@ -2401,7 +2401,10 @@
     "IpGeoSourceFallbackTitle": "IP 解析資料來源已切換",
     "IpGeoSourceFallbackMessage": "解析源 {from} 暫時不可用，本次結果臨時改由 {to} 提供。",
     "SignInEmailTakenTitle": "該電子郵件信箱已被使用",
-    "SignInEmailTakenMessage": "該電子郵件信箱已經註冊過帳號，請改用 {other} 登入。"
+    "SignInEmailTakenMessage": "該電子郵件信箱已經註冊過帳號，請改用 {other} 登入。",
+    "HomeTestsTripTitle": "正在為「{tool}」執行需要的基本測試",
+    "HomeTestsTripMessage": "完成後會自動帶你回到該工具。",
+    "HomeTestsTripBack": "立即返回"
   },
   "shortcutKeys": {
     "GoToTop": "回到頂部",
