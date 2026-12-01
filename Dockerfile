@@ -2,7 +2,7 @@
 FROM node:26-alpine AS build-stage
 # pnpm comes from npm (the node image has no corepack), at the version pinned
 # by the `packageManager` field in package.json.
-RUN npm install -g pnpm@12.16.1
+RUN npm install -g pnpm@12.25.1
 # node-gyp toolchain for native deps without musl prebuilds (node-pty, pulled
 # in by the code-inspector dev plugin) — build stage only, the production
 # stage below stays toolchain-free.
