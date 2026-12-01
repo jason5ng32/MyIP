@@ -207,16 +207,14 @@
                             <div class="grid grid-cols-1 md:col-span-3 gap-3">
                                 <div v-for="axis in evaluation.axisList" :key="axis.key"
                                     class="rounded-lg border bg-muted/25 p-3.5 space-y-2.5">
-                                    <!-- Axis name + letter / pole / percentage -->
+                                    <!-- Axis name + letter / percentage (the poles are named by the bar) -->
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-xs font-medium text-muted-foreground">
                                             {{ t(`cyberatlas.axes.${axis.key}.name`) }}
                                         </span>
-                                        <span class="text-xs font-medium text-foreground">
+                                        <span class="text-xs font-medium">
                                             <span class="font-mono font-bold text-(--clan)">{{ axis.letter }}</span>
-                                            · {{ t(`cyberatlas.axes.${axis.key}.${axis.isHigh ? 'high' : 'low'}`) }}
-                                            <span class="font-mono text-muted-foreground tabular-nums">{{
-                                                t('cyberatlas.format.percent', { pct: axis.pct }) }}</span>
+                                            <span class="font-mono text-muted-foreground tabular-nums">{{ ' ' + t('cyberatlas.format.percent', { pct: axis.pct }) }}</span>
                                         </span>
                                     </div>
 
