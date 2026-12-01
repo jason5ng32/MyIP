@@ -1,5 +1,5 @@
 // Tests for frontend/composables/use-account-sync.js over a fake sync server (tests/fake-sync-server.js) and storage:
-// the account's settings (fetched once signed in, every collection on with no stored choice, cached per user, the
+// the account's settings (fetched once signed in, a failed read retried with backoff, every collection on with no stored choice, cached per user, the
 // cache starting pulls early and the answer correcting it), gating on them, enabling (an empty account takes the device's data, a non-empty one replaces it),
 // disabling (record dropped, data kept), a 409 `sync_off`, no stamps while signed out, the debounced push, paging,
 // another user's record, the 400 / 403 / 5xx handling, one item per Connectivity list (two devices' lists, deletes,
@@ -18,7 +18,9 @@ import assert from 'node:assert/strict';
 import { describe, it, afterEach } from 'node:test';
 import { effectScope, reactive, nextTick } from 'vue';
 
-const { useAccountSync, useAccountSyncState, SYNC_ENDPOINT } = await import('../frontend/composables/use-account-sync.js');
+const {
+    useAccountSync, useAccountSyncState, SYNC_ENDPOINT, settingsRetryDelay, SETTINGS_RETRY_MS, SETTINGS_RETRY_MAX_MS,
+} = await import('../frontend/composables/use-account-sync.js');
 const { readSyncRecord, writeSyncRecord, syncRecordKey } = await import('../frontend/utils/features/account-sync.js');
 const {
     syncDefaultPreferences, applySyncItems, SYNC_ITEM_READERS,
@@ -61,7 +63,7 @@ const freshPrefs = (over = {}) => ({ ...DEFAULT_PREFERENCES, connectivityLists: 
 
 const startSync = ({
     prefs = {}, checklist = {}, signedIn = true, uid = 'u1', available = true, server = fakeServer(), storage = memoryStorage(),
-    authResolved = signedIn, flushMs = 200, request = server.request,
+    authResolved = signedIn, flushMs = 200, request = server.request, settingsRetryMs,
 } = {}) => {
     const store = reactive({
         isSignedIn: signedIn,
@@ -106,7 +108,7 @@ const startSync = ({
     const realWarn = console.warn;
     console.warn = (...args) => (String(args[0]).startsWith('[app-commands]') ? undefined : realWarn(...args));
     try {
-        scope.run(() => useAccountSync({ store, request, storage, now: () => (clock += 1000), delayMs: 0, flushMs }));
+        scope.run(() => useAccountSync({ store, request, storage, now: () => (clock += 1000), delayMs: 0, flushMs, settingsRetryMs }));
     } finally {
         console.warn = realWarn;
     }
@@ -255,6 +257,54 @@ describe('account sync — the account\'s settings', () => {
         await settle();
         assert.equal(store.syncSettings.status, 'fresh');
         assert.deepEqual(store.syncSettings.collections, BOTH);
+    });
+
+    it('a failed first read is retried until the settings are fresh', async () => {
+        const server = fakeServer({ settings: { collections: ['preferences'] } });
+        let failures = 2;
+        server.fail = (collection, method) => (collection === 'settings' && method === 'GET' && failures-- > 0 ? httpError(503) : null);
+        const { result: store, warnings } = await quiet(async () => {
+            const started = startSync({ server, settingsRetryMs: 1 });
+            await settle();
+            return started.store;
+        });
+        assert.equal(warnings.length, 2);
+        assert.deepEqual(calls(server, 'settings').map((c) => c.method), ['GET', 'GET', 'GET']);
+        assert.equal(store.syncSettings.status, 'fresh');
+        assert.ok(calls(server, 'preferences', 'GET').length >= 1, 'the collections start once the settings land');
+        await settle();
+        assert.equal(calls(server, 'settings').length, 3, 'no read after the fresh one');
+    });
+
+    it('a 403 on the first read is not retried', async () => {
+        const server = fakeServer();
+        server.fail = (collection) => (collection === 'settings' ? httpError(403) : null);
+        const { store } = startSync({ server, settingsRetryMs: 1 });
+        await settle();
+        await settle();
+        assert.equal(calls(server, 'settings').length, 1);
+        assert.notEqual(store.syncSettings.status, 'fresh');
+    });
+
+    it('a failed read is not retried once the user signs out', async () => {
+        const server = fakeServer();
+        server.fail = (collection) => (collection === 'settings' ? httpError(503) : null);
+        await quiet(async () => {
+            const { store } = startSync({ server, settingsRetryMs: 5 });
+            await new Promise((resolve) => setTimeout(resolve, 1));
+            store.isSignedIn = false;
+            store.user = null;
+            await settle();
+            await settle();
+        });
+        assert.equal(calls(server, 'settings').length, 1);
+    });
+
+    it('the retry delay doubles from its base and is capped', () => {
+        assert.equal(settingsRetryDelay(0), SETTINGS_RETRY_MS);
+        assert.equal(settingsRetryDelay(1), SETTINGS_RETRY_MS * 2);
+        assert.equal(settingsRetryDelay(3, 1000), 8000);
+        assert.equal(settingsRetryDelay(20), SETTINGS_RETRY_MAX_MS);
     });
 
     it('another user\'s cache is ignored', async () => {
@@ -632,6 +682,34 @@ describe('account sync — failures', () => {
         assert.equal(calls(server, 'preferences', 'GET').length, 2);
         assert.equal(state.preferences, 'synced', 'the failure clears once a retry goes through');
         assert.equal(server.live('preferences').theme, 'dark');
+    });
+});
+
+describe('account sync — a pull overtaken by a reset', () => {
+    it('the older pull ending leaves the newer one in flight: a change waits on it instead of starting another', async () => {
+        const server = fakeServer();
+        const storage = memoryStorage();
+        writeCachedSyncSettings(storage, { user: 'u1', collections: BOTH });
+        let releaseFirst;
+        server.hold = new Promise((resolve) => { releaseFirst = resolve; });
+        const { store, edit } = startSync({ server, storage });
+        await settle();
+        assert.equal(calls(server, 'preferences', 'GET').length, 1);
+        let releaseSecond;
+        server.hold = new Promise((resolve) => { releaseSecond = resolve; });
+        store.setSyncSettings({ ...store.syncSettings, collections: ['connectivity'] });
+        await nextTick();
+        store.setSyncSettings({ ...store.syncSettings, collections: BOTH });
+        await settle();
+        assert.equal(calls(server, 'preferences', 'GET').length, 2, 'turned back on: a new pull');
+        releaseFirst();
+        await settle();
+        edit('theme', 'dark');
+        await settle();
+        assert.equal(calls(server, 'preferences', 'GET').length, 2, 'no third pull beside the one in flight');
+        releaseSecond();
+        await settle();
+        assert.equal(state.preferences, 'synced');
     });
 });
 

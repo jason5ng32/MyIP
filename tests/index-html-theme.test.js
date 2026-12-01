@@ -15,7 +15,7 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // The inline <script> that defines jnReadPrefs.
 const headScript = (() => {
-    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script[^>]*>/gi)].map((match) => match[1]);
     const script = scripts.find((source) => source.includes('window.jnReadPrefs = function'));
     assert.ok(script, 'index.html no longer carries the theme seeding script');
     return script;
