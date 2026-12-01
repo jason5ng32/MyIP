@@ -2,13 +2,14 @@
   Share Poster dialog for Cyber Archetype Atlas. Renders a standalone
   magazine-grade poster card in Cyber Dark or Editorial Light style featuring
   the character's line in a speech bubble above the archetype totem, code
-  wordmark, archetype name, its rarity (when known), the portrait panel, 2x2
-  spectrum strip, traits, a QR code to the site (when `VITE_SITE_URL` is set)
-  and a project credit line,
-  captured via html-to-image (`useScreenshot`). The resolved poster colours
-  are bound once on the capture root as `--poster-*` properties; children
-  colour themselves with classes. On a narrow screen the preview is scaled to
-  fit; the saved image is not.
+  wordmark, archetype name, its rarity (when known), the portrait panel, a
+  one-row-per-axis strip (label chip, both poles around a dot-only position
+  bar, the resolved one carrying the lean), traits, a QR code to
+  the site (when `VITE_SITE_URL` is set) and a project credit line, captured
+  via html-to-image (`useScreenshot`). The resolved poster colours are bound
+  once on the capture root as `--poster-*` properties; children colour
+  themselves with classes. On a narrow screen the preview is scaled to fit;
+  the saved image is not.
 -->
 
 <template>
@@ -99,27 +100,30 @@
                                     </p>
                                 </div>
 
-                                <!-- Compact 2x2 bipolar spectrum strip -->
-                                <div class="grid grid-cols-2 gap-x-3.5 gap-y-2 rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) p-2.5">
-                                    <div v-for="axis in evaluation.axisList" :key="axis.key" class="space-y-1 min-w-0">
-                                        <div class="flex items-center justify-between gap-1 text-[10px] leading-none">
-                                            <span class="truncate text-(--poster-muted)">
-                                                {{ t(`cyberatlas.axes.${axis.key}.name`) }}
-                                            </span>
-                                            <span class="shrink-0 font-mono font-semibold tabular-nums text-(--poster-accent)">
-                                                {{ `${t('cyberatlas.format.percent', { pct: axis.pct })} ${axis.letter}` }}
-                                            </span>
-                                        </div>
+                                <!-- Axis strip, one row per axis in one grid (so chips, poles and bars
+                                     line up): label chip, low pole, position bar (centre tick + dot at
+                                     the score), high pole; the resolved pole carries the lean -->
+                                <div class="grid grid-cols-[auto_auto_minmax(2.5rem,1fr)_auto] items-center gap-x-2 gap-y-2.5 rounded-xl border border-(--poster-panel-border) bg-(--poster-panel-bg) p-2.5 leading-none whitespace-nowrap">
+                                    <template v-for="axis in evaluation.axisList" :key="axis.key">
+                                        <span class="rounded px-1.5 py-1 text-center text-[10px] bg-(--poster-pill-bg) text-(--poster-pill-text)">
+                                            {{ t(`cyberatlas.axes.${axis.key}.name`) }}
+                                        </span>
 
-                                        <ArchetypeSpectrumBar
-                                            :axis="axis"
-                                            :from="posterStyle.primary"
-                                            :to="posterStyle.secondary"
-                                            track-class="w-full bg-(--poster-track)"
-                                            tick-class="bg-(--poster-tick)"
-                                            dot-class="bg-(--poster-accent) border-(--poster-dot-ring)"
-                                        />
-                                    </div>
+                                        <template v-for="side in ['low', 'high']" :key="side">
+                                            <div v-if="side === 'high'" class="relative h-1 rounded-full bg-(--poster-track)" aria-hidden="true">
+                                                <span class="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-(--poster-tick)" />
+                                                <span class="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--poster-accent)"
+                                                    :style="{ left: `${axis.score}%` }" />
+                                            </div>
+                                            <span v-if="(side === 'high') === axis.isHigh"
+                                                class="text-[11px] font-semibold text-(--poster-text)" :class="{ 'text-end': side === 'low' }">
+                                                {{ t(`cyberatlas.axes.${axis.key}.${side}`) }} <span class="font-mono tabular-nums text-(--poster-accent)">{{ t('cyberatlas.format.percent', { pct: axis.pct }) }}</span>
+                                            </span>
+                                            <span v-else class="text-[10px] text-(--poster-muted)" :class="{ 'text-end': side === 'low' }">
+                                                {{ t(`cyberatlas.axes.${axis.key}.${side}`) }}
+                                            </span>
+                                        </template>
+                                    </template>
                                 </div>
 
                                 <!-- 3 trait pills -->
@@ -218,7 +222,6 @@ import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Download, Moon, Share2, Sun } from '@lucide/vue';
 import BrandIcon from '@/components/svgicons/Brand.vue';
-import ArchetypeSpectrumBar from './ArchetypeSpectrumBar.vue';
 import ArchetypeTotem from './ArchetypeTotem.vue';
 
 // The avatar is optional on the poster: a slow host is dropped, not waited on.

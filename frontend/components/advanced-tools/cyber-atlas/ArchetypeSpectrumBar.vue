@@ -1,6 +1,6 @@
 <!--
-  Bipolar spectrum bar for one axis, shared by the main stage and the
-  share poster: a gradient fill from the centre tick toward the resolved pole
+  Bipolar spectrum bar for one axis on the main stage (the share poster draws
+  its own dot-only marker): a gradient fill from the centre tick toward the resolved pole
   and a dot at the score. Colours arrive as classes (track, tick, dot) and the
   two gradient stops; geometry from `spectrumGeometry` stays inline.
 -->
