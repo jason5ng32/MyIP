@@ -1,6 +1,7 @@
 // Per-browser dedupe of Cyber Atlas tally reports: localStorage keeps
 // `{ code: lastReportedEpochMs }`, so a browser reports each archetype at most
-// once per TALLY_REPORT_TTL_MS. Unusable storage means no report.
+// once per TALLY_REPORT_TTL_MS; a report that fails gives its claim back.
+// Unusable storage means no report.
 
 import { CYBER_ARCHETYPES } from '../../../data/cyber-atlas.js';
 
@@ -40,5 +41,19 @@ export const claimTallyReport = (storage, code, now = Date.now()) => {
         return claimed;
     } catch {
         return false;
+    }
+};
+
+// Gives `code`'s claim back after its report failed, so a later reveal may
+// report it; unusable storage is left as it is.
+export const releaseTallyReport = (storage, code) => {
+    if (!storage) return;
+    try {
+        const stored = parseStored(storage.getItem(TALLY_STORAGE_KEY));
+        if (!isPlainObject(stored) || !Object.hasOwn(stored, code)) return;
+        delete stored[code];
+        storage.setItem(TALLY_STORAGE_KEY, JSON.stringify(stored));
+    } catch {
+        // Nothing to give back.
     }
 };

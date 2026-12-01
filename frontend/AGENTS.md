@@ -182,8 +182,9 @@ copy is that standalone pack, loaded by the page; `?q=` opens an archetype.
 Illustrations are static WebP files, `public/cyber-atlas/<code>.webp`.
 With `userStorage`, a reveal reports its code to `/api/cyberatlas/tally`
 (`use-cyber-atlas-tally.js`; each code once per browser per 24 hours,
-`tally-reports.js`), and the stage and the poster show its rarity (the
-smoothed share of results, `rarity.js`, every archetype starting at 1 / 16).
+`tally-reports.js`, a failed report giving its claim back), and the stage
+and the poster show its rarity (the smoothed share of results, `rarity.js`,
+every archetype starting at 1 / 16).
 
 ### Snapshots
 
