@@ -68,6 +68,7 @@ async function refreshProvider(provider, previous) {
     // Keep prior incidents if only the incidents endpoint blipped this tick.
     if (!incidentsJson && previous?.incidents?.length) {
         entry.incidents = previous.incidents;
+        entry.latestIssueAt = previous.latestIssueAt ?? null;
     }
     return entry;
 }
