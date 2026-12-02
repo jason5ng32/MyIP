@@ -254,8 +254,12 @@ listener). A size arriving mid-run waits for the speed test to end.
 ### Global URL parameters override preferences
 
 `data/url-params.js` lists every global query parameter (`override` / `dev`
-`?festival=` / `legacy` `/?tool=`); `tests/url-params.test.js` fails on a
-read it lacks. Page inputs (`q`, `vs`) stay per tool, never registered.
+`?festival=` / `legacy` `/?tool=` / `ui` `?about=`); `tests/url-params.test.js`
+fails on a read it lacks. Page inputs (`q`, `vs`) stay per tool, never registered.
+`?about=<tab>` opens the Footer's About sheet on that tab and follows it
+while open (`router.replace`; closing drops it): `use-about-link.js`, only
+on the page on screen; a value naming no tab is stripped in `beforeEach`
+(`utils/about-link.js`).
 Overrides — `?hl=` → `lang`, `?theme=`, `?ipdb=<slug>` (the
 `data/ip-databases.js` row's backend route key) → `ipGeoSource`, `?probes=`
 → `ipCardsToShow` — are parsed by `utils/url-overrides.js` (invalid =

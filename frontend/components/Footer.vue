@@ -1,8 +1,9 @@
 <!-- Site footer on every page: brand / Project / Docs & Support / Clients
      columns, plus a signature bar (with the copyright on self-hosted
      deployments). About / Changelog / Acknowledgement open in its About
-     sheet, the CLI in its own dialog; nothing already on the page (tools,
-     sections) repeats here. A festival theme hangs its garland. -->
+     sheet (also from `?about=<tab>`), the CLI in its own dialog; nothing
+     already on the page (tools, sections) repeats here. A festival theme
+     hangs its garland. -->
 <template>
   <footer class="relative border-t border-secondary text-sm text-muted-foreground">
     <!-- Festival garland across the empty top padding. -->
@@ -180,6 +181,7 @@ import { Terminal, Feather } from '@lucide/vue';
 import brandIcon from './svgicons/Brand.vue';
 import { Icon } from '@iconify/vue';
 import { useRouteActive } from '@/composables/use-route-active.js';
+import { useAboutLink } from '@/composables/use-about-link.js';
 import { useFestivalSkin } from '@/composables/use-festival-skin.js';
 
 const FooterAboutSheet = defineAsyncComponent(() => import('@/components/widgets/FooterAboutSheet.vue'));
@@ -221,15 +223,22 @@ const openAbout = () => {
   trackEvent('Footer', 'FooterClick', 'About');
 };
 
-// Direct-entry shortcuts: open the same About sheet but jump straight to the
-// changelog / acknowledgement tab. Plain open (not toggle) so a second click
-// from another tab just switches tabs instead of closing the sheet.
-const openAboutTab = (tab, trackLabel) => {
+// Opens the sheet on `tab`. Plain open (not toggle): from another tab it just
+// switches tabs instead of closing the sheet.
+const showAboutTab = (tab) => {
   content.value = tab;
   hasOpenedAbout.value = true;
   store.setOpenSheet('about');
+};
+
+// Direct-entry shortcuts to the changelog / acknowledgement tab.
+const openAboutTab = (tab, trackLabel) => {
+  showAboutTab(tab);
   trackEvent('Footer', 'FooterClick', trackLabel);
 };
+
+// `?about=<tab>` opens the sheet and follows it while open.
+useAboutLink({ isOpen, tab: content, open: showAboutTab, active: routeActive });
 
 const openShortcutGuide = () => {
   emit('open-shortcut-guide');

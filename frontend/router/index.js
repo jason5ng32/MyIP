@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from '@/components/Home.vue';
 import { resolveLegacyToolLink } from '@/utils/legacy-tool-link.js';
+import { resolveAboutLink } from '@/utils/about-link.js';
 import { installPageTransitions } from '@/utils/page-transition.js';
 import { installPageFocus } from '@/utils/page-focus.js';
 import { installAnimationRevival } from '@/utils/revive-animations.js';
@@ -41,6 +42,8 @@ const router = createRouter({
 
 // Legacy `/?tool=<slug>` links → /tools/<slug>, replacing the history entry.
 router.beforeEach((to) => resolveLegacyToolLink(to) ?? undefined);
+// An `?about=` naming no About sheet tab → the same page without it.
+router.beforeEach((to) => resolveAboutLink(to) ?? undefined);
 
 // Hooked here, not in a component, so they exist before the first navigation
 // and outlive any page.
