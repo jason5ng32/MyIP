@@ -201,6 +201,7 @@ Supporters มอบบริการหรือเครดิตให้ My
 | Supporter | ให้บริการอะไร |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>เครือข่ายระดับโลกสำหรับ CDN ความปลอดภัย DNS และแอปแบบ serverless</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>องค์กรไม่แสวงหากำไรของ Oregon State University ที่ทำงานเพื่อความก้าวหน้าของเทคโนโลยีโอเพนซอร์ส</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>ระบบมอนิเตอร์แอปพลิเคชัน พร้อมติดตามข้อผิดพลาด tracing และ session replay</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>API และฐานข้อมูลข่าวกรอง IP สำหรับตำแหน่งที่ตั้ง ASN VPN และการตรวจจับการละเมิด</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>API ระบุตำแหน่ง IP พร้อมการตรวจจับพร็อกซี VPN และโฮสติ้ง รวมถึงการค้นหา WHOIS ของโดเมน</sub> |

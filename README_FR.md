@@ -201,6 +201,7 @@ Ces soutiens fournissent gratuitement à MyIP des services ou des crédits pour 
 | Soutien | Activité |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>Réseau mondial pour le CDN, la sécurité, le DNS et les applications serverless.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>Organisation à but non lucratif de l’Université d’État de l’Oregon qui œuvre pour l’avancement des technologies open source.</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Surveillance d’applications avec suivi des erreurs, traçage et relecture de sessions.</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>API et bases de données de renseignement IP pour la géolocalisation, l’ASN, les VPN et la détection d’abus.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>API de géolocalisation IP avec détection des proxys, VPN et hébergeurs, ainsi que la recherche WHOIS de domaines.</sub> |

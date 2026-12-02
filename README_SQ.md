@@ -201,6 +201,7 @@ Mbështetësit i ofrojnë MyIP shërbime ose kredite falas për mjetet dhe infra
 | Mbështetësi | Çfarë bëjnë |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>Rrjet global për CDN, siguri, DNS dhe aplikacione serverless.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>Organizatë jofitimprurëse në Universitetin Shtetëror të Oregonit që punon për përparimin e teknologjive me kod të hapur.</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Monitorim aplikacionesh me gjurmim gabimesh, tracing dhe riprodhim sesionesh.</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>API dhe baza të dhënash për inteligjencë IP: gjeolokacion, ASN, VPN dhe zbulim abuzimi.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>API gjeolokacioni IP me zbulim proxy, VPN dhe hostingu, si dhe kërkim WHOIS për domene.</sub> |
