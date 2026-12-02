@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import logger from './server/logger.js';
+import { isEdgeCacheableQuery } from './server/edge-cache-query.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
 
 const frontendApp = express();
@@ -48,7 +49,9 @@ if (firebaseAuthTarget) {
 //                          the TTL only caps drift between deploys and no
 //                          browser copy outlives a purge; manifest references
 //                          only stable /logos/* paths, so a stale copy never
-//                          points at dead assets
+//                          points at dead assets; under a query the purge
+//                          misses (anything but a lone `hl`) they are
+//                          no-store (server/edge-cache-query.js)
 //   - everything else      (ads.txt, …) → 1h
 const distDir = path.join(__dirname, './dist');
 
@@ -65,7 +68,9 @@ function setStaticHeaders(res, filePath) {
   } else if (/\.(png|jpg|jpeg|webp|svg|ico)$/i.test(rel)) {
     res.setHeader('Cache-Control', `public, max-age=${7 * 24 * 60 * 60}`);
   } else if (rel.endsWith('.html') || rel === 'manifest.webmanifest' || SEO_SURFACES.has(rel)) {
-    res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${24 * 60 * 60}, must-revalidate`);
+    res.setHeader('Cache-Control', isEdgeCacheableQuery(res.req.query)
+      ? `public, max-age=0, s-maxage=${24 * 60 * 60}, must-revalidate`
+      : 'no-store, no-cache, must-revalidate');
   } else {
     res.setHeader('Cache-Control', `public, max-age=${60 * 60}`);
   }
