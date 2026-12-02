@@ -201,6 +201,7 @@ MyIP 免费且开源，但它的运行离不开真实的服务器、数据源和
 | 支持者 | 业务简介 |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>全球网络，提供 CDN、安全防护、DNS 与 Serverless 应用。</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>俄勒冈州立大学的非营利组织，致力于推动开源技术的发展。</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>应用监控，提供错误追踪、链路追踪与会话回放。</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>IP 情报 API 与数据库，覆盖地理位置、ASN、VPN 与滥用检测。</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>IP 地理位置 API，提供代理、VPN 与托管检测，并支持域名 WHOIS 查询。</sub> |

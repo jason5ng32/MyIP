@@ -201,6 +201,7 @@ MyIP бесплатный и с открытым исходным кодом, н
 | Компания | Чем занимается |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>Глобальная сеть для CDN, защиты, DNS и serverless-приложений.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>Некоммерческая организация при Университете штата Орегон, работающая над развитием технологий с открытым исходным кодом.</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Мониторинг приложений: отслеживание ошибок, трассировка и запись сессий.</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>API и базы данных IP-аналитики: геолокация, ASN, VPN и выявление злоупотреблений.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>API геолокации IP с выявлением прокси, VPN и хостинга, а также WHOIS-поиск по доменам.</sub> |
