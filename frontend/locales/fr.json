@@ -2506,7 +2506,29 @@
   },
   "acknowledgement": {
     "Title": "Remerciements",
-    "Note1": "Ce projet n'aurait pas pu être achevé sans le soutien et l'aide de certaines personnes et organisations enthousiastes, ainsi que de ceux qui ont fourni l'inspiration ou partagé leur code en open-source. Un grand merci à eux :"
+    "Note1": "Ce projet n'aurait pas pu être achevé sans le soutien et l'aide de certaines personnes et organisations enthousiastes, ainsi que de ceux qui ont fourni l'inspiration ou partagé leur code en open-source. Un grand merci à eux :",
+    "groups": {
+      "hosting": {
+        "title": "Hébergement et infrastructure",
+        "description": "Les serveurs et le réseau sur lesquels tourne le projet."
+      },
+      "data": {
+        "title": "Données et mesures",
+        "description": "Les données IP, de routage et de mesure réseau derrière les outils."
+      },
+      "devTools": {
+        "title": "Outils de développement",
+        "description": "Des outils et services offerts au projet pour le développer et le faire tourner."
+      },
+      "sponsors": {
+        "title": "Sponsors",
+        "description": "Le soutien financier qui fait vivre le projet."
+      },
+      "friends": {
+        "title": "Amis du projet",
+        "description": "Des personnes qui ont partagé des idées et de l’inspiration en chemin."
+      }
+    }
   },
   "changelog": {
     "Title": "Modifs",

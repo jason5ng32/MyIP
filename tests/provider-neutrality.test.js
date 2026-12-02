@@ -218,7 +218,7 @@ const RULES = [
             'frontend/utils/ip/asn-profile-view.js': 'the ASN Profile view: the reputation source name',
             'frontend/data/achievement-rules.js': 'the achievement rules: one matches the Whois query text',
             'frontend/components/Footer.vue': 'the footer: the lite site link',
-            'frontend/components/widgets/FooterAcknowledgements.vue': 'the acknowledgements: utm source of a sponsor link',
+            'frontend/data/acknowledgements.js': 'the acknowledgements: utm source of a sponsor link',
             'frontend/utils/docs-url.js': 'the docs link builder: the docs site origin',
             'frontend/components/ToolPage.vue': 'a page: its title suffix',
             'frontend/components/PrivacyPolicy.vue': 'a page: its title suffix',

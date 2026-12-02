@@ -381,7 +381,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
   project credit line, hidden on the upstream site — `utils/upstream-site.js`);
   never repeats on-page content (tools, sections); the static shell renders in
   `Footer.vue`, while About / Changelog / Acknowledgement and the CLI dialog
-  load lazily in `widgets/Footer*.vue` when opened.
+  load lazily in `widgets/Footer*.vue` when opened; the Acknowledgement
+  list is the grouped registry `data/acknowledgements.js`.
 - **Page breadcrumb** — every page but Home opens its body with
   `<PageBreadcrumb :items />` above the `<h1>` (← Home / … / current page):
   real links, Home via `resolveBackTarget()`, section crumbs via the Nav's

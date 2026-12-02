@@ -2506,7 +2506,29 @@
   },
   "acknowledgement": {
     "Title": "Acknowledgement",
-    "Note1": "This project could not have been completed without the support and help from some enthusiastic individuals and organizations, as well as those who provided inspiration or open-sourced their code. Many thanks to them:"
+    "Note1": "This project could not have been completed without the support and help from some enthusiastic individuals and organizations, as well as those who provided inspiration or open-sourced their code. Many thanks to them:",
+    "groups": {
+      "hosting": {
+        "title": "Hosting & infrastructure",
+        "description": "The servers and network the project runs on."
+      },
+      "data": {
+        "title": "Data & measurement",
+        "description": "The IP, routing and network measurement data behind the tools."
+      },
+      "devTools": {
+        "title": "Development tools",
+        "description": "Tools and services offered to the project for building and running it."
+      },
+      "sponsors": {
+        "title": "Sponsors",
+        "description": "Financial support that keeps the project going."
+      },
+      "friends": {
+        "title": "Friends of the project",
+        "description": "People who shared ideas and inspiration along the way."
+      }
+    }
   },
   "changelog": {
     "Title": "Changelog",
