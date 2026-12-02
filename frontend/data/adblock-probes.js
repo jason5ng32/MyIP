@@ -13,7 +13,7 @@
 // to http:// or in a loop: any of those fails like a block and reads as
 // "blocked". Bump ADBLOCK_PROBES_VERSION whenever the list changes.
 
-export const ADBLOCK_PROBES_VERSION = '2026-11-09';
+export const ADBLOCK_PROBES_VERSION = '2026-12-02';
 
 export const ADBLOCK_PROBE_GROUPS = [
     {
@@ -99,6 +99,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'datadog', name: 'Datadog RUM', targets: ['browser-intake-datadoghq.com', 'www.datadoghq-browser-agent.com'] },
             { id: 'dynatrace', name: 'Dynatrace', targets: ['js-cdn.dynatrace.com'] },
             { id: 'rollbar', name: 'Rollbar', targets: ['api.rollbar.com', 'cdn.rollbar.com'] },
+            { id: 'logrocket', name: 'LogRocket', targets: ['cdn.logrocket.io', 'r.lr-ingest.io'] },
             { id: 'crashlytics', name: 'Firebase Crashlytics', targets: ['crashlyticsreports-pa.googleapis.com'] },
         ],
     },
