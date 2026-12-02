@@ -200,6 +200,7 @@ Destekçiler, projenin dayandığı araçlar ve altyapı için MyIP’ye ücrets
 | Destekçi | Ne yapıyorlar |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>CDN, güvenlik, DNS ve sunucusuz uygulamalar için küresel ağ.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>Oregon Eyalet Üniversitesi bünyesinde, açık kaynak teknolojilerin gelişimi için çalışan kâr amacı gütmeyen bir kuruluş.</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Hata takibi, izleme ve oturum tekrarı sunan uygulama izleme.</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>Coğrafi konum, ASN, VPN ve kötüye kullanım tespiti için IP istihbarat API’si ve veritabanları.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>Proxy, VPN ve barındırma tespitiyle IP coğrafi konum API’si; alan adı WHOIS sorgusu da sunar.</sub> |

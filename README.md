@@ -198,6 +198,7 @@ Supporters provide MyIP with free services or credits for the tools and infrastr
 | Supporter | What they do |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>Global network for CDN, security, DNS and serverless apps.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>A nonprofit organization at Oregon State University working for the advancement of open source technologies.</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Application monitoring with error tracking, tracing and session replay.</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>IP intelligence API and databases for geolocation, ASN, VPN and abuse detection.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>IP geolocation API with proxy, VPN and hosting detection, plus domain WHOIS lookup.</sub> |

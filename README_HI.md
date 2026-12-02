@@ -201,6 +201,7 @@ MyIP मुफ़्त और ओपन सोर्स है, लेकिन
 | सपोर्टर | वे क्या करते हैं |
 | --- | --- |
 | <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>CDN, सुरक्षा, DNS और सर्वरलेस ऐप्स के लिए वैश्विक नेटवर्क।</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>ओरेगन स्टेट यूनिवर्सिटी का एक गैर-लाभकारी संगठन, जो ओपन सोर्स तकनीकों की उन्नति के लिए काम करता है।</sub> |
 | <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>एरर ट्रैकिंग, ट्रेसिंग और सेशन रीप्ले के साथ एप्लिकेशन मॉनिटरिंग।</sub> |
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>जियोलोकेशन, ASN, VPN और दुरुपयोग पहचान के लिए IP इंटेलिजेंस API और डेटाबेस।</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>प्रॉक्सी, VPN और होस्टिंग पहचान के साथ IP जियोलोकेशन API, साथ ही डोमेन WHOIS लुकअप।</sub> |
