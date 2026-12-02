@@ -200,14 +200,14 @@ Los colaboradores ofrecen a MyIP servicios o créditos gratuitos para las herram
 
 | Colaborador | A qué se dedican |
 | --- | --- |
-| <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>Red global de CDN, seguridad, DNS y aplicaciones serverless.</sub> |
-| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>Organización sin ánimo de lucro de la Universidad Estatal de Oregón que trabaja por el avance de las tecnologías de código abierto.</sub> |
-| <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Monitorización de aplicaciones con seguimiento de errores, trazas y reproducción de sesiones.</sub> |
-| <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>API y bases de datos de inteligencia IP para geolocalización, ASN, VPN y detección de abuso.</sub> |
-| <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>API de geolocalización IP con detección de proxy, VPN y hosting, además de consulta WHOIS de dominios.</sub> |
-| <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="24" /></a> | <sub>Revisión de código con IA que entiende todo tu código base.</sub> |
-| <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="24" /></a> | <sub>Plataforma de documentación para equipos técnicos.</sub> |
-| <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="24" /></a> | <sub>Gestor de contraseñas y secretos para personas y equipos.</sub> |
+| <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="30" /></a> | <sub>Red global de CDN, seguridad, DNS y aplicaciones serverless.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="30" /></a> | <sub>Organización sin ánimo de lucro de la Universidad Estatal de Oregón que trabaja por el avance de las tecnologías de código abierto.</sub> |
+| <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="30" /></a> | <sub>Monitorización de aplicaciones con seguimiento de errores, trazas y reproducción de sesiones.</sub> |
+| <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>API y bases de datos de inteligencia IP para geolocalización, ASN, VPN y detección de abuso.</sub> |
+| <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>API de geolocalización IP con detección de proxy, VPN y hosting, además de consulta WHOIS de dominios.</sub> |
+| <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>Revisión de código con IA que entiende todo tu código base.</sub> |
+| <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>Plataforma de documentación para equipos técnicos.</sub> |
+| <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Gestor de contraseñas y secretos para personas y equipos.</sub> |
 
 ¿Te interesa patrocinar MyIP? [Conviértete en patrocinador](https://github.com/sponsors/jason5ng32)
 

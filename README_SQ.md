@@ -200,14 +200,14 @@ Mbështetësit i ofrojnë MyIP shërbime ose kredite falas për mjetet dhe infra
 
 | Mbështetësi | Çfarë bëjnë |
 | --- | --- |
-| <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="24" /></a> | <sub>Rrjet global për CDN, siguri, DNS dhe aplikacione serverless.</sub> |
-| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="24" /></a> | <sub>Organizatë jofitimprurëse në Universitetin Shtetëror të Oregonit që punon për përparimin e teknologjive me kod të hapur.</sub> |
-| <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="24" /></a> | <sub>Monitorim aplikacionesh me gjurmim gabimesh, tracing dhe riprodhim sesionesh.</sub> |
-| <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="24" /></a> | <sub>API dhe baza të dhënash për inteligjencë IP: gjeolokacion, ASN, VPN dhe zbulim abuzimi.</sub> |
-| <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="24" /></a> | <sub>API gjeolokacioni IP me zbulim proxy, VPN dhe hostingu, si dhe kërkim WHOIS për domene.</sub> |
-| <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="24" /></a> | <sub>Rishikim kodi me AI që kupton gjithë bazën tuaj të kodit.</sub> |
-| <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="24" /></a> | <sub>Platformë dokumentacioni për ekipet teknike.</sub> |
-| <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="24" /></a> | <sub>Menaxher fjalëkalimesh dhe sekretesh për individë dhe ekipe.</sub> |
+| <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="30" /></a> | <sub>Rrjet global për CDN, siguri, DNS dhe aplikacione serverless.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="30" /></a> | <sub>Organizatë jofitimprurëse në Universitetin Shtetëror të Oregonit që punon për përparimin e teknologjive me kod të hapur.</sub> |
+| <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="30" /></a> | <sub>Monitorim aplikacionesh me gjurmim gabimesh, tracing dhe riprodhim sesionesh.</sub> |
+| <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>API dhe baza të dhënash për inteligjencë IP: gjeolokacion, ASN, VPN dhe zbulim abuzimi.</sub> |
+| <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>API gjeolokacioni IP me zbulim proxy, VPN dhe hostingu, si dhe kërkim WHOIS për domene.</sub> |
+| <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>Rishikim kodi me AI që kupton gjithë bazën tuaj të kodit.</sub> |
+| <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>Platformë dokumentacioni për ekipet teknike.</sub> |
+| <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Menaxher fjalëkalimesh dhe sekretesh për individë dhe ekipe.</sub> |
 
 Jeni të interesuar të sponsorizoni MyIP? [Bëhu sponsor](https://github.com/sponsors/jason5ng32)
 
