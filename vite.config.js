@@ -10,6 +10,7 @@ import { LOCALE_CODES, FULL_LOCALE_CODES } from './common/locale-registry.js';
 import { stripPack } from './common/locale-pack.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
 import { subsetFlagIcons } from './common/flag-icon-subset.js';
+import { precompressPlugin } from './common/precompress-plugin.js';
 
 // `index.html` contains a small conditional block delimited by
 // `<!-- @site-url:open -->` … `<!-- @site-url:close -->` and uses
@@ -190,6 +191,7 @@ export default defineConfig(({ mode }) => {
           copy: '{file}',
         },
       }),
+      precompressPlugin(),
       // Must stay last so it sees the final emitted chunks. Release name
       // defaults to the current git commit SHA; the plugin injects the same
       // release into the SDK at runtime, tying events to their sourcemaps.

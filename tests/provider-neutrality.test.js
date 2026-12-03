@@ -213,6 +213,7 @@ const RULES = [
             'frontend/utils/getips/ipchecking4.js': 'an IP probe: its public endpoint and provider name',
             'frontend/utils/getips/ipchecking6.js': 'an IP probe: its public endpoint and provider name',
             'frontend/utils/getips/ipchecking64.js': 'an IP probe: its public endpoint and provider name',
+            'server/preconnect.js': 'the page preconnects: the first IP probes\' origins',
             'frontend/data/ip-databases.js': 'the IP source list: the source display name',
             'frontend/components/IpInfos.vue': 'the IP cards: the probe display names',
             'frontend/utils/ip/asn-profile-view.js': 'the ASN Profile view: the reputation source name',
