@@ -3,7 +3,8 @@
 // common/locale-registry.js. This spec reads the file as text and holds those
 // three inline copies to the registry, so a typo or a half-done sync fails here
 // instead of shipping. It also runs the boot language pick and vite.config.js's
-// locale preload script, both ?hl= → stored → browser → en.
+// locale preload script, both ?hl= → stored → browser → en, the latter held to
+// the packs locales/i18n.js awaits before mount (bootLocales).
 //
 // Full locales must be covered; beta ones may skip the boot copy by design
 // (docs/I18N-PLAN.md) — they resolve to a neighbour or to English at boot.
@@ -19,6 +20,17 @@ import {
     toHtmlLang,
     matchLocale,
 } from '../common/locale-registry.js';
+
+// locales/i18n.js picks its language at import, reading window / localStorage /
+// navigator; minimal stubs let it load under Node (no Vite glob, so no packs).
+let i18nModule = null;
+const loadI18n = async () => {
+    if (i18nModule) return i18nModule;
+    globalThis.window ??= { location: { search: '' } };
+    globalThis.localStorage ??= { getItem: () => null };
+    i18nModule = await import('../frontend/locales/i18n.js');
+    return i18nModule;
+};
 
 const indexUrl = new URL('../index.html', import.meta.url);
 const html = fs.readFileSync(indexUrl, 'utf8');
@@ -243,38 +255,82 @@ describe('index.html pickLang — ?hl= first', () => {
     });
 });
 
-describe('vite.config.js locale preload — same pick as i18n.js', () => {
+describe('vite.config.js locale preload — same packs as i18n.js', () => {
     // The plugin's inline script is a template in vite.config.js; it is built
     // here with fake chunks and run against stubs, returning the preloaded packs.
     const source = fs.readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
-    const open = 'const preloadScript = (chunks) => `';
+    const open = 'const preloadScript = (chunks, fullCodes) => `';
     const start = source.indexOf(open);
     assert.notEqual(start, -1, 'vite.config.js no longer declares preloadScript');
     const body = source.slice(start + open.length, source.indexOf('`;', start));
-    const build = new Function('chunks', 'PREFS_STORAGE_KEY', `return \`${body}\`;`);
+    const build = new Function('chunks', 'fullCodes', 'PREFS_STORAGE_KEY', `return \`${body}\`;`);
     const chunks = Object.fromEntries(LOCALE_CODES.map((code) => [code, `/${code}.js`]));
     const KEY = 'prefs-key';
 
-    const preloads = ({ search = '', stored, browser } = {}) => {
+    const preloads = ({ search = '', stored, browser, fullCodes = FULL_LOCALE_CODES } = {}) => {
         const links = [];
         const localStorage = { getItem: (key) => (key === KEY && stored ? JSON.stringify(stored) : null) };
         const document = { createElement: () => ({}), head: { appendChild: (link) => links.push(link.href) } };
-        new Function('location', 'localStorage', 'navigator', 'document', build(chunks, KEY))(
+        new Function('location', 'localStorage', 'navigator', 'document', build(chunks, fullCodes, KEY))(
             { search }, localStorage, { language: browser }, document);
         return links;
     };
 
     it('takes a matching ?hl= over the stored language', () => {
-        assert.deepEqual(preloads({ search: '?hl=zh-TW', stored: { lang: 'fr' } }), ['/zh-TW.js', '/zh.js', '/en.js']);
+        assert.deepEqual(preloads({ search: '?hl=zh-TW', stored: { lang: 'fr' } }), ['/zh-TW.js']);
     });
 
     it('ignores an ?hl= matching no pack', () => {
-        assert.deepEqual(preloads({ search: '?hl=xx', stored: { lang: 'fr' } }), ['/fr.js', '/en.js']);
+        assert.deepEqual(preloads({ search: '?hl=xx', stored: { lang: 'fr' } }), ['/fr.js']);
     });
 
     it('falls to the stored language, the browser, then en', () => {
-        assert.deepEqual(preloads({ stored: { lang: 'ru' }, browser: 'fr' }), ['/ru.js', '/en.js']);
-        assert.deepEqual(preloads({ stored: { lang: 'auto' }, browser: 'pt-PT' }), ['/pt-BR.js', '/en.js']);
+        assert.deepEqual(preloads({ stored: { lang: 'ru' }, browser: 'fr' }), ['/ru.js']);
+        assert.deepEqual(preloads({ stored: { lang: 'auto' }, browser: 'pt-PT' }), ['/pt-BR.js']);
         assert.deepEqual(preloads({}), ['/en.js']);
+    });
+
+    it('preloads a beta locale\'s whole fallback chain', () => {
+        const fullCodes = FULL_LOCALE_CODES.filter((code) => code !== 'zh-TW' && code !== 'fr');
+        assert.deepEqual(preloads({ search: '?hl=zh-TW', fullCodes }), ['/zh-TW.js', '/zh.js', '/en.js']);
+        assert.deepEqual(preloads({ search: '?hl=fr', fullCodes }), ['/fr.js', '/en.js']);
+    });
+
+    it('preloads exactly what bootLocales() awaits, full or beta', async () => {
+        const { bootLocales } = await loadI18n();
+        const fullSets = [FULL_LOCALE_CODES, [FALLBACK_LOCALE], []];
+        for (const fullCodes of fullSets) {
+            for (const code of LOCALE_CODES) {
+                assert.deepEqual(preloads({ search: `?hl=${code}`, fullCodes }),
+                    bootLocales(code, fullCodes).map((c) => `/${c}.js`),
+                    `vite.config.js preloadScript and locales/i18n.js bootLocales disagree on ${code} `
+                    + `(full: [${fullCodes}]) — sync the two`);
+            }
+        }
+    });
+});
+
+describe('locales/i18n.js bootLocales — what mount awaits', () => {
+    it('a full locale awaits only its own pack', async () => {
+        const { bootLocales } = await loadI18n();
+        assert.deepEqual(bootLocales('zh-TW', ['en', 'zh', 'zh-TW']), ['zh-TW']);
+        assert.deepEqual(bootLocales('fr', ['en', 'fr']), ['fr']);
+    });
+
+    it('en awaits only en', async () => {
+        const { bootLocales } = await loadI18n();
+        assert.deepEqual(bootLocales('en'), ['en']);
+        assert.deepEqual(bootLocales('en', ['en']), ['en']);
+    });
+
+    it('a beta locale awaits its whole fallback chain', async () => {
+        const { bootLocales } = await loadI18n();
+        assert.deepEqual(bootLocales('zh-TW', ['en']), ['zh-TW', 'zh', 'en']);
+        assert.deepEqual(bootLocales('pt-BR', ['en']), ['pt-BR', 'en']);
+    });
+
+    it('every registered full locale awaits only itself by default', async () => {
+        const { bootLocales } = await loadI18n();
+        for (const code of FULL_LOCALE_CODES) assert.deepEqual(bootLocales(code), [code]);
     });
 });

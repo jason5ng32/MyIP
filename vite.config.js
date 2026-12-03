@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { CodeInspectorPlugin } from 'code-inspector-plugin';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { PREFS_STORAGE_KEY } from './frontend/data/default-preferences.js';
-import { LOCALE_CODES } from './common/locale-registry.js';
+import { LOCALE_CODES, FULL_LOCALE_CODES } from './common/locale-registry.js';
 import { stripPack } from './common/locale-pack.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
 
@@ -53,14 +53,15 @@ const localeStripPlugin = () => ({
 // locale-pack chunks in the bundle and injects a small head script that
 // picks the language exactly like locales/i18n.js (?hl= → stored prefs →
 // browser language → en; tests/index-html-i18n.test.js runs it) and appends a
-// <link rel="modulepreload"> for every pack on its fallback chain — the
-// same set mount awaits — while the HTML is still streaming; the
-// packs then download in parallel with the main bundle. A wrong pick only
-// wastes one preload; the real import decides. Dev serves no bundle, so
-// nothing is injected there.
+// <link rel="modulepreload"> for the packs mount awaits (bootLocales():
+// a full locale's own pack, a beta locale's whole fallback chain) while the
+// HTML is still streaming; the packs then download in parallel with the main
+// bundle. A wrong pick only wastes one preload; the real import decides. Dev
+// serves no bundle, so nothing is injected there.
 const localePreloadPlugin = () => {
-  const preloadScript = (chunks) => `(function () {
+  const preloadScript = (chunks, fullCodes) => `(function () {
   var chunks = ${JSON.stringify(chunks)};
+  var full = ${JSON.stringify(fullCodes)};
   // Mirrors matchLocale() in common/locale-registry.js.
   var match = function (tag) {
     var wanted = String(tag || '').toLowerCase();
@@ -81,11 +82,14 @@ const localePreloadPlugin = () => {
     } catch (e) { /* malformed entry — fall through to the default pick */ }
   }
   if (!lang) lang = match(navigator.language) || 'en';
-  // Same chain as fallbackChain(): variant, base, en.
+  // Same packs as bootLocales(): a full locale alone, else the fallback
+  // chain (variant, base, en).
   var chain = [lang];
-  var base = lang.split('-')[0];
-  if (base !== lang && chunks[base]) chain.push(base);
-  if (chain.indexOf('en') === -1) chain.push('en');
+  if (full.indexOf(lang) === -1) {
+    var base = lang.split('-')[0];
+    if (base !== lang && chunks[base]) chain.push(base);
+    if (chain.indexOf('en') === -1) chain.push('en');
+  }
   chain.forEach(function (l) {
     if (!chunks[l]) return;
     var link = document.createElement('link');
@@ -117,7 +121,11 @@ const localePreloadPlugin = () => {
         if (Object.keys(ordered).length === 0) return html;
         return {
           html,
-          tags: [{ tag: 'script', children: preloadScript(ordered), injectTo: 'head' }],
+          tags: [{
+            tag: 'script',
+            children: preloadScript(ordered, FULL_LOCALE_CODES.filter((code) => ordered[code])),
+            injectTo: 'head',
+          }],
         };
       },
     },

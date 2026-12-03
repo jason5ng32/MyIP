@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n';
 import { PREFS_STORAGE_KEY } from '../data/default-preferences.js';
 import {
   LOCALE_CODES,
+  FULL_LOCALE_CODES,
   FALLBACK_LOCALE,
   fallbackChain,
   matchLocale,
@@ -97,14 +98,27 @@ async function loadOne(locale) {
   loaded.add(locale);
 }
 
-// Load the active locale's whole fallback chain — vue-i18n can only fall back
-// to messages that are actually in the instance. Awaited in main.js before
-// mount so the first render is already translated; the loads run in parallel.
-// allSettled: one unreachable pack leaves the UI partly translated, never blank.
-export async function loadActiveLocaleMessages() {
+// The packs the first render waits on: a full locale's own pack covers every
+// key, so its fallbacks load after mount; a beta locale needs its whole chain.
+// vite.config.js's preload script repeats this (tests/index-html-i18n.test.js).
+export const bootLocales = (code, fullCodes = FULL_LOCALE_CODES) =>
+  (fullCodes.includes(code) ? [code] : fallbackChain(code));
+
+// The rest of the active locale's fallback chain — vue-i18n can only fall back
+// to messages that are actually in the instance. Called after mount.
+export const loadFallbackLocaleMessages = async () => {
   await Promise.allSettled(fallbackChain(activeLocale).map((code) => loadOne(code)));
+};
+
+// Awaited in main.js before mount so the first render is already translated;
+// the loads run in parallel. allSettled: one unreachable pack leaves the UI
+// partly translated, never blank — and if the active pack itself failed, the
+// rest of its chain is awaited too.
+export const loadActiveLocaleMessages = async () => {
+  await Promise.allSettled(bootLocales(activeLocale).map((code) => loadOne(code)));
+  if (!loaded.has(activeLocale)) await loadFallbackLocaleMessages();
   updateMeta();
-}
+};
 
 // Update meta tags (depends on messages, so call after loadActiveLocaleMessages).
 function updateMeta() {
