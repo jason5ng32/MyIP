@@ -100,23 +100,40 @@ async function loadOne(locale) {
 
 // The packs the first render waits on: a full locale's own pack covers every
 // key, so its fallbacks load after mount; a beta locale needs its whole chain.
+const bootPacks = (code, fullCodes, chain) => (fullCodes.includes(code) ? [code] : chain);
+
 // vite.config.js's preload script repeats this (tests/index-html-i18n.test.js).
 export const bootLocales = (code, fullCodes = FULL_LOCALE_CODES) =>
-  (fullCodes.includes(code) ? [code] : fallbackChain(code));
+  bootPacks(code, fullCodes, fallbackChain(code));
+
+// Loads the packs of `chain` not loaded yet, in parallel. allSettled: one
+// unreachable pack leaves the UI partly translated, never blank.
+export const loadChainPacks = async ({ chain, loadOne, isLoaded }) => {
+  await Promise.allSettled(chain.filter((code) => !isLoaded(code)).map((code) => loadOne(code)));
+};
+
+// Loads the boot packs of `active` (its fallback `chain` starts with it); if
+// its own pack is still missing after that, the rest of the chain too.
+export const loadBootPacks = async ({ active, fullCodes, chain, loadOne, isLoaded }) => {
+  await loadChainPacks({ chain: bootPacks(active, fullCodes, chain), loadOne, isLoaded });
+  if (!isLoaded(active)) await loadChainPacks({ chain, loadOne, isLoaded });
+};
+
+const packLoading = () => ({
+  chain: fallbackChain(activeLocale),
+  loadOne,
+  isLoaded: (code) => loaded.has(code),
+});
 
 // The rest of the active locale's fallback chain — vue-i18n can only fall back
 // to messages that are actually in the instance. Called after mount.
 export const loadFallbackLocaleMessages = async () => {
-  await Promise.allSettled(fallbackChain(activeLocale).map((code) => loadOne(code)));
+  await loadChainPacks(packLoading());
 };
 
-// Awaited in main.js before mount so the first render is already translated;
-// the loads run in parallel. allSettled: one unreachable pack leaves the UI
-// partly translated, never blank — and if the active pack itself failed, the
-// rest of its chain is awaited too.
+// Awaited in main.js before mount so the first render is already translated.
 export const loadActiveLocaleMessages = async () => {
-  await Promise.allSettled(bootLocales(activeLocale).map((code) => loadOne(code)));
-  if (!loaded.has(activeLocale)) await loadFallbackLocaleMessages();
+  await loadBootPacks({ ...packLoading(), active: activeLocale, fullCodes: FULL_LOCALE_CODES });
   updateMeta();
 };
 

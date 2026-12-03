@@ -4,7 +4,8 @@
 // three inline copies to the registry, so a typo or a half-done sync fails here
 // instead of shipping. It also runs the boot language pick and vite.config.js's
 // locale preload script, both ?hl= → stored → browser → en, the latter held to
-// the packs locales/i18n.js awaits before mount (bootLocales).
+// the packs locales/i18n.js awaits before mount (bootLocales), and drives
+// i18n.js's pack loading (before and after mount) with a fake loader.
 //
 // Full locales must be covered; beta ones may skip the boot copy by design
 // (docs/I18N-PLAN.md) — they resolve to a neighbour or to English at boot.
@@ -332,5 +333,56 @@ describe('locales/i18n.js bootLocales — what mount awaits', () => {
     it('every registered full locale awaits only itself by default', async () => {
         const { bootLocales } = await loadI18n();
         for (const code of FULL_LOCALE_CODES) assert.deepEqual(bootLocales(code), [code]);
+    });
+});
+
+describe('locales/i18n.js loadBootPacks / loadChainPacks — what loads when', () => {
+    const CHAIN = ['zh-TW', 'zh', 'en'];
+
+    // A fake pack loader: records each request, fails the `failing` codes.
+    const fakePacks = ({ failing = [], preloaded = [] } = {}) => {
+        const loaded = new Set(preloaded);
+        const calls = [];
+        const loadOne = async (code) => {
+            calls.push(code);
+            await Promise.resolve();
+            if (failing.includes(code)) throw new Error(`pack ${code} unreachable`);
+            loaded.add(code);
+        };
+        return { calls, loaded, loadOne, isLoaded: (code) => loaded.has(code) };
+    };
+
+    it('a full locale whose pack loads waits for nothing else', async () => {
+        const { loadBootPacks } = await loadI18n();
+        const packs = fakePacks();
+        await loadBootPacks({ active: 'zh-TW', fullCodes: ['en', 'zh', 'zh-TW'], chain: CHAIN, ...packs });
+        assert.deepEqual(packs.calls, ['zh-TW']);
+        assert.deepEqual([...packs.loaded], ['zh-TW']);
+    });
+
+    it('a full locale whose pack fails waits for its whole chain', async () => {
+        const { loadBootPacks } = await loadI18n();
+        const packs = fakePacks({ failing: ['zh-TW'] });
+        await loadBootPacks({ active: 'zh-TW', fullCodes: ['en', 'zh', 'zh-TW'], chain: CHAIN, ...packs });
+        assert.deepEqual(packs.calls, ['zh-TW', 'zh-TW', 'zh', 'en']);
+        assert.deepEqual([...packs.loaded].sort(), ['en', 'zh']);
+    });
+
+    it('a beta locale waits for its whole chain, each pack once', async () => {
+        const { loadBootPacks } = await loadI18n();
+        const packs = fakePacks();
+        await loadBootPacks({ active: 'zh-TW', fullCodes: ['en'], chain: CHAIN, ...packs });
+        assert.deepEqual(packs.calls, CHAIN);
+        assert.deepEqual([...packs.loaded].sort(), ['en', 'zh', 'zh-TW']);
+    });
+
+    it('loadChainPacks fills in the rest of the chain, never a loaded pack', async () => {
+        const { loadChainPacks } = await loadI18n();
+        const packs = fakePacks({ preloaded: ['zh-TW'] });
+        await loadChainPacks({ chain: CHAIN, ...packs });
+        assert.deepEqual(packs.calls, ['zh', 'en']);
+        await loadChainPacks({ chain: CHAIN, ...packs });
+        assert.deepEqual(packs.calls, ['zh', 'en']);
+        assert.deepEqual([...packs.loaded].sort(), ['en', 'zh', 'zh-TW']);
     });
 });
