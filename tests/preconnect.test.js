@@ -6,8 +6,22 @@ import { describe, it } from 'node:test';
 import fs from 'node:fs';
 import { PRECONNECT_LINK, PRECONNECT_ORIGINS } from '../server/preconnect.js';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')
-    .replace(/<!--[\s\S]*?-->/g, '');
+// index.html's text outside `<!-- … -->` comments.
+const withoutComments = (text) => {
+    const parts = [];
+    let at = 0;
+    while (at < text.length) {
+        const open = text.indexOf('<!--', at);
+        if (open === -1) break;
+        parts.push(text.slice(at, open));
+        const close = text.indexOf('-->', open + 4);
+        at = close === -1 ? text.length : close + 3;
+    }
+    if (at < text.length) parts.push(text.slice(at));
+    return parts.join('');
+};
+
+const html = withoutComments(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 const head = html.slice(0, html.indexOf('</head>'));
 
 const preconnects = [...head.matchAll(/<link\b[^>]*\brel="preconnect"[^>]*>/gi)].map(([tag]) => tag);
