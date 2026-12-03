@@ -47,6 +47,31 @@ export const assetPathOf = (requestPath) => {
     return rel;
 };
 
+// The response headers a variant may carry before its body starts: ours,
+// the static layer's and send's.
+const VARIANT_HEADERS = ['Cache-Control', 'Vary', 'Content-Encoding', 'Content-Type',
+    'ETag', 'Last-Modified', 'Content-Length', 'Accept-Ranges'];
+
+// `VARIANT_HEADERS` as `res` holds them now.
+export const snapshotHeaders = (res) =>
+    new Map(VARIANT_HEADERS.map((name) => [name, res.getHeader(name)]));
+
+// The `res.sendFile` callback: a failure after the headers went out ends the
+// response; one before restores the headers from `saved` and hands the
+// request on, so the static layer answers it from scratch.
+export const onVariantSent = (res, next, saved) => (error) => {
+    if (!error) return;
+    if (res.headersSent) {
+        res.destroy();
+        return;
+    }
+    for (const [name, value] of saved) {
+        if (value === undefined) res.removeHeader(name);
+        else res.setHeader(name, value);
+    }
+    next();
+};
+
 // Middleware over `<root>/assets`; `setHeaders(res, filePath)` is the static
 // layer's, called with the uncompressed file's path.
 export const precompressedAssets = ({ root, setHeaders }) => {
@@ -69,6 +94,7 @@ export const precompressedAssets = ({ root, setHeaders }) => {
         if (!coding) return next();
 
         const filePath = path.join(assetsDir, ...rel.split('/'));
+        const saved = snapshotHeaders(res);
         setHeaders(res, filePath);
         res.vary('Accept-Encoding');
         res.type(path.extname(rel));
@@ -77,12 +103,6 @@ export const precompressedAssets = ({ root, setHeaders }) => {
             root: assetsDir,
             acceptRanges: false,
             cacheControl: false,
-        }, (error) => {
-            if (!error || res.headersSent) return;
-            // Gone since startup: let the static layer answer uncompressed.
-            res.removeHeader('Content-Encoding');
-            res.removeHeader('Content-Type');
-            next();
-        });
+        }, onVariantSent(res, next, saved));
     };
 };

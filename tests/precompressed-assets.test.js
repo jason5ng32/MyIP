@@ -10,7 +10,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import express from 'express';
-import { assetPathOf, indexPrecompressed, precompressedAssets } from '../server/precompressed-assets.js';
+import {
+    assetPathOf, indexPrecompressed, onVariantSent, precompressedAssets, snapshotHeaders,
+} from '../server/precompressed-assets.js';
 import { createStaticHeaders } from '../server/static-headers.js';
 import { PRECONNECT_LINK } from '../server/preconnect.js';
 
@@ -43,6 +45,8 @@ before(async () => {
     writeFileSync(path.join(assets, 'sub', 'style.css'), CSS);
     writeFileSync(path.join(assets, 'sub', 'style.css.gz'), zlib.gzipSync(CSS));
     writeFileSync(path.join(assets, 'plain.js'), JS);
+    writeFileSync(path.join(assets, 'gone.js'), JS);
+    writeFileSync(path.join(assets, 'gone.js.br'), zlib.brotliCompressSync(JS));
     writeFileSync(path.join(assets, 'logo.svg.br'), 'not indexed');
     writeFileSync(path.join(root, 'secret.js.br'), 'outside assets');
     writeFileSync(path.join(root, 'index.html'), '<!doctype html><title>t</title>');
@@ -65,7 +69,7 @@ after(async () => {
 describe('indexPrecompressed', () => {
     it('lists only variants of precompressible files', () => {
         assert.deepEqual([...indexPrecompressed(path.join(root, 'assets'))].sort(),
-            ['app.js.br', 'app.js.gz', 'sub/style.css.gz']);
+            ['app.js.br', 'app.js.gz', 'gone.js.br', 'sub/style.css.gz']);
     });
 
     it('is empty for a missing directory', () => {
@@ -181,6 +185,66 @@ describe('precompressedAssets', () => {
         assert.equal(res.headers['content-encoding'], undefined);
         assert.match(res.headers['content-type'], /javascript/);
         assert.equal(res.body.toString(), JS);
+        assert.equal(res.headers['cache-control'], IMMUTABLE);
+        assert.equal(res.headers.vary, 'Accept-Encoding');
+    });
+
+    it('answers a clean 404 when the variant and the file are both gone', async () => {
+        rmSync(path.join(root, 'assets', 'gone.js.br'));
+        rmSync(path.join(root, 'assets', 'gone.js'));
+        const res = await request('/assets/gone.js', { headers: { 'accept-encoding': 'br' } });
+        assert.equal(res.status, 404);
+        assert.doesNotMatch(res.headers['cache-control'] ?? '', /immutable/);
+        assert.equal(res.headers['content-encoding'], undefined);
+        assert.equal(res.headers.vary, undefined);
+    });
+});
+
+describe('onVariantSent', () => {
+    // A response stub holding headers in a Map.
+    const fakeRes = (headers = {}, headersSent = false) => {
+        const map = new Map(Object.entries(headers));
+        return {
+            headersSent,
+            destroyed: false,
+            getHeader: (name) => map.get(name),
+            setHeader: (name, value) => map.set(name, value),
+            removeHeader: (name) => map.delete(name),
+            destroy() { this.destroyed = true; },
+            headers: map,
+        };
+    };
+
+    it('does nothing once the variant is sent', () => {
+        const res = fakeRes({ 'Content-Encoding': 'br' });
+        let nexts = 0;
+        onVariantSent(res, () => { nexts += 1; }, new Map())(undefined);
+        assert.equal(nexts, 0);
+        assert.equal(res.destroyed, false);
+        assert.equal(res.headers.get('Content-Encoding'), 'br');
+    });
+
+    it('ends the response on a failure after the headers went out', () => {
+        const res = fakeRes({}, true);
+        let nexts = 0;
+        onVariantSent(res, () => { nexts += 1; }, new Map())(new Error('read failed'));
+        assert.equal(res.destroyed, true);
+        assert.equal(nexts, 0);
+    });
+
+    it('restores the headers held on entry and hands the request on', () => {
+        const res = fakeRes({ Vary: 'Origin' });
+        const saved = snapshotHeaders(res);
+        for (const [name, value] of [['Cache-Control', IMMUTABLE], ['Vary', 'Origin, Accept-Encoding'],
+            ['Content-Encoding', 'br'], ['Content-Type', 'text/javascript'], ['ETag', 'W/"1"'],
+            ['Last-Modified', 'now'], ['Content-Length', '10'], ['Accept-Ranges', 'bytes']]) {
+            res.setHeader(name, value);
+        }
+        let nexts = 0;
+        onVariantSent(res, () => { nexts += 1; }, saved)(Object.assign(new Error('gone'), { status: 404 }));
+        assert.equal(nexts, 1);
+        assert.equal(res.destroyed, false);
+        assert.deepEqual([...res.headers], [['Vary', 'Origin']]);
     });
 });
 
