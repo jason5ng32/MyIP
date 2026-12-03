@@ -8,36 +8,6 @@ import { LOCALE_CODES } from './common/locale-registry.js';
 import { stripPack } from './common/locale-pack.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
 
-const nodeModuleChunkGroups = {
-  vendor: ['vue', 'vue-router', 'vue-i18n'],
-  chart: ['chart.js'],
-  speedtest: ['@cloudflare/speedtest'],
-  'browser-detect': ['@thumbmarkjs/thumbmarkjs', 'ua-parser-js'],
-};
-
-const sourceChunkGroups = {
-  'utils-getips': [
-    '/frontend/utils/getips/index',
-    '/frontend/utils/ip/valid-ip',
-    '/frontend/utils/ip/transform-ip-data'
-  ],
-  'utils-auth': [
-    '/frontend/utils/authenticated-fetch'
-  ]
-};
-
-function isNodePackage(normalizedId, packageName) {
-  const nodeModulesPath = '/node_modules/';
-  const nodeModulesIndex = normalizedId.lastIndexOf(nodeModulesPath);
-
-  if (nodeModulesIndex === -1) {
-    return false;
-  }
-
-  const packagePath = normalizedId.slice(nodeModulesIndex + nodeModulesPath.length);
-  return packagePath === packageName || packagePath.startsWith(`${packageName}/`);
-}
-
 // `index.html` contains a small conditional block delimited by
 // `<!-- @site-url:open -->` … `<!-- @site-url:close -->` and uses
 // `__SITE_URL__` as the placeholder for an absolute origin.
@@ -154,24 +124,6 @@ const localePreloadPlugin = () => {
   };
 };
 
-function manualChunks(id) {
-  const normalizedId = id.replaceAll('\\', '/');
-
-  for (const [chunkName, packages] of Object.entries(nodeModuleChunkGroups)) {
-    if (packages.some((packageName) => isNodePackage(normalizedId, packageName))) {
-      return chunkName;
-    }
-  }
-
-  for (const [chunkName, modules] of Object.entries(sourceChunkGroups)) {
-    if (modules.some((moduleName) => normalizedId.includes(moduleName))) {
-      return chunkName;
-    }
-  }
-
-  return undefined;
-}
-
 export default defineConfig(({ mode }) => {
   // Empty prefix: load every .env key for the config itself (the client still
   // only sees VITE_*); real environment variables win over .env.
@@ -246,25 +198,16 @@ export default defineConfig(({ mode }) => {
           defaultHandler(warning);
         },
         output: {
-          manualChunks,
           assetFileNames: (assetInfo) => {
             if (assetInfo.fileName && (assetInfo.fileName.endsWith('.woff') || assetInfo.fileName.endsWith('.woff2'))) {
               return 'fonts/[name][extname]';
             }
             return 'assets/[name]-[hash][extname]';
           },
-          chunkFileNames: (chunkInfo) => {
-            const prefix = chunkInfo.name.startsWith('utils-') ? 'utils/' : '';
-            return `assets/${prefix}[name].[hash].js`;
-          }
+          chunkFileNames: 'assets/[name].[hash].js',
         }
       },
       chunkSizeWarningLimit: 1000,
-      splitChunks: {
-        chunks: 'all',
-        minSize: 20000,
-        maxSize: 500000,
-      }
     },
     server: {
       host: '0.0.0.0',
