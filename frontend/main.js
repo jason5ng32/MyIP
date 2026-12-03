@@ -51,9 +51,9 @@ window.addEventListener('vite:preloadError', () => {
     window.location.reload();
 });
 
-// The flag icon JSON is hundreds of KB — loaded after mount (see the mount
-// chain below) so it doesn't compete for boot bandwidth.
-const loadFlagIcons = () => import('@iconify-json/circle-flags/icons.json')
+// The flag icons (country codes only, vite.config.js) load after mount (see
+// the mount chain below) so they don't compete for boot bandwidth.
+const loadFlagIcons = () => import('virtual:flag-icons')
     .then((mod) => { if (mod?.default) addCollection(mod.default); })
     .catch(() => { /* non-fatal: flag icons degrade gracefully */ });
 

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
@@ -7,6 +9,7 @@ import { PREFS_STORAGE_KEY } from './frontend/data/default-preferences.js';
 import { LOCALE_CODES, FULL_LOCALE_CODES } from './common/locale-registry.js';
 import { stripPack } from './common/locale-pack.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
+import { subsetFlagIcons } from './common/flag-icon-subset.js';
 
 // `index.html` contains a small conditional block delimited by
 // `<!-- @site-url:open -->` … `<!-- @site-url:close -->` and uses
@@ -132,6 +135,24 @@ const localePreloadPlugin = () => {
   };
 };
 
+// Serves `virtual:flag-icons`: the circle-flags collection trimmed to the
+// icons the app renders (common/flag-icon-subset.js), instead of all of it.
+const flagIconsPlugin = () => {
+  const id = 'virtual:flag-icons';
+  const resolvedId = '\0' + id;
+  const sourcePath = createRequire(import.meta.url).resolve('@iconify-json/circle-flags/icons.json');
+  return {
+    name: 'flag-icons-subset',
+    resolveId: (source) => (source === id ? resolvedId : null),
+    load(loadId) {
+      if (loadId !== resolvedId) return null;
+      this.addWatchFile(sourcePath);
+      const subset = subsetFlagIcons(JSON.parse(readFileSync(sourcePath, 'utf8')));
+      return `export default ${JSON.stringify(subset)};`;
+    },
+  };
+};
+
 export default defineConfig(({ mode }) => {
   // Empty prefix: load every .env key for the config itself (the client still
   // only sees VITE_*); real environment variables win over .env.
@@ -161,6 +182,7 @@ export default defineConfig(({ mode }) => {
       siteUrlHtmlPlugin(env.VITE_SITE_URL),
       localeStripPlugin(),
       localePreloadPlugin(),
+      flagIconsPlugin(),
       CodeInspectorPlugin({
         bundler: 'vite',
         hideDomPathAttr: true,

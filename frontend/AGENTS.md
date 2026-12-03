@@ -347,6 +347,7 @@ Every "business state → color" mapping goes through `use-status-tone.js`
 - **Status card** — `keyboard-shortcut-card` (J/K target) `jn-card` (shadow /
   border / outline) + hover lift (IPCard).
 - **Flag** — always `<Icon :icon="'circle-flags:' + code.toLowerCase()" />`.
+  Only two-letter codes and `FLAG_ICON_EXTRAS` ship (`common/flag-icon-subset.js`).
 - **Dates & times** — via `utils/time-utils.js` + the vue-i18n locale; no
   hand-rolled `Intl` / `toLocaleDateString` without a why-comment.
 - **Fit-to-width tokens** — IP / MAC strings in `<FitText>` (`HERO_TIERS` /
