@@ -76,7 +76,8 @@ use npm / yarn — they'd produce a competing lockfile.
 ├── backend-server.js            ← Express app (default port 11966)
 ├── sentry-instrument.js         ← backend Sentry bootstrap via `node --import`;
 │                                  no-op without SENTRY_DSN_BACKEND
-├── frontend-server.js           ← static server for `pnpm start` (+ SPA fallback)
+├── frontend-server.js           ← static server for `pnpm start` (+ SPA fallback,
+│                                  the build's precompressed assets)
 ├── ecosystem.config.cjs         ← pm2 definitions (carries the `--import` flag)
 ├── index.html                   ← Vite entry
 ├── vite.config.js / jsconfig.json (alias @ → frontend/) / package.json

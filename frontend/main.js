@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia';
 import { useMainStore } from './store';
 import App from './App.vue'
-import i18n, { loadActiveLocaleMessages } from './locales/i18n';
+import i18n, { loadActiveLocaleMessages, loadFallbackLocaleMessages } from './locales/i18n';
 import router from './router';
 import { analytics, startAnalytics } from './utils/analytics';
 import { getTimezoneInfo } from './utils/time-utils';
@@ -51,9 +51,9 @@ window.addEventListener('vite:preloadError', () => {
     window.location.reload();
 });
 
-// The flag icon JSON is hundreds of KB — loaded after mount (see the mount
-// chain below) so it doesn't compete for boot bandwidth.
-const loadFlagIcons = () => import('@iconify-json/circle-flags/icons.json')
+// The flag icons (country codes only, vite.config.js) load after mount (see
+// the mount chain below) so they don't compete for boot bandwidth.
+const loadFlagIcons = () => import('virtual:flag-icons')
     .then((mod) => { if (mod?.default) addCollection(mod.default); })
     .catch(() => { /* non-fatal: flag icons degrade gracefully */ });
 
@@ -157,6 +157,10 @@ Promise.all([
 }).finally(() => {
     loadFlagIcons(); // deferred boot-bandwidth work, app is on screen now
     loadSentry();
+    // A full locale mounts on its own pack; its fallback packs follow once
+    // the browser is idle, behind the first API requests.
+    const idle = window.requestIdleCallback?.bind(window) ?? ((fn) => setTimeout(fn, 2000));
+    idle(() => loadFallbackLocaleMessages(), { timeout: 5000 });
     // Inject gtag.js after the first mounted frame paints (or immediately in a
     // background tab where rAF is throttled) and flush queued boot events.
     if (document.visibilityState === 'hidden') {

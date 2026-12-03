@@ -4,7 +4,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import logger from './server/logger.js';
-import { isEdgeCacheableQuery } from './server/edge-cache-query.js';
+import { createStaticHeaders } from './server/static-headers.js';
+import { precompressedAssets } from './server/precompressed-assets.js';
+import { PRECONNECT_LINK } from './server/preconnect.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
 
 const frontendApp = express();
@@ -32,50 +34,14 @@ if (firebaseAuthTarget) {
   logger.info(`🛡️ Firebase Auth handler proxied: ${FIREBASE_AUTH_PROXY_PATH}/* → ${firebaseAuthTarget}`);
 }
 
-// Set static file directory.
-// Cache-Control is set per-asset class so the static layer behaves well
-// even when no CDN sits in front of it (CF in production sets its own
-// Browser TTL on top of these, so the longer values are upper bounds):
-//   - dist/assets/**       Vite-hashed JS/CSS/images — content-addressed → 1y immutable
-//   - dist/fonts/**        non-hashed but essentially never change → 1y immutable
-//   - favicons/**          connectivity-target icons → 30d; not hashed,
-//                          but a changed icon ships under a new member id
-//                          (= new filename), so long caching is safe
-//   - non-hashed images    favicon / logos / achievements / … → 7d
-//                          (any depth; not content-hashed, so changing one
-//                          of these images requires renaming the file)
-//   - HTML + manifest +    24h at the edge (s-maxage), zero in browsers — the
-//     SEO surfaces         build's postbuild purge evicts them on deploy, so
-//                          the TTL only caps drift between deploys and no
-//                          browser copy outlives a purge; manifest references
-//                          only stable /logos/* paths, so a stale copy never
-//                          points at dead assets; under a query the purge
-//                          misses (anything but a lone `hl`) they are
-//                          no-store (server/edge-cache-query.js)
-//   - everything else      (ads.txt, …) → 1h
+// Static layer. Headers per asset class (Cache-Control, Vary, the preconnect
+// Link): server/static-headers.js. JS / CSS under /assets/ go out as the
+// build's brotli / gzip variants when the client accepts one
+// (server/precompressed-assets.js), else uncompressed from express.static.
 const distDir = path.join(__dirname, './dist');
+const setStaticHeaders = createStaticHeaders(distDir);
 
-// Root-level SEO / AI-engine surfaces
-const SEO_SURFACES = new Set(['llms.txt', 'llms-full.txt', 'sitemap.xml', 'robots.txt']);
-
-function setStaticHeaders(res, filePath) {
-  const rel = path.relative(distDir, filePath).replaceAll(path.sep, '/');
-
-  if (rel.startsWith('assets/') || rel.startsWith('fonts/')) {
-    res.setHeader('Cache-Control', `public, max-age=${24 * 60 * 60 * 365}, immutable`);
-  } else if (rel.startsWith('favicons/')) {
-    res.setHeader('Cache-Control', `public, max-age=${30 * 24 * 60 * 60}`);
-  } else if (/\.(png|jpg|jpeg|webp|svg|ico)$/i.test(rel)) {
-    res.setHeader('Cache-Control', `public, max-age=${7 * 24 * 60 * 60}`);
-  } else if (rel.endsWith('.html') || rel === 'manifest.webmanifest' || SEO_SURFACES.has(rel)) {
-    res.setHeader('Cache-Control', isEdgeCacheableQuery(res.req.query)
-      ? `public, max-age=0, s-maxage=${24 * 60 * 60}, must-revalidate`
-      : 'no-store, no-cache, must-revalidate');
-  } else {
-    res.setHeader('Cache-Control', `public, max-age=${60 * 60}`);
-  }
-}
-
+frontendApp.use(precompressedAssets({ root: distDir, setHeaders: setStaticHeaders }));
 frontendApp.use(express.static(distDir, { setHeaders: setStaticHeaders }));
 
 // SPA history fallback. The app uses HTML5 history routing (e.g. /tools/whois),
@@ -97,6 +63,7 @@ frontendApp.use((req, res, next) => {
   if (req.method !== 'GET' || !req.accepts('html')) return next();
   if (req.path.split('/').pop().includes('.')) return next();
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader('Link', PRECONNECT_LINK);
   res.sendFile(path.join(distDir, 'index.html'));
 });
 
