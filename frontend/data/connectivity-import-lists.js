@@ -515,6 +515,7 @@ export const IMPORT_LISTS = [
             { id: 'homebrew', name: 'Homebrew', url: 'https://brew.sh/favicon.ico' },
             { id: 'jetbrains', name: 'JetBrains', url: 'https://www.jetbrains.com/favicon.ico' },
             { id: 'vscode-marketplace', name: 'VS Code Marketplace', url: 'https://marketplace.visualstudio.com/favicon.ico', iconDomain: 'code.visualstudio.com' },
+            { id: 'stackblitz', name: 'StackBlitz', url: 'https://stackblitz.com/favicon.ico' },
         ],
     },
     {
