@@ -15,7 +15,7 @@
 //                          (any depth; not content-hashed, so changing one
 //                          of these images requires renaming the file)
 //   - HTML + manifest +    24h at the edge (s-maxage), zero in browsers — the
-//     SEO surfaces         build's postbuild purge evicts them on deploy, so
+//     SEO surfaces         the deploy's purge step evicts them, so
 //                          the TTL only caps drift between deploys and no
 //                          browser copy outlives a purge; manifest references
 //                          only stable /logos/* paths, so a stale copy never
