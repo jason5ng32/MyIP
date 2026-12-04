@@ -90,6 +90,7 @@ export const STATUS_PROVIDERS = [
     // The Python Infrastructure page rolls up PyPI (pypi.org + files.pythonhosted.org),
     // python.org, docs and the download CDN as flat top-level groups — default selector fits.
     { id: 'pypi', name: 'PyPI', api: 'https://status.python.org', page: 'https://status.python.org' },
+    { id: 'shopify', name: 'Shopify', api: 'https://www.shopifystatus.com', page: 'https://www.shopifystatus.com' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
