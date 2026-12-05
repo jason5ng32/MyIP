@@ -1795,12 +1795,41 @@
   "ruletest": {
     "Title": "Rule Test",
     "Name": "Test",
-    "Note": "Rule test is used to determine if the proxy software's domain-based rules are set correctly. Before conducting the test, you need to refer to the card below and set different domain-based routing rules for the {n} different URLs of IPCheck.ing in your proxy software. Usually, the rule settings may use a format like: DOMAIN, ptest-3.ipcheck.ing, POLICY. The specific format may vary depending on the proxy software you are using.",
+    "Note": "Rule Test shows which exit each of {n} test hostnames actually leaves through. The {n} entries below are {n} different hostnames. For the most useful result, first give them different routes with per-domain rules in your software, then run the test. The setup guide has rules you can copy.",
     "StatusWait": "Awaiting Test",
     "StatusTesting": "Testing…",
     "StatusError": "Test Error",
     "Country": "Proxy region",
-    "RefreshAll": "Refresh All"
+    "Run": "Run test",
+    "RunAgain": "Run again",
+    "GuideToggle": "View setup guide",
+    "Progress": "{done} of {total} entries returned; the remaining {pending} are in progress.",
+    "Guide": {
+      "Formats": {
+        "rules": "Rule lines",
+        "yaml": "YAML list",
+        "json": "JSON",
+        "hosts": "Hostnames"
+      },
+      "Hints": {
+        "rules": "One rule per line, for software that reads a text rule list.",
+        "yaml": "The same rules as a YAML list, for software configured through a YAML file.",
+        "json": "The same rules as a JSON array, for software configured through a JSON file; field names may differ.",
+        "hosts": "One hostname per line, for software configured through a settings screen: add each one as a domain rule."
+      },
+      "Note": "Replace {placeholder} with your own route or policy names, and give different hostnames different routes. Exact syntax depends on your software.",
+      "Copy": "Copy"
+    },
+    "Summary": {
+      "Entries": "Entries tested",
+      "Answered": "Entries answered",
+      "Exits": "Distinct exits",
+      "Regions": "Distinct regions",
+      "Networks": "Distinct networks",
+      "IPv4": "Entries over IPv4",
+      "IPv6": "Entries over IPv6",
+      "SameExit": "Every entry that answered left through the same exit: either no per-domain rule took effect, or all rules point to the same route."
+    }
   },
   "Tooltips": {
     "RefreshIPCard": "Refresh IP Card",

@@ -1795,12 +1795,41 @@
   "ruletest": {
     "Title": "Test de règles",
     "Name": "Test",
-    "Note": "Le test de règles est utilisé pour déterminer si les paramètres de règles basées sur le nom de domaine de votre logiciel proxy sont corrects. Avant de procéder au test, veuillez vous référer à la carte ci-dessous et configurer des règles de redirection de domaine différentes pour les {n} URL différentes d'IPCheck.ing dans votre logiciel proxy. Généralement, les paramètres de règles peuvent utiliser un format comme : DOMAIN, ptest-3.ipcheck.ing, POLICY. Le format spécifique peut varier en fonction du logiciel proxy que vous utilisez.",
+    "Note": "Le test de règles montre par quelle sortie chacun des {n} noms d'hôte de test passe réellement. Les {n} entrées ci-dessous sont {n} noms d'hôte différents. Pour un résultat plus parlant, attribuez-leur d'abord des routes différentes avec des règles par domaine dans votre logiciel, puis lancez le test. Le guide de configuration contient des règles à copier.",
     "StatusWait": "En attente du test",
     "StatusTesting": "Test en cours…",
     "StatusError": "Erreur de test",
     "Country": "Région de proxy",
-    "RefreshAll": "Actualiser tout"
+    "Run": "Lancer le test",
+    "RunAgain": "Relancer",
+    "GuideToggle": "Voir le guide de configuration",
+    "Progress": "{done} entrées sur {total} ont répondu ; les {pending} restantes sont en cours.",
+    "Guide": {
+      "Formats": {
+        "rules": "Lignes de règles",
+        "yaml": "Liste YAML",
+        "json": "JSON",
+        "hosts": "Noms d'hôte"
+      },
+      "Hints": {
+        "rules": "Une règle par ligne, pour les logiciels qui lisent une liste de règles en texte.",
+        "yaml": "Les mêmes règles sous forme de liste YAML, pour les logiciels configurés par un fichier YAML.",
+        "json": "Les mêmes règles sous forme de tableau JSON, pour les logiciels configurés par un fichier JSON ; les noms de champs peuvent varier.",
+        "hosts": "Un nom d'hôte par ligne, pour les logiciels configurés via un écran de réglages : ajoutez chacun comme règle de domaine."
+      },
+      "Note": "Remplacez {placeholder} par les noms de vos propres routes ou stratégies, et attribuez des routes différentes à des noms d'hôte différents. La syntaxe exacte dépend de votre logiciel.",
+      "Copy": "Copier"
+    },
+    "Summary": {
+      "Entries": "Entrées testées",
+      "Answered": "Entrées ayant répondu",
+      "Exits": "Sorties distinctes",
+      "Regions": "Régions distinctes",
+      "Networks": "Réseaux distincts",
+      "IPv4": "Entrées en IPv4",
+      "IPv6": "Entrées en IPv6",
+      "SameExit": "Toutes les entrées ayant répondu sont passées par la même sortie : soit aucune règle par domaine ne s'est appliquée, soit toutes les règles pointent vers la même route."
+    }
   },
   "Tooltips": {
     "RefreshIPCard": "Actualiser la carte IP",

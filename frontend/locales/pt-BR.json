@@ -1795,12 +1795,41 @@
   "ruletest": {
     "Title": "Teste de regras",
     "Name": "Teste",
-    "Note": "O Teste de regras é usado para determinar se as regras baseadas em domínio do software de proxy estão configuradas corretamente. Antes de executar o teste, consulte o cartão abaixo e configure regras de roteamento baseadas em domínio diferentes para as {n} URLs diferentes do IPCheck.ing no seu software de proxy. Normalmente, as regras podem usar um formato como: DOMAIN, ptest-3.ipcheck.ing, POLICY. O formato específico pode variar conforme o software de proxy usado.",
+    "Note": "O Teste de regras mostra por qual saída cada um dos {n} hostnames de teste realmente sai. As {n} entradas abaixo são {n} hostnames diferentes. Para um resultado mais útil, primeiro atribua rotas diferentes a eles com regras por domínio no seu software e depois execute o teste. O guia de configuração traz regras prontas para copiar.",
     "StatusWait": "Aguardando teste",
     "StatusTesting": "Testando…",
     "StatusError": "Erro no teste",
     "Country": "Região do proxy",
-    "RefreshAll": "Atualizar tudo"
+    "Run": "Executar teste",
+    "RunAgain": "Executar de novo",
+    "GuideToggle": "Ver guia de configuração",
+    "Progress": "{done} de {total} entradas responderam; as {pending} restantes estão em andamento.",
+    "Guide": {
+      "Formats": {
+        "rules": "Linhas de regra",
+        "yaml": "Lista YAML",
+        "json": "JSON",
+        "hosts": "Hostnames"
+      },
+      "Hints": {
+        "rules": "Uma regra por linha, para softwares que leem uma lista de regras em texto.",
+        "yaml": "As mesmas regras como lista YAML, para softwares configurados por um arquivo YAML.",
+        "json": "As mesmas regras como array JSON, para softwares configurados por um arquivo JSON; os nomes dos campos podem variar.",
+        "hosts": "Um hostname por linha, para softwares configurados por uma tela de ajustes: adicione cada um como regra de domínio."
+      },
+      "Note": "Substitua {placeholder} pelos nomes das suas próprias rotas ou políticas e atribua rotas diferentes a hostnames diferentes. A sintaxe exata depende do seu software.",
+      "Copy": "Copiar"
+    },
+    "Summary": {
+      "Entries": "Entradas testadas",
+      "Answered": "Entradas que responderam",
+      "Exits": "Saídas distintas",
+      "Regions": "Regiões distintas",
+      "Networks": "Redes distintas",
+      "IPv4": "Entradas por IPv4",
+      "IPv6": "Entradas por IPv6",
+      "SameExit": "Todas as entradas que responderam saíram pela mesma saída: ou nenhuma regra por domínio teve efeito, ou todas as regras apontam para a mesma rota."
+    }
   },
   "Tooltips": {
     "RefreshIPCard": "Atualizar cartão de IP",
