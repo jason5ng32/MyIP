@@ -3,24 +3,20 @@
 // results }` from the local source in server/bulk-lookup-sources.js.
 import { isUsablePublicIP } from '../common/valid-ip.js';
 import { BULK_LOOKUP_MAX_IPS } from '../common/bulk-lookup-limits.js';
-import { bulkLookupSource } from '../server/bulk-lookup-sources.js';
+import { bulkLookupSource, orNull, ownershipFields } from '../server/bulk-lookup-sources.js';
 import logger from '../server/logger.js';
 
 const MAX_IP_LENGTH = 45; // longest IPv6 text form (IPv4-mapped, full)
 const MAX_LANG_LENGTH = 35;
 
-const orNull = (value) => (value === undefined || value === null || value === 'N/A' || value === '' ? null : value);
-
 // The fields the tool stores per row; localized names come in `lang`.
 const compactResult = (ip, data) => ({
     ip,
-    country: orNull(data.country_code),
+    ...ownershipFields(data),
     city: orNull(data.city),
     region: orNull(data.region),
     latitude: orNull(data.latitude),
     longitude: orNull(data.longitude),
-    asn: orNull(data.asn),
-    org: orNull(data.org),
 });
 
 // The page extracts, normalizes and dedupes before posting, so anything but a

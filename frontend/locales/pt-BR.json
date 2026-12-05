@@ -1751,7 +1751,7 @@
   },
   "dnsresolver": {
     "Title": "Resolução DNS",
-    "Note": "Resolva um mesmo domínio em provedores de DNS públicos conhecidos no mundo todo ao mesmo tempo — por DNS clássico e por DNS-over-HTTPS — e compare o que cada um responde. Quando as respostas variam entre provedores ou regiões, normalmente significa que um CDN está direcionando o tráfego para um nó próximo, que algum cache está desatualizado, ou que o registro está sendo filtrado ou redirecionado em algum ponto do caminho. Escolha um tipo de registro, informe um domínio ou URL e execute a consulta: cada linha indica o país do resolvedor, e a tabela pode ser filtrada por região.",
+    "Note": "Resolva um mesmo domínio em resolvedores públicos conhecidos no mundo todo ao mesmo tempo — por DNS clássico e por DNS-over-HTTPS — e veja quantas respostas diferentes voltam. Resolvedores que retornam os mesmos registros ficam agrupados e, para endereços, cada IP mostra o país onde está registrado e a rede a que pertence. As respostas podem variar por motivos comuns: um CDN pode indicar a cada resolvedor um nó próximo, um cache pode manter uma resposta anterior até o TTL expirar, ou um resolvedor pode filtrar ou redirecionar o registro. A visualização Por resolvedor mostra a resposta de cada um, com filtro por região.",
     "Note2": "Digite uma URL ou nome de domínio para iniciar a resolução:",
     "Placeholder": "URL ou nome de domínio",
     "invalidURL": "URL ou nome de domínio inválido",
@@ -1760,6 +1760,20 @@
     "Result": "Resultado da resolução",
     "Record": "Registro",
     "AllRegions": "Todas as regiões",
+    "ResolvedBy": "Resolvido por {count} resolvedor | Resolvido por {count} resolvedores",
+    "NoAnswer": "Sem resposta",
+    "View": {
+      "Label": "Visualização dos resultados",
+      "ByAnswer": "Por resposta",
+      "ByResolver": "Por resolvedor"
+    },
+    "Column": {
+      "Country": "País",
+      "Asn": "ASN",
+      "Org": "Organização",
+      "Ttl": "TTL",
+      "Reason": "Motivo"
+    },
     "HintWithCode": "{hint} ({code})",
     "Failure": {
       "nodata": {

@@ -1751,7 +1751,7 @@
   },
   "dnsresolver": {
     "Title": "Résolution DNS",
-    "Note": "Résolvez un même domaine auprès de fournisseurs DNS publics reconnus dans le monde entier, simultanément et aussi bien en DNS classique qu'en DNS-over-HTTPS, puis comparez ce que chacun renvoie. Lorsque les réponses diffèrent d'un fournisseur ou d'une région à l'autre, c'est généralement le signe qu'un CDN oriente le trafic vers un nœud proche, qu'un cache n'est plus à jour, ou que l'enregistrement est filtré ou redirigé quelque part sur le chemin. Choisissez un type d'enregistrement, saisissez un domaine ou une URL, puis lancez la requête : chaque ligne indique le pays du résolveur, et le tableau peut être filtré par région.",
+    "Note": "Résolvez un même domaine auprès de résolveurs publics reconnus dans le monde entier, simultanément, en DNS classique comme en DNS-over-HTTPS, et voyez combien de réponses différentes reviennent. Les résolveurs qui renvoient les mêmes enregistrements sont regroupés et, pour les adresses, chaque IP indique le pays où elle est enregistrée et le réseau auquel elle appartient. Les réponses peuvent différer pour des raisons courantes : un CDN peut orienter chaque résolveur vers un nœud proche, un cache peut conserver une réponse antérieure jusqu'à l'expiration de son TTL, ou un résolveur peut filtrer ou rediriger l'enregistrement. La vue Par résolveur liste la réponse de chacun, avec un filtre par région.",
     "Note2": "Veuillez entrer une URL ou un nom de domaine pour commencer la résolution :",
     "Placeholder": "URL ou Nom de Domaine",
     "invalidURL": "URL ou Nom de Domaine invalide",
@@ -1760,6 +1760,20 @@
     "Result": "Résultat de la Résolution",
     "Record": "Enregistrement",
     "AllRegions": "Toutes les régions",
+    "ResolvedBy": "Résolu par {count} résolveur | Résolu par {count} résolveurs",
+    "NoAnswer": "Aucune réponse",
+    "View": {
+      "Label": "Affichage des résultats",
+      "ByAnswer": "Par réponse",
+      "ByResolver": "Par résolveur"
+    },
+    "Column": {
+      "Country": "Pays",
+      "Asn": "ASN",
+      "Org": "Organisation",
+      "Ttl": "TTL",
+      "Reason": "Motif"
+    },
     "HintWithCode": "{hint} ({code})",
     "Failure": {
       "nodata": {

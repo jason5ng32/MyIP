@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import configsHandler from '../api/configs.js';
 import googleMapHandler from '../api/google-map.js';
-import dnsResolverHandler from '../api/dns-resolver.js';
+import dnsResolverHandler, { createDnsResolver } from '../api/dns-resolver.js';
 import usageHandler from '../api/usage.js';
 import getWhoisHandler from '../api/get-whois.js';
 import cfRadarHandler from '../api/cf-radar.js';
@@ -356,6 +356,63 @@ describe('dns-resolver handler', () => {
         assert.deepEqual({ result: doh.result, status: doh.status }, { result: ['192.0.2.1'], status: 'ok' });
         assert.equal('code' in doh, false);
         for (const key of ['id', 'provider', 'country']) assert.ok(udp[key] && doh[key], key);
+        assert.equal(udp.ttl, null);
+        assert.deepEqual(res.body.ipInfo, {});
+    });
+
+    // A fixture ownership source, so no dataset needs to be loaded.
+    const ownership = (lookup) => createDnsResolver(() => ({ id: 'fixture', lookup }));
+    const answerA = (t) => {
+        t.mock.method(Resolver.prototype, 'resolve4', async () => [
+            { address: '8.8.8.8', ttl: 300 }, { address: '0.0.0.0', ttl: 30 },
+        ]);
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            Status: 0, Answer: [{ type: 5, data: 'edge.example.net.', TTL: 10 }, { type: 1, data: '1.1.1.1', TTL: 600 }],
+        }), { status: 200 });
+    };
+
+    it('adds TTLs and the public IPs\' ownership, passing lang through raw', async (t) => {
+        answerA(t);
+        const calls = [];
+        const handler = ownership((ip, lang) => {
+            calls.push([ip, lang]);
+            return { country_code: 'ZZ', asn: 'AS64500', org: 'N/A', city: 'Springfield' };
+        });
+        const res = createResponse();
+        await handler(createRequest({ query: { hostname: 'example.test', type: 'A', lang: 'xx-YY' } }), res);
+        assert.equal(res.statusCode, 200);
+        const udp = res.body.results.find((row) => row.type === 'udp');
+        const doh = res.body.results.find((row) => row.type === 'doh');
+        assert.deepEqual({ result: udp.result, ttl: udp.ttl }, { result: ['8.8.8.8', '0.0.0.0'], ttl: 30 });
+        assert.deepEqual({ result: doh.result, ttl: doh.ttl }, { result: ['1.1.1.1'], ttl: 600 });
+        assert.deepEqual(res.body.ipInfo, {
+            '8.8.8.8': { country: 'ZZ', asn: 'AS64500', org: null },
+            '1.1.1.1': { country: 'ZZ', asn: 'AS64500', org: null },
+        });
+        assert.deepEqual(calls, [['8.8.8.8', 'xx-YY'], ['1.1.1.1', 'xx-YY']]);
+    });
+
+    it('still answers the rows when the ownership data is not loaded', async (t) => {
+        answerA(t);
+        const handler = ownership(() => { throw Object.assign(new Error('not ready'), { statusCode: 503 }); });
+        const res = createResponse();
+        await handler(createRequest({ query: { hostname: 'example.test', type: 'A' } }), res);
+        assert.equal(res.statusCode, 200);
+        assert.deepEqual(res.body.ipInfo, {});
+        assert.ok(res.body.results.every((row) => row.status === 'ok'));
+    });
+
+    it('looks up nothing and carries no TTL for other record types', async (t) => {
+        t.mock.method(Resolver.prototype, 'resolveTxt', async () => [['v=spf1 -all']]);
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            Status: 0, Answer: [{ type: 16, data: '"v=spf1 -all"', TTL: 300 }],
+        }), { status: 200 });
+        const handler = ownership(() => assert.fail('no lookup expected'));
+        const res = createResponse();
+        await handler(createRequest({ query: { hostname: 'example.test', type: 'TXT' } }), res);
+        assert.equal(res.statusCode, 200);
+        assert.deepEqual(res.body.ipInfo, {});
+        assert.ok(res.body.results.every((row) => row.ttl === null));
     });
 });
 

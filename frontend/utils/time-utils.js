@@ -1,5 +1,5 @@
 // Time & date helpers, grouped by concern: UTC offsets & zone wall-clock time
-// (IP cards, analytics), relative time & durations (Pulse widgets), and
+// (IP cards, analytics), relative time & durations (Pulse widgets, DNS TTLs), and
 // absolute date rendering (changelog, achievements). Intl owns all wording so
 // every viewer reads their own locale; only tier rules and CJK spacing are
 // decided locally.
@@ -164,6 +164,32 @@ export const formatDuration = (ms, locale) => {
             parts.hours ? `${parts.hours}h` : null,
             parts.minutes ? `${parts.minutes}m` : null,
         ].filter(Boolean).join(' ') || '0m';
+    }
+};
+
+// Compact duration from whole seconds ("1h 5m" / "45s" / "1 小时 5 分钟"),
+// two largest units, down to seconds — for TTLs, often under a minute.
+export const formatDurationSeconds = (seconds, locale) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '';
+    const total = Math.round(seconds);
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    const parts = days > 0 ? { days, hours }
+        : hours > 0 ? { hours, minutes }
+            : minutes > 0 ? { minutes, seconds: secs } : { seconds: secs };
+    try {
+        // Seconds alone always show, so 0 reads "0s" rather than nothing.
+        const options = total < 60 ? { style: 'narrow', secondsDisplay: 'always' } : { style: 'narrow' };
+        return spaceNumerals(new Intl.DurationFormat(locale || undefined, options).format(parts));
+    } catch {
+        return [
+            parts.days ? `${parts.days}d` : null,
+            parts.hours ? `${parts.hours}h` : null,
+            parts.minutes ? `${parts.minutes}m` : null,
+            parts.seconds ? `${parts.seconds}s` : null,
+        ].filter(Boolean).join(' ') || '0s';
     }
 };
 

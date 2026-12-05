@@ -1,9 +1,16 @@
-// api/dns-resolver.js — GET /api/dnsresolver: resolve a hostname against every
-// resolver in api/data/dns-resolvers.js (UDP DNS + DoH) in parallel and return
-// one flat, country-annotated result list the frontend groups by country.
+// api/dns-resolver.js — GET /api/dnsresolver?hostname=&type=&lang=: resolve a
+// hostname against every resolver in api/data/dns-resolvers.js (UDP DNS + DoH)
+// in parallel. Answers `{ hostname, results, ipInfo }`: one country-annotated
+// row per resolver × protocol (`id, provider, country, type, result, status,
+// code?, ttl`; `ttl` = the row's smallest TTL in seconds for A / AAAA, else
+// null), and `ipInfo` = `{ <ip>: { country, asn, org } }` for the public IPs
+// of A / AAAA answers, from the local Bulk Lookup source. `ipInfo` is always
+// present: `{}` for other types, or when that data isn't available.
 import { Resolver } from 'node:dns/promises';
 import { fetchUpstream } from '../common/fetch-with-timeout.js';
+import { isUsablePublicIP } from '../common/valid-ip.js';
 import logger from '../server/logger.js';
+import { bulkLookupSource, ownershipFields } from '../server/bulk-lookup-sources.js';
 import { DNS_RESOLVERS } from './data/dns-resolvers.js';
 import { NAME_VALUED_TYPES } from '../common/dns-record-types.js';
 
@@ -108,21 +115,57 @@ export const formatCaaRecords = (records) => records.flatMap((record) => {
 // dot would read as two providers disagreeing.
 export const withRootDot = (name) => (name.endsWith('.') ? name : `${name}.`);
 
-// DNS numeric type for SOA, used to pick the zone's SOA out of a DoH authority
-// section (see dohRecords).
-const SOA_RECORD_TYPE = 6;
+// DNS numeric type of every record type the tool queries (common/dns-record-types.js).
+export const DNS_TYPE_CODES = Object.freeze({
+    A: 1, NS: 2, CNAME: 5, SOA: 6, MX: 15, TXT: 16, AAAA: 28, CAA: 257,
+});
 
-// The records a DoH envelope actually answers with. A SOA query for a name
-// below the zone apex carries the zone's own SOA in the authority section
-// instead, so fall back to it — otherwise any hostname that isn't itself a zone
-// reports N/A on every DoH row. SOA answers are filtered by type because a
-// CNAME name puts the chain in Answer with the SOA in Authority, and the CNAME
-// target must not render as the SOA result.
+// The records a DoH envelope actually answers with: only the queried type, as
+// a CNAME'd name puts the chain in Answer beside the records (the UDP path
+// returns the records alone). A SOA query for a name below the zone apex
+// carries the zone's own SOA in the authority section instead, so fall back
+// to it — otherwise any hostname that isn't itself a zone reports N/A on
+// every DoH row.
 export const dohRecords = (data, type) => {
-    if (type !== 'SOA') return data.Answer ?? [];
-    const answers = (data.Answer ?? []).filter((record) => record.type === SOA_RECORD_TYPE);
-    if (answers.length) return answers;
-    return (data.Authority ?? []).filter((record) => record.type === SOA_RECORD_TYPE);
+    const code = DNS_TYPE_CODES[type];
+    const answers = (data.Answer ?? []).filter((record) => record.type === code);
+    if (answers.length || type !== 'SOA') return answers;
+    return (data.Authority ?? []).filter((record) => record.type === code);
+};
+
+// Address types: their rows carry a TTL and their IPs an owner. Node's
+// resolver reports a TTL only for these, so other types leave it out on both
+// transports.
+const ADDRESS_TYPES = new Set(['A', 'AAAA']);
+
+// The smallest numeric TTL among a row's records, or null.
+export const minTtl = (ttls) => {
+    const valid = ttls.filter((ttl) => Number.isFinite(ttl) && ttl >= 0);
+    return valid.length ? Math.min(...valid) : null;
+};
+
+// Every distinct public IP across the answered A / AAAA rows → its country,
+// ASN and organization from `source` (local data). Enrichment never fails the
+// request: data that isn't loaded leaves the map empty, any other failing
+// lookup leaves that IP out. Non-public answers (0.0.0.0, …) get no entry.
+export const buildIpInfo = (rows, type, source, lang) => {
+    const info = {};
+    if (!ADDRESS_TYPES.has(type)) return info;
+    const ips = new Set(rows
+        .filter((row) => row.status === 'ok' && Array.isArray(row.result))
+        .flatMap((row) => row.result)
+        .filter((ip) => typeof ip === 'string' && isUsablePublicIP(ip)));
+    let logged = false;
+    for (const ip of ips) {
+        try {
+            info[ip] = ownershipFields(source.lookup(ip, lang));
+        } catch (error) {
+            if (error?.statusCode === 503) return {};
+            if (!logged) logger.warn({ err: error, source: source?.id }, 'DNS resolver: IP ownership lookup failed');
+            logged = true;
+        }
+    }
+    return info;
 };
 
 const isSection = (value) => value === undefined
@@ -146,25 +189,31 @@ export const classifyDohEnvelope = (data, type) => {
 };
 
 // Resolve via classic UDP DNS. Resolves to `{ result, status: 'ok' }` with an
-// array of strings or a formatted record string, or a failure row.
+// array of strings or a formatted record string (plus `ttl` for A / AAAA), or
+// a failure row.
 const resolveDns = async (hostname, type, name, server) => {
     const resolver = new Resolver({ timeout: DNS_TIMEOUT_MS, tries: 1 });
     resolver.setServers([server]);
     try {
         let addresses;
+        let ttl;
 
         // Select different parsing methods based on the type parameter
         switch (type) {
             case 'A':
-                addresses = await resolver.resolve4(hostname);
+            case 'AAAA': {
+                const records = type === 'A'
+                    ? await resolver.resolve4(hostname, { ttl: true })
+                    : await resolver.resolve6(hostname, { ttl: true });
+                addresses = records.map((record) => record.address);
+                ttl = minTtl(records.map((record) => record.ttl));
                 break;
-            case 'AAAA':
-                addresses = await resolver.resolve6(hostname);
-                break;
+            }
             case 'TXT':
                 addresses = await resolver.resolveTxt(hostname);
-                // TXT record parsing results is a two-dimensional array, here we flatten the result
-                addresses = addresses.flat();
+                // One string per record: a record's character-strings join
+                // unseparated, as DoH endpoints present them.
+                addresses = addresses.map((chunks) => chunks.join(''));
                 break;
             case 'CNAME':
                 addresses = await resolver.resolveCname(hostname);
@@ -193,7 +242,7 @@ const resolveDns = async (hostname, type, name, server) => {
             return failure({ status: 'nodata', code: 'NODATA' });
         }
 
-        return { result: addresses, status: 'ok' };
+        return ADDRESS_TYPES.has(type) ? { result: addresses, status: 'ok', ttl } : { result: addresses, status: 'ok' };
     } catch (error) {
         logDnsFailure(error, server, name);
         return failure(classifyDnsError(error));
@@ -236,10 +285,13 @@ const resolveDoh = async (hostname, type, name, url) => {
         return failure(outcome);
     }
     const addresses = outcome.records.map((record) => record.data);
-    return { result: NAME_VALUED_TYPES.has(type) ? addresses.map(withRootDot) : addresses, status: 'ok' };
+    const result = NAME_VALUED_TYPES.has(type) ? addresses.map(withRootDot) : addresses;
+    if (!ADDRESS_TYPES.has(type)) return { result, status: 'ok' };
+    return { result, status: 'ok', ttl: minTtl(outcome.records.map((record) => record.TTL)) };
 };
 
-const dnsResolver = async (req, res) => {
+// `getSource` picks the IP ownership source; tests pass a fixture.
+export const createDnsResolver = (getSource = bulkLookupSource) => async (req, res) => {
 
     // Limit request method — defensive; app.get() in backend-server.js already gates method,
     // but a dedicated smoke test asserts this 405 branch directly against the handler.
@@ -247,8 +299,9 @@ const dnsResolver = async (req, res) => {
         return res.status(405).json({ message: 'Method Not Allowed' });
     }
 
-    // Hostname presence, shape and lowercasing are guaranteed by requireValidDomain.
-    const { hostname, type } = req.query;
+    // Hostname presence, shape and lowercasing are guaranteed by requireValidDomain;
+    // `lang` passes through raw (the source normalizes it).
+    const { hostname, type, lang } = req.query;
 
     // One lookup task per entry × protocol, in stable order: data-file order,
     // udp before doh within a provider. Each task resolves to one row of the
@@ -263,6 +316,7 @@ const dnsResolver = async (req, res) => {
                 country: server.country,
                 type: 'udp',
                 ...outcome,
+                ttl: outcome.ttl ?? null,
             })));
         }
         if (server.doh) {
@@ -272,6 +326,7 @@ const dnsResolver = async (req, res) => {
                 country: server.country,
                 type: 'doh',
                 ...outcome,
+                ttl: outcome.ttl ?? null,
             })));
         }
         return tasks;
@@ -279,7 +334,13 @@ const dnsResolver = async (req, res) => {
 
     try {
         const results = await Promise.all(lookups);
-        res.json({ hostname, results });
+        let ipInfo = {};
+        try {
+            ipInfo = buildIpInfo(results, type, getSource(), lang);
+        } catch (error) {
+            logger.warn({ err: error }, 'DNS resolver: IP ownership unavailable');
+        }
+        res.json({ hostname, results, ipInfo });
     } catch (error) {
         logger.error({ err: error }, 'DNS resolver handler failed');
         res.status(500).send({ error: error.message });
@@ -287,4 +348,4 @@ const dnsResolver = async (req, res) => {
 };
 
 export { resolveDns, resolveDoh };
-export default dnsResolver;
+export default createDnsResolver();
