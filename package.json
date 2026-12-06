@@ -64,7 +64,7 @@
     "unbzip2-stream": "^1.4.3",
     "vaul-vue": "^0.4.1",
     "vue": "^3.5.45",
-    "vue-i18n": "^11.4.18",
+    "vue-i18n": "^11.4.22",
     "vue-input-otp": "^0.4.0",
     "vue-markdown-render": "^3.0.0",
     "vue-router": "^5.4.0",
