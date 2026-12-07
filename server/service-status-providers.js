@@ -91,6 +91,7 @@ export const STATUS_PROVIDERS = [
     // python.org, docs and the download CDN as flat top-level groups — default selector fits.
     { id: 'pypi', name: 'PyPI', api: 'https://status.python.org', page: 'https://status.python.org' },
     { id: 'shopify', name: 'Shopify', api: 'https://www.shopifystatus.com', page: 'https://www.shopifystatus.com' },
+    { id: 'hubspot', name: 'HubSpot', api: 'https://status.hubspot.com', page: 'https://status.hubspot.com' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
