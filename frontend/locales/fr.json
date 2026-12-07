@@ -461,64 +461,168 @@
     "get6and4": "Obtenir l'adresse IP de sortie de réseau préférée de la machine locale"
   },
   "browserinfo": {
-    "Title": "Informations du Navigateur",
-    "Note": "Cette page affiche deux types d'informations sur le navigateur : les informations de base extraites de l'agent utilisateur du navigateur et une empreinte numérique du navigateur calculée à travers diverses métriques de données. Les empreintes numériques du navigateur sont similaires aux empreintes palmaires ; plus votre navigateur expose d'informations, plus votre unicité sur les sites web est élevée, ce qui vous rend plus facilement traçable. Parfois, même en passant en mode privé ou en changeant de navigateur, l'empreinte peut ne pas changer.",
-    "Note2": "Les méthodes de calcul des empreintes numériques des navigateurs sont variées, et différentes approches techniques peuvent conduire à des résultats incohérents. Ici, nous utilisons une méthode relativement simple pour le calcul.",
+    "Title": "Infos et empreinte du navigateur",
+    "Note": "Cette page présente, par thème, ce que votre navigateur indique sur lui-même et sur son appareil. Les valeurs qu'un navigateur ne fournit pas sont signalées comme non fournies plutôt que devinées. La carte Connexion chiffrée décrit la connexion entre ce navigateur et un point de test public, et non avec ce site. La section Empreinte du navigateur explique comment des paramètres stables comme ceux-ci se combinent en un identifiant.",
+    "calError": "Échec du calcul des informations du navigateur, veuillez rafraîchir et réessayer.",
+    "hero": {
+      "ua": "Chaîne User-Agent",
+      "uaNote": "La chaîne d'identité que ce navigateur envoie avec chaque requête. Certaines parties, comme la version du système, peuvent être des valeurs figées ; les cases ci-dessus montrent ce que le navigateur indique par ailleurs.",
+      "copyUa": "Copier la chaîne User-Agent",
+      "tiles": {
+        "system": "Système",
+        "device": "Appareil",
+        "screen": "Écran",
+        "language": "Langue",
+        "timeZone": "Fuseau horaire"
+      }
+    },
+    "connection": {
+      "title": "Connexion chiffrée",
+      "note": "L'échange de clés est la façon dont le navigateur et le serveur conviennent des clés qui chiffrent la connexion.",
+      "tiles": {
+        "kex": "Échange de clés",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "Post-quantique hybride",
+        "pqDraft": "Post-quantique hybride (brouillon)"
+      }
+    },
+    "groups": {
+      "system": "Navigateur et système",
+      "language": "Langue et région",
+      "screen": "Écran et affichage",
+      "hardware": "Matériel et saisie",
+      "privacy": "Confidentialité et stockage"
+    },
+    "rows": {
+      "browser": "Navigateur",
+      "engine": "Moteur",
+      "os": "Système d'exploitation",
+      "architecture": "Architecture",
+      "model": "Modèle",
+      "deviceType": "Type d'appareil",
+      "languages": "Langues",
+      "intlLocale": "Paramètres régionaux de formatage",
+      "timeZone": "Fuseau horaire",
+      "utcOffset": "Décalage UTC",
+      "dateSample": "Format de date",
+      "numberSample": "Format de nombre",
+      "screenSize": "Écran (pixels CSS)",
+      "pixelRatio": "Ratio de pixels",
+      "physicalSize": "Écran (pixels physiques)",
+      "availSize": "Zone d'écran disponible",
+      "windowSize": "Fenêtre",
+      "colorDepth": "Profondeur de couleur",
+      "colorGamut": "Gamme de couleurs",
+      "dynamicRange": "Plage dynamique",
+      "colorScheme": "Préférence de thème de couleurs",
+      "reducedMotion": "Préférence de mouvement réduit",
+      "contrast": "Préférence de contraste",
+      "forcedColors": "Couleurs forcées",
+      "cores": "Processeurs logiques",
+      "deviceMemory": "Mémoire de l'appareil",
+      "gpu": "GPU",
+      "touchPoints": "Points tactiles",
+      "pointer": "Pointeur",
+      "hover": "Survol",
+      "cookies": "Cookies",
+      "gpc": "Global Privacy Control",
+      "dnt": "Do Not Track",
+      "localStorage": "Stockage local",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "Lecteur PDF intégré"
+    },
+    "note": {
+      "uaSays": "La chaîne UA indique {value}",
+      "uaFrozen": "La chaîne UA indique {value}, une valeur figée",
+      "versionNotProvided": "Version non fournie par ce navigateur",
+      "probablyIpad": "Probablement un iPad ; la chaîne UA indique un Mac",
+      "estimated": "Estimé d'après la prise en charge tactile",
+      "zoom": "Change avec le zoom de la page",
+      "computed": "Taille d'écran × rapport de pixels",
+      "capped": "Tel qu'indiqué ; certains navigateurs le plafonnent"
+    },
+    "value": {
+      "notProvided": "Non fourni",
+      "bits": "{n} bits",
+      "memory": "{n} Go",
+      "bool": {
+        "enabled": {
+          "yes": "Activé",
+          "no": "Désactivé"
+        },
+        "onOff": {
+          "yes": "Activé",
+          "no": "Désactivé"
+        },
+        "available": {
+          "yes": "Disponible",
+          "no": "Non disponible"
+        },
+        "supported": {
+          "yes": "Pris en charge",
+          "no": "Non pris en charge"
+        },
+        "yesNo": {
+          "yes": "Oui",
+          "no": "Non"
+        }
+      },
+      "deviceType": {
+        "desktop": "Ordinateur",
+        "mobile": "Mobile",
+        "tablet": "Tablette",
+        "smarttv": "Téléviseur connecté",
+        "console": "Console de jeu",
+        "wearable": "Objet connecté portable",
+        "xr": "Casque XR",
+        "embedded": "Appareil embarqué"
+      },
+      "dnt": {
+        "on": "Activé",
+        "off": "Désactivé",
+        "unset": "Non défini"
+      }
+    },
+    "features": {
+      "title": "Fonctionnalités prises en charge",
+      "count": "{n} sur {total}",
+      "notSupported": "non prise en charge"
+    },
+    "fingerprint": {
+      "title": "Empreinte du navigateur",
+      "explain": "Des sites peuvent combiner les paramètres stables ci-dessus avec la façon dont ce navigateur dessine le canvas, traite l'audio et affiche les polices, pour former un identifiant qui reconnaît le même navigateur sans cookies. Cette valeur est calculée de la même façon par cette page.",
+      "compare": "Chaque étiquette est la part de ce groupe dans la valeur. Ouvrez cette page dans un autre navigateur ou une fenêtre privée pour comparer les parts qui changent.",
+      "unavailable": "Le calcul de cette valeur nécessite une page HTTPS.",
+      "rawData": "Données brutes de rendu",
+      "parts": {
+        "system": "Système",
+        "language": "Région",
+        "screen": "Écran",
+        "hardware": "Matériel",
+        "privacy": "Confidentialité",
+        "features": "Fonctionnalités",
+        "rendering": "Rendu"
+      },
+      "components": {
+        "canvas": "Canvas",
+        "webgl": "WebGL",
+        "audio": "Audio",
+        "fonts": "Polices",
+        "math": "Mathématiques",
+        "speech": "Synthèse vocale"
+      }
+    },
     "browser": {
-      "Infos": "Informations du Navigateur",
       "browserName": "Nom du Navigateur",
       "engineName": "Moteur",
       "osName": "Système d'Exploitation",
-      "deviceVendor": "Fabricant",
-      "cpuArchitecture": "Architecture CPU",
-      "gpu": "GPU",
-      "cpuCores": "Cœurs CPU",
-      "languages": "Langues Préférées",
       "timezone": "Fuseau Horaire",
+      "languages": "Langues Préférées",
       "display": "Affichage",
-      "connection": "Connexion Réseau",
-      "touchPoints": "Points Tactiles",
-      "doNotTrack": "Ne Pas Suivre",
-      "doNotTrackOn": "Activé",
-      "doNotTrackOff": "Désactivé",
-      "doNotTrackUnset": "Non Défini",
-      "pdfViewer": "Lecteur PDF",
-      "pdfViewerYes": "Oui",
-      "pdfViewerNo": "Non",
-      "cookieEnabled": "Cookies Activés",
-      "cookieEnabledTrue": "Oui",
-      "cookieEnabledFalse": "Non"
-    },
-    "fingerprint": {
-      "Infos": "Informations sur l'Empreinte",
-      "fingerprint": "Code d'Empreinte",
-      "changeOption": "Vous pouvez essayer de modifier les données utilisées pour calculer l'empreinte du navigateur afin d'observer les variations (n'oubliez pas de vérifier en mode privé).",
-      "browserTips": "Certains navigateurs, comme Safari, protègent les utilisateurs contre le pistage en générant des valeurs d'empreinte différentes à chaque calcul, même lorsque les mêmes données sont sélectionnées."
-    },
-    "options": {
-      "audio": "Audio",
-      "canvas": "Canvas",
-      "fonts": "Polices",
-      "hardware": "Matériel",
-      "locales": "Langues",
-      "permissions": "Permissions",
-      "plugins": "Plugins",
-      "screen": "Écran",
-      "system": "Version du Navigateur",
-      "webgl": "WebGL",
-      "math": "Mathématiques",
-      "intl": "Formats Intl",
-      "mediaDevices": "Périphériques Média",
-      "speech": "Synthèse Vocale",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "Composants de l'empreinte",
-      "note": "Chaque composant ci-dessous contribue au hash affiché plus haut. Désactivez un élément dans le panneau Fingerprint pour l'exclure de l'empreinte."
-    },
-    "calError": "Échec du calcul des informations du navigateur, veuillez rafraîchir et réessayer.",
-    "calculating": "Calcul en cours..."
+      "connection": "Connexion Réseau"
+    }
   },
   "censorshipcheck": {
     "Title": "Test de censure",
@@ -1161,7 +1265,7 @@
     "IpCalculator": "Calcul de sous-réseau, conversion de notation et analyse IPv6 pour toute IP, préfixe ou plage",
     "BulkLookup": "Rechercher des IP en lot, directement depuis des journaux collés",
     "Snapshots": "Voir et comparer les différences entre plusieurs résultats de tests",
-    "BrowserInfo": "Vérifier les informations du navigateur et l'empreinte digitale",
+    "BrowserInfo": "Voir ce que votre navigateur indique sur lui-même et son appareil",
     "AdblockTest": "Vérifiez ce que votre bloqueur de pubs, filtre DNS ou VPN bloque vraiment",
     "SecurityChecklist": "Guide pour sécuriser votre vie numérique",
     "PersonaCheck": "Comparez ce que voient les sites avec le pays dont vous voulez avoir l'air d'être un habitant",
@@ -2483,7 +2587,7 @@
     "MacChecker": "Ouvrir le Recherche de MAC",
     "IpCalculator": "Ouvrir le Calculateur IP",
     "BulkLookup": "Ouvrir la Recherche IP groupée",
-    "BrowserInfo": "Ouvrir l'Info du navigateur",
+    "BrowserInfo": "Ouvrir Infos et empreinte du navigateur",
     "AdblockTest": "Ouvrir le Test de blocage des pubs et traceurs",
     "SecurityChecklist": "Ouvrir la Liste de sécurité",
     "PersonaCheck": "Ouvrir le panneau Vérification de persona approfondie",

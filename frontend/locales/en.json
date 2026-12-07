@@ -461,64 +461,168 @@
     "get6and4": "Get the preferred network exit IP address of the local machine"
   },
   "browserinfo": {
-    "Title": "Browser Information",
-    "Note": "This page displays two types of browser information: basic information derived from the browser's User Agent, and a browser fingerprint calculated through various data metrics. Browser fingerprints are akin to the fingerprints on your palm; the more information your browser exposes, the higher your uniqueness to websites, making you more easily trackable. Sometimes, even switching to incognito mode or changing browsers may not alter your fingerprint.",
-    "Note2": "The methods for calculating browser fingerprints are diverse, and different technical approaches may lead to inconsistent results. Here, we use a relatively simple method for calculation.",
+    "Title": "Browser Info & Fingerprint",
+    "Note": "This page shows what your browser reports about itself and its device, grouped by topic. Values a browser doesn't provide are marked as not provided rather than guessed. The encrypted connection card shows the connection between this browser and a public test endpoint, not this site. The fingerprint section explains how stable parameters like these combine into an identifier.",
+    "calError": "Failed to calculate browser information, please refresh and try again.",
+    "hero": {
+      "ua": "User-Agent string",
+      "uaNote": "The identity string this browser sends with every request. Parts of it, such as the system version, can be fixed values; the tiles above show what the browser reports otherwise.",
+      "copyUa": "Copy the User-Agent string",
+      "tiles": {
+        "system": "System",
+        "device": "Device",
+        "screen": "Screen",
+        "language": "Language",
+        "timeZone": "Time zone"
+      }
+    },
+    "connection": {
+      "title": "Encrypted connection",
+      "note": "Key exchange is how the browser and the server agree on the keys that encrypt the connection.",
+      "tiles": {
+        "kex": "Key exchange",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "Hybrid post-quantum",
+        "pqDraft": "Hybrid post-quantum (draft)"
+      }
+    },
+    "groups": {
+      "system": "Browser & system",
+      "language": "Language & region",
+      "screen": "Screen & display",
+      "hardware": "Hardware & input",
+      "privacy": "Privacy & storage"
+    },
+    "rows": {
+      "browser": "Browser",
+      "engine": "Engine",
+      "os": "Operating system",
+      "architecture": "Architecture",
+      "model": "Model",
+      "deviceType": "Device type",
+      "languages": "Languages",
+      "intlLocale": "Formatting locale",
+      "timeZone": "Time zone",
+      "utcOffset": "UTC offset",
+      "dateSample": "Date format",
+      "numberSample": "Number format",
+      "screenSize": "Screen (CSS pixels)",
+      "pixelRatio": "Pixel ratio",
+      "physicalSize": "Screen (device pixels)",
+      "availSize": "Available screen area",
+      "windowSize": "Window",
+      "colorDepth": "Color depth",
+      "colorGamut": "Color gamut",
+      "dynamicRange": "Dynamic range",
+      "colorScheme": "Color scheme preference",
+      "reducedMotion": "Reduced motion preference",
+      "contrast": "Contrast preference",
+      "forcedColors": "Forced colors",
+      "cores": "Logical processors",
+      "deviceMemory": "Device memory",
+      "gpu": "GPU",
+      "touchPoints": "Touch points",
+      "pointer": "Pointer",
+      "hover": "Hover",
+      "cookies": "Cookies",
+      "gpc": "Global Privacy Control",
+      "dnt": "Do Not Track",
+      "localStorage": "Local storage",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "Built-in PDF viewer"
+    },
+    "note": {
+      "uaSays": "UA string says {value}",
+      "uaFrozen": "UA string says {value}, a fixed value",
+      "versionNotProvided": "Version not provided by this browser",
+      "probablyIpad": "Probably an iPad; the UA string reports a Mac",
+      "estimated": "Estimated from touch support",
+      "zoom": "Changes with page zoom",
+      "computed": "Screen size × pixel ratio",
+      "capped": "As reported; some browsers cap it"
+    },
+    "value": {
+      "notProvided": "Not provided",
+      "bits": "{n}-bit",
+      "memory": "{n} GB",
+      "bool": {
+        "enabled": {
+          "yes": "Enabled",
+          "no": "Disabled"
+        },
+        "onOff": {
+          "yes": "On",
+          "no": "Off"
+        },
+        "available": {
+          "yes": "Available",
+          "no": "Not available"
+        },
+        "supported": {
+          "yes": "Supported",
+          "no": "Not supported"
+        },
+        "yesNo": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "deviceType": {
+        "desktop": "Desktop",
+        "mobile": "Mobile",
+        "tablet": "Tablet",
+        "smarttv": "Smart TV",
+        "console": "Game console",
+        "wearable": "Wearable",
+        "xr": "XR headset",
+        "embedded": "Embedded device"
+      },
+      "dnt": {
+        "on": "On",
+        "off": "Off",
+        "unset": "Not set"
+      }
+    },
+    "features": {
+      "title": "Feature support",
+      "count": "{n} of {total}",
+      "notSupported": "not supported"
+    },
+    "fingerprint": {
+      "title": "Browser fingerprint",
+      "explain": "Sites can combine the stable parameters above with how this browser draws canvas, audio and fonts into an identifier that recognizes the same browser again without cookies. This value is what this page computes the same way.",
+      "compare": "Each chip is that group's part of the value. Open this page in another browser or a private window to compare which parts change.",
+      "unavailable": "Computing this value needs an HTTPS page.",
+      "rawData": "Raw rendering data",
+      "parts": {
+        "system": "System",
+        "language": "Region",
+        "screen": "Screen",
+        "hardware": "Hardware",
+        "privacy": "Privacy",
+        "features": "Features",
+        "rendering": "Rendering"
+      },
+      "components": {
+        "canvas": "Canvas",
+        "webgl": "WebGL",
+        "audio": "Audio",
+        "fonts": "Fonts",
+        "math": "Math",
+        "speech": "Speech synthesis"
+      }
+    },
     "browser": {
-      "Infos": "Browser Information",
       "browserName": "Browser Name",
       "engineName": "Engine",
       "osName": "Operating System",
-      "deviceVendor": "Manufacturer",
-      "cpuArchitecture": "CPU Architecture",
-      "gpu": "GPU",
-      "cpuCores": "CPU Cores",
-      "languages": "Languages",
       "timezone": "Timezone",
+      "languages": "Languages",
       "display": "Display",
-      "connection": "Connection",
-      "touchPoints": "Touch Points",
-      "doNotTrack": "Do Not Track",
-      "doNotTrackOn": "On",
-      "doNotTrackOff": "Off",
-      "doNotTrackUnset": "Not Set",
-      "pdfViewer": "PDF Viewer",
-      "pdfViewerYes": "Yes",
-      "pdfViewerNo": "No",
-      "cookieEnabled": "Cookies Enabled",
-      "cookieEnabledTrue": "Yes",
-      "cookieEnabledFalse": "No"
-    },
-    "fingerprint": {
-      "Infos": "Fingerprint Information",
-      "fingerprint": "Fingerprint Code",
-      "changeOption": "You can try changing the data used to calculate the browser fingerprint to observe variations (remember to compare it in incognito mode).",
-      "browserTips": "Some browsers, such as Safari, protect users from tracking by generating different fingerprint values each time, even when the same data is selected."
-    },
-    "options": {
-      "audio": "Audio",
-      "canvas": "Canvas",
-      "fonts": "Fonts",
-      "hardware": "Hardware",
-      "locales": "Languages",
-      "permissions": "Permissions",
-      "plugins": "Plugins",
-      "screen": "Screen",
-      "system": "Browser Version",
-      "webgl": "WebGL",
-      "math": "Math",
-      "intl": "Intl Formatters",
-      "mediaDevices": "Media Devices",
-      "speech": "Speech Synthesis",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "Fingerprint Components",
-      "note": "Each component below contributes to the hash above. Toggle items in the Fingerprint panel to exclude them from the fingerprint."
-    },
-    "calError": "Failed to calculate browser information, please refresh and try again.",
-    "calculating": "Calculating..."
+      "connection": "Connection"
+    }
   },
   "censorshipcheck": {
     "Title": "Censorship Check",
@@ -1161,7 +1265,7 @@
     "IpCalculator": "Subnet math, notation conversion and IPv6 insight for any IP, prefix or range",
     "BulkLookup": "Look up IPs in bulk, straight from pasted logs",
     "Snapshots": "View and compare the differences between multiple test results",
-    "BrowserInfo": "Check browser information and fingerprint",
+    "BrowserInfo": "See what your browser reports about itself and its device",
     "AdblockTest": "Check what your ad blocker, DNS filter or VPN actually blocks",
     "SecurityChecklist": "Guide to securing your digital life",
     "PersonaCheck": "Compare what sites see against the country you want to look local to",
@@ -2483,7 +2587,7 @@
     "MacChecker": "Open MAC lookup panel",
     "IpCalculator": "Open IP Calculator panel",
     "BulkLookup": "Open Bulk IP Lookup panel",
-    "BrowserInfo": "Open Browser Info panel",
+    "BrowserInfo": "Open Browser Info & Fingerprint",
     "AdblockTest": "Open Ad & Tracker Blocking Test panel",
     "SecurityChecklist": "Open Security Checklist panel",
     "PersonaCheck": "Open In-depth Persona Check panel",

@@ -9,6 +9,7 @@ import {
 } from '../adblock-test.js';
 import { placeBait, readBaitHidden } from '../element-visibility.js';
 import { isFontInstalled, makeFontMeasurer, measureFontBaselines } from '../../font-measurer.js';
+import { readWebGLInfo } from '../../webgl-info.js';
 
 const REFRESH_MAX_FRAMES = 10;
 const REFRESH_TIMEOUT_MS = 140;
@@ -295,36 +296,10 @@ const probeCanvasNoise = () => isCanvasNoisy(drawCanvasSample(), drawCanvasSampl
 const NO_WEBGL = { gpuTier: 'unknown', webglMasked: null };
 
 const probeWebGL = () => {
-    if (typeof document === 'undefined') return NO_WEBGL;
-    try {
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-        if (!gl) return NO_WEBGL;
-
-        let vendor = '';
-        let renderer = '';
-        let hasDebugInfo = false;
-        try {
-            const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-            if (debugInfo) {
-                hasDebugInfo = true;
-                vendor = String(gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || '');
-                renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '');
-            } else {
-                vendor = String(gl.getParameter(gl.VENDOR) || '');
-                renderer = String(gl.getParameter(gl.RENDERER) || '');
-            }
-        } catch {
-            // Treat unreadable WebGL parameters as masked.
-        } finally {
-            try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* ignore */ }
-        }
-
-        const webglMasked = !hasDebugInfo || isRendererMasked(renderer, { hasWebGL: true });
-        return { gpuTier: classifyGpuTier(renderer, vendor), webglMasked };
-    } catch {
-        return NO_WEBGL;
-    }
+    const info = readWebGLInfo();
+    if (!info) return NO_WEBGL;
+    const webglMasked = !info.hasDebugInfo || isRendererMasked(info.renderer, { hasWebGL: true });
+    return { gpuTier: classifyGpuTier(info.renderer, info.vendor), webglMasked };
 };
 
 const probeGamut = () => {

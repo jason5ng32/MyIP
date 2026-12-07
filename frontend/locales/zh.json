@@ -461,64 +461,168 @@
     "get6and4": "获取本机优先网络出口的 IP 地址"
   },
   "browserinfo": {
-    "Title": "浏览器信息",
-    "Note": "本页面展示两类浏览器信息：浏览器 User Agent 解析出来的基本信息，以及通过多项数据计算出来的浏览器指纹。浏览器指纹就像手掌的掌纹，当浏览器的信息暴露越多，你被网站识别的唯一性越高，也就是说，你越容易被网站跟踪到。有些时候，即使你切换到隐私模式，甚至更换浏览器，指纹可能也不会发生变化。",
-    "Note2": "浏览器指纹的计算的方法是多种多样的，不同的技术方案算法和结果不完全一致，我们在这里采用一种相对简单的方法进行计算。",
+    "Title": "浏览器信息与指纹",
+    "Note": "本页按主题展示浏览器对自身及所在设备报告的信息。浏览器未提供的值会标注为未提供，不做推测。加密连接卡片展示的是本浏览器与一个公共测试端点之间的连接，而非与本站的连接。浏览器指纹部分说明了这类稳定参数如何组合成一个标识。",
+    "calError": "浏览器信息计算失败，请刷新重试。",
+    "hero": {
+      "ua": "User-Agent 字符串",
+      "uaNote": "浏览器随每个请求发送的身份字符串。其中部分内容（如系统版本）可能是固定值；上方信息块展示的是浏览器通过其他方式报告的值。",
+      "copyUa": "复制 User-Agent 字符串",
+      "tiles": {
+        "system": "系统",
+        "device": "设备",
+        "screen": "屏幕",
+        "language": "语言",
+        "timeZone": "时区"
+      }
+    },
+    "connection": {
+      "title": "加密连接",
+      "note": "密钥交换是浏览器与服务器协商连接加密密钥的方式。",
+      "tiles": {
+        "kex": "密钥交换",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "混合后量子",
+        "pqDraft": "混合后量子（草案）"
+      }
+    },
+    "groups": {
+      "system": "浏览器与系统",
+      "language": "语言与地区",
+      "screen": "屏幕与显示",
+      "hardware": "硬件与输入",
+      "privacy": "隐私与存储"
+    },
+    "rows": {
+      "browser": "浏览器",
+      "engine": "引擎",
+      "os": "操作系统",
+      "architecture": "架构",
+      "model": "型号",
+      "deviceType": "设备类型",
+      "languages": "语言偏好",
+      "intlLocale": "格式区域设置",
+      "timeZone": "时区",
+      "utcOffset": "UTC 偏移",
+      "dateSample": "日期格式",
+      "numberSample": "数字格式",
+      "screenSize": "屏幕（CSS 像素）",
+      "pixelRatio": "像素比",
+      "physicalSize": "屏幕（设备像素）",
+      "availSize": "屏幕可用区域",
+      "windowSize": "窗口",
+      "colorDepth": "色深",
+      "colorGamut": "色域",
+      "dynamicRange": "动态范围",
+      "colorScheme": "配色偏好",
+      "reducedMotion": "减少动态效果偏好",
+      "contrast": "对比度偏好",
+      "forcedColors": "强制颜色",
+      "cores": "逻辑处理器",
+      "deviceMemory": "设备内存",
+      "gpu": "GPU",
+      "touchPoints": "触控点数",
+      "pointer": "指针",
+      "hover": "悬停",
+      "cookies": "Cookie",
+      "gpc": "全球隐私控制（GPC）",
+      "dnt": "请勿跟踪",
+      "localStorage": "本地存储",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "内置 PDF 阅读器"
+    },
+    "note": {
+      "uaSays": "UA 字符串显示为 {value}",
+      "uaFrozen": "UA 字符串显示为 {value}（固定值）",
+      "versionNotProvided": "此浏览器未提供版本",
+      "probablyIpad": "可能是 iPad；UA 字符串显示为 Mac",
+      "estimated": "根据触控支持推断",
+      "zoom": "随页面缩放变化",
+      "computed": "屏幕尺寸 × 像素比",
+      "capped": "按浏览器报告；部分浏览器设有上限"
+    },
+    "value": {
+      "notProvided": "未提供",
+      "bits": "{n} 位",
+      "memory": "{n} GB",
+      "bool": {
+        "enabled": {
+          "yes": "已启用",
+          "no": "已禁用"
+        },
+        "onOff": {
+          "yes": "开",
+          "no": "关"
+        },
+        "available": {
+          "yes": "可用",
+          "no": "不可用"
+        },
+        "supported": {
+          "yes": "支持",
+          "no": "不支持"
+        },
+        "yesNo": {
+          "yes": "是",
+          "no": "否"
+        }
+      },
+      "deviceType": {
+        "desktop": "桌面设备",
+        "mobile": "手机",
+        "tablet": "平板",
+        "smarttv": "智能电视",
+        "console": "游戏主机",
+        "wearable": "可穿戴设备",
+        "xr": "XR 头显",
+        "embedded": "嵌入式设备"
+      },
+      "dnt": {
+        "on": "开",
+        "off": "关",
+        "unset": "未设置"
+      }
+    },
+    "features": {
+      "title": "功能支持",
+      "count": "{n} / {total}",
+      "notSupported": "不支持"
+    },
+    "fingerprint": {
+      "title": "浏览器指纹",
+      "explain": "网站可以把上面这些稳定参数，与浏览器绘制画布、处理音频和渲染字体的方式结合起来，生成一个无需 Cookie 也能再次识别同一浏览器的标识。这个值就是本页用同样方式计算出来的。",
+      "compare": "每个片段是对应分组在该值中的部分。在另一个浏览器或隐私窗口中打开本页，可以对比哪些部分发生了变化。",
+      "unavailable": "计算这个值需要 HTTPS 页面。",
+      "rawData": "渲染原始数据",
+      "parts": {
+        "system": "系统",
+        "language": "地区",
+        "screen": "屏幕",
+        "hardware": "硬件",
+        "privacy": "隐私",
+        "features": "功能",
+        "rendering": "渲染"
+      },
+      "components": {
+        "canvas": "画布",
+        "webgl": "WebGL",
+        "audio": "音频",
+        "fonts": "字体",
+        "math": "运算",
+        "speech": "语音合成"
+      }
+    },
     "browser": {
-      "Infos": "浏览器信息",
       "browserName": "浏览器名称",
       "engineName": "引擎",
       "osName": "系统",
-      "deviceVendor": "制造商",
-      "cpuArchitecture": "CPU 架构",
-      "gpu": "GPU",
-      "cpuCores": "CPU 核心数",
-      "languages": "语言偏好",
       "timezone": "时区",
+      "languages": "语言偏好",
       "display": "显示规格",
-      "connection": "网络连接",
-      "touchPoints": "触控点数",
-      "doNotTrack": "请勿跟踪",
-      "doNotTrackOn": "已开启",
-      "doNotTrackOff": "已关闭",
-      "doNotTrackUnset": "未设置",
-      "pdfViewer": "PDF 阅读器",
-      "pdfViewerYes": "支持",
-      "pdfViewerNo": "不支持",
-      "cookieEnabled": "是否启用 Cookie",
-      "cookieEnabledTrue": "是",
-      "cookieEnabledFalse": "否"
-    },
-    "fingerprint": {
-      "Infos": "指纹信息",
-      "fingerprint": "指纹编码",
-      "changeOption": "你可以尝试变更用于计算浏览器指纹的数据，观察指纹的变化（记得打开隐私模式对照查看）。",
-      "browserTips": "有些浏览器（比如 Safari）为了保护用户不被跟踪，即使勾选相同的数据，每次计算都可能会得到不同的指纹值。"
-    },
-    "options": {
-      "audio": "音频",
-      "canvas": "画布",
-      "fonts": "字体",
-      "hardware": "硬件",
-      "locales": "语言",
-      "permissions": "权限",
-      "plugins": "插件",
-      "screen": "屏幕",
-      "system": "浏览器版本",
-      "webgl": "WebGL",
-      "math": "运算",
-      "intl": "国际化格式",
-      "mediaDevices": "媒体设备",
-      "speech": "语音合成",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "指纹组件明细",
-      "note": "下方每一项都参与了上方哈希的计算。在上方 Fingerprint 区域里关掉对应开关即可将其从指纹中排除。"
-    },
-    "calError": "浏览器信息计算失败，请刷新重试。",
-    "calculating": "计算中..."
+      "connection": "网络连接"
+    }
   },
   "censorshipcheck": {
     "Title": "封锁测试",
@@ -1161,7 +1265,7 @@
     "IpCalculator": "任意 IP、前缀或范围的子网计算、进制转换与 IPv6 解读",
     "BulkLookup": "批量查询 IP，可直接粘贴日志",
     "Snapshots": "查看与比较多次测试结果之间的差异",
-    "BrowserInfo": "检阅浏览器信息和指纹",
+    "BrowserInfo": "查看浏览器对自身及设备报告的信息",
     "AdblockTest": "检查你的广告拦截器、DNS 过滤或 VPN 实际拦住了什么",
     "SecurityChecklist": "全面的数字生活安全检查清单",
     "PersonaCheck": "把网站看到的你，和你想扮成的本地人做对照",
@@ -2483,7 +2587,7 @@
     "MacChecker": "打开物理地址查询面板",
     "IpCalculator": "打开 IP 计算器面板",
     "BulkLookup": "打开 IP 批量查询面板",
-    "BrowserInfo": "打开浏览器信息面板",
+    "BrowserInfo": "打开浏览器信息与指纹",
     "AdblockTest": "打开广告与跟踪屏蔽检测面板",
     "SecurityChecklist": "打开安全检查清单",
     "PersonaCheck": "打开深度画像检测面板",

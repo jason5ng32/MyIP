@@ -461,64 +461,168 @@
     "get6and4": "Obter o IP de saída de rede preferencial da máquina local"
   },
   "browserinfo": {
-    "Title": "Informações do navegador",
-    "Note": "Esta página exibe dois tipos de informação do navegador: informações básicas derivadas do User Agent e uma impressão digital do navegador calculada por várias métricas de dados. Impressões digitais de navegador são semelhantes às digitais da palma da mão; quanto mais informações seu navegador expõe, maior é sua singularidade para os sites, tornando você mais fácil de rastrear. Às vezes, mesmo alternar para modo anônimo ou trocar de navegador pode não alterar sua impressão digital.",
-    "Note2": "Os métodos para calcular impressões digitais de navegador são diversos, e abordagens técnicas diferentes podem levar a resultados inconsistentes. Aqui, usamos um método relativamente simples para o cálculo.",
+    "Title": "Informações e impressão digital do navegador",
+    "Note": "Esta página mostra, por tema, o que o seu navegador informa sobre si mesmo e sobre o dispositivo. Valores que um navegador não fornece são marcados como não fornecidos, em vez de adivinhados. O cartão Conexão criptografada mostra a conexão entre este navegador e um endpoint de teste público, e não com este site. A seção Impressão digital do navegador explica como parâmetros estáveis como estes se combinam em um identificador.",
+    "calError": "Falha ao calcular as informações do navegador. Atualize e tente novamente.",
+    "hero": {
+      "ua": "String User-Agent",
+      "uaNote": "A string de identificação que este navegador envia em cada requisição. Partes dela, como a versão do sistema, podem ser valores fixos; os blocos acima mostram o que o navegador informa por outros meios.",
+      "copyUa": "Copiar a string User-Agent",
+      "tiles": {
+        "system": "Sistema",
+        "device": "Dispositivo",
+        "screen": "Tela",
+        "language": "Idioma",
+        "timeZone": "Fuso horário"
+      }
+    },
+    "connection": {
+      "title": "Conexão criptografada",
+      "note": "A troca de chaves é como o navegador e o servidor combinam as chaves que criptografam a conexão.",
+      "tiles": {
+        "kex": "Troca de chaves",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "Pós-quântica híbrida",
+        "pqDraft": "Pós-quântica híbrida (rascunho)"
+      }
+    },
+    "groups": {
+      "system": "Navegador e sistema",
+      "language": "Idioma e região",
+      "screen": "Tela e exibição",
+      "hardware": "Hardware e entrada",
+      "privacy": "Privacidade e armazenamento"
+    },
+    "rows": {
+      "browser": "Navegador",
+      "engine": "Motor",
+      "os": "Sistema operacional",
+      "architecture": "Arquitetura",
+      "model": "Modelo",
+      "deviceType": "Tipo de dispositivo",
+      "languages": "Idiomas",
+      "intlLocale": "Localidade de formatação",
+      "timeZone": "Fuso horário",
+      "utcOffset": "Diferença de UTC",
+      "dateSample": "Formato de data",
+      "numberSample": "Formato de número",
+      "screenSize": "Tela (pixels CSS)",
+      "pixelRatio": "Proporção de pixels",
+      "physicalSize": "Tela (pixels do dispositivo)",
+      "availSize": "Área de tela disponível",
+      "windowSize": "Janela",
+      "colorDepth": "Profundidade de cor",
+      "colorGamut": "Gama de cores",
+      "dynamicRange": "Faixa dinâmica",
+      "colorScheme": "Preferência de esquema de cores",
+      "reducedMotion": "Preferência de movimento reduzido",
+      "contrast": "Preferência de contraste",
+      "forcedColors": "Cores forçadas",
+      "cores": "Processadores lógicos",
+      "deviceMemory": "Memória do dispositivo",
+      "gpu": "GPU",
+      "touchPoints": "Pontos de toque",
+      "pointer": "Ponteiro",
+      "hover": "Passar o cursor",
+      "cookies": "Cookies",
+      "gpc": "Global Privacy Control",
+      "dnt": "Do Not Track",
+      "localStorage": "Armazenamento local",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "Visualizador de PDF integrado"
+    },
+    "note": {
+      "uaSays": "A string UA informa {value}",
+      "uaFrozen": "A string UA informa {value}, um valor fixo",
+      "versionNotProvided": "Versão não fornecida por este navegador",
+      "probablyIpad": "Provavelmente um iPad; a string UA informa um Mac",
+      "estimated": "Estimado pelo suporte a toque",
+      "zoom": "Muda com o zoom da página",
+      "computed": "Tamanho da tela × proporção de pixels",
+      "capped": "Conforme informado; alguns navegadores o limitam"
+    },
+    "value": {
+      "notProvided": "Não fornecido",
+      "bits": "{n} bits",
+      "memory": "{n} GB",
+      "bool": {
+        "enabled": {
+          "yes": "Ativado",
+          "no": "Desativado"
+        },
+        "onOff": {
+          "yes": "Ativado",
+          "no": "Desativado"
+        },
+        "available": {
+          "yes": "Disponível",
+          "no": "Indisponível"
+        },
+        "supported": {
+          "yes": "Suportado",
+          "no": "Não suportado"
+        },
+        "yesNo": {
+          "yes": "Sim",
+          "no": "Não"
+        }
+      },
+      "deviceType": {
+        "desktop": "Computador",
+        "mobile": "Celular",
+        "tablet": "Tablet",
+        "smarttv": "Smart TV",
+        "console": "Console de videogame",
+        "wearable": "Dispositivo vestível",
+        "xr": "Headset XR",
+        "embedded": "Dispositivo embarcado"
+      },
+      "dnt": {
+        "on": "Ativado",
+        "off": "Desativado",
+        "unset": "Não definido"
+      }
+    },
+    "features": {
+      "title": "Recursos suportados",
+      "count": "{n} de {total}",
+      "notSupported": "não suportado"
+    },
+    "fingerprint": {
+      "title": "Impressão digital do navegador",
+      "explain": "Sites podem combinar os parâmetros estáveis acima com a forma como este navegador desenha o canvas, processa áudio e renderiza fontes em um identificador que reconhece o mesmo navegador de novo, sem cookies. Este valor é calculado da mesma forma por esta página.",
+      "compare": "Cada etiqueta é a parte desse grupo no valor. Abra esta página em outro navegador ou em uma janela privada para comparar quais partes mudam.",
+      "unavailable": "Calcular este valor requer uma página HTTPS.",
+      "rawData": "Dados brutos de renderização",
+      "parts": {
+        "system": "Sistema",
+        "language": "Região",
+        "screen": "Tela",
+        "hardware": "Hardware",
+        "privacy": "Privacidade",
+        "features": "Recursos",
+        "rendering": "Renderização"
+      },
+      "components": {
+        "canvas": "Canvas",
+        "webgl": "WebGL",
+        "audio": "Áudio",
+        "fonts": "Fontes",
+        "math": "Matemática",
+        "speech": "Síntese de fala"
+      }
+    },
     "browser": {
-      "Infos": "Informações do navegador",
       "browserName": "Nome do navegador",
       "engineName": "Motor",
       "osName": "Sistema operacional",
-      "deviceVendor": "Fabricante",
-      "cpuArchitecture": "Arquitetura da CPU",
-      "gpu": "GPU",
-      "cpuCores": "Núcleos da CPU",
-      "languages": "Idiomas",
       "timezone": "Fuso horário",
+      "languages": "Idiomas",
       "display": "Tela",
-      "connection": "Conexão",
-      "touchPoints": "Pontos de toque",
-      "doNotTrack": "Do Not Track",
-      "doNotTrackOn": "Ativado",
-      "doNotTrackOff": "Desativado",
-      "doNotTrackUnset": "Não definido",
-      "pdfViewer": "Visualizador de PDF",
-      "pdfViewerYes": "Sim",
-      "pdfViewerNo": "Não",
-      "cookieEnabled": "Cookies ativados",
-      "cookieEnabledTrue": "Sim",
-      "cookieEnabledFalse": "Não"
-    },
-    "fingerprint": {
-      "Infos": "Informações da impressão digital",
-      "fingerprint": "Código da impressão digital",
-      "changeOption": "Você pode tentar alterar os dados usados para calcular a impressão digital do navegador e observar as variações (lembre-se de comparar em modo anônimo).",
-      "browserTips": "Alguns navegadores, como o Safari, protegem usuários contra rastreamento gerando valores diferentes de impressão digital a cada vez, mesmo quando os mesmos dados são selecionados."
-    },
-    "options": {
-      "audio": "Áudio",
-      "canvas": "Canvas",
-      "fonts": "Fontes",
-      "hardware": "Hardware",
-      "locales": "Idiomas",
-      "permissions": "Permissões",
-      "plugins": "Plugins",
-      "screen": "Tela",
-      "system": "Versão do navegador",
-      "webgl": "WebGL",
-      "math": "Matemática",
-      "intl": "Formatadores Intl",
-      "mediaDevices": "Dispositivos de mídia",
-      "speech": "Síntese de fala",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "Componentes da impressão digital",
-      "note": "Cada componente abaixo contribui para o hash acima. Ative ou desative itens no painel Impressão digital para excluí-los da impressão digital."
-    },
-    "calError": "Falha ao calcular as informações do navegador. Atualize e tente novamente.",
-    "calculating": "Calculando..."
+      "connection": "Conexão"
+    }
   },
   "censorshipcheck": {
     "Title": "Verificação de censura",
@@ -1161,7 +1265,7 @@
     "IpCalculator": "Cálculo de sub-rede, conversão de notação e análise IPv6 para qualquer IP, prefixo ou intervalo",
     "BulkLookup": "Consulte IPs em lote, direto de logs colados",
     "Snapshots": "Veja e compare as diferenças entre vários resultados de testes",
-    "BrowserInfo": "Verificar informações e impressão digital do navegador",
+    "BrowserInfo": "Veja o que o seu navegador informa sobre si mesmo e o dispositivo",
     "AdblockTest": "Veja o que seu bloqueador de anúncios, filtro de DNS ou VPN realmente bloqueia",
     "SecurityChecklist": "Guia para proteger sua vida digital",
     "PersonaCheck": "Compare o que os sites veem com o país no qual você quer parecer local",
@@ -2483,7 +2587,7 @@
     "MacChecker": "Abrir painel de consulta MAC",
     "IpCalculator": "Abrir painel da Calculadora de IP",
     "BulkLookup": "Abrir painel da Consulta de IPs em lote",
-    "BrowserInfo": "Abrir painel de informações do navegador",
+    "BrowserInfo": "Abrir informações e impressão digital do navegador",
     "AdblockTest": "Abrir painel do Teste de bloqueio de anúncios e rastreadores",
     "SecurityChecklist": "Abrir painel de checklist de segurança",
     "PersonaCheck": "Abrir painel de verificação aprofundada de persona",
