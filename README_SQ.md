@@ -207,6 +207,7 @@ Mbështetësit i ofrojnë MyIP shërbime ose kredite falas për mjetet dhe infra
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>API dhe baza të dhënash për inteligjencë IP: gjeolokacion, ASN, VPN dhe zbulim abuzimi.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>API gjeolokacioni IP me zbulim proxy, VPN dhe hostingu, si dhe kërkim WHOIS për domene.</sub> |
 | <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>Rishikim kodi me AI që kupton gjithë bazën tuaj të kodit.</sub> |
+| <a href="https://macroscope.com/"><img src="https://res.ipcheck.ing/img/macroscope_logo.png" alt="Macroscope" height="30" /></a> | <sub>Rishikim kodi me AI që gjen gabimet para prodhimit.</sub> |
 | <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>Platformë dokumentacioni për ekipet teknike.</sub> |
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Menaxher fjalëkalimesh dhe sekretesh për individë dhe ekipe.</sub> |
 
