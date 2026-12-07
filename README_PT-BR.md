@@ -207,6 +207,7 @@ Os apoiadores oferecem ao MyIP serviços ou créditos gratuitos para as ferramen
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>API e bancos de dados de inteligência de IP para geolocalização, ASN, VPN e detecção de abuso.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>API de geolocalização de IP com detecção de proxy, VPN e hospedagem, além de consulta WHOIS de domínios.</sub> |
 | <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>Revisão de código com IA que entende toda a sua base de código.</sub> |
+| <a href="https://macroscope.com/"><img src="https://res.ipcheck.ing/img/macroscope_logo.png" alt="Macroscope" height="30" /></a> | <sub>Revisão de código com IA que encontra bugs antes da produção.</sub> |
 | <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>Plataforma de documentação para equipes técnicas.</sub> |
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Gerenciador de senhas e segredos para pessoas e equipes.</sub> |
 

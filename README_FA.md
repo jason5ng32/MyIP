@@ -207,6 +207,7 @@ MyIP رایگان و متن‌باز است، اما برای اجرا به سر
 | <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>API و پایگاه داده اطلاعات IP برای موقعیت‌یابی، ASN، تشخیص VPN و سوءاستفاده.</sub> |
 | <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>API موقعیت IP همراه با تشخیص پراکسی، VPN و میزبانی و استعلام WHOIS دامنه.</sub> |
 | <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>بازبینی کد با هوش مصنوعی با درک کل پایگاه کد.</sub> |
+| <a href="https://macroscope.com/"><img src="https://res.ipcheck.ing/img/macroscope_logo.png" alt="Macroscope" height="30" /></a> | <sub>بازبینی کد با هوش مصنوعی برای یافتن باگ پیش از انتشار.</sub> |
 | <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>پلتفرم مستندسازی برای تیم‌های فنی.</sub> |
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>مدیریت گذرواژه و اسرار برای افراد و تیم‌ها.</sub> |
 
