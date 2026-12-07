@@ -1,5 +1,8 @@
 # 🧰 MyIP - より高機能なIPツールボックス
 
+> [!NOTE]
+> これはコミュニティによって管理されている翻訳です。英語版の README が唯一の正式な情報源であり、このページの内容は英語版より古い場合があります。
+
 <div align="center">
 
 ![IPCheck.ing Banner](https://raw.githubusercontent.com/jason5ng32/MyIP/main/public/github/gh_banner.png)
@@ -19,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [日本語](README_JA.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
 
 オープンソースのオールインワンIPツールボックスです。複数ソースからのIP確認、接続テスト、WebRTC・DNSリーク検出、スピードテスト、MTR、検閲チェック、Whois検索などに対応し、Dockerコマンド1つでセルフホストできます。
 
@@ -95,6 +98,7 @@ Node.jsがインストールされていることを確認し、リポジトリ�
 
 ```bash
 git clone https://github.com/jason5ng32/MyIP.git
+cd MyIP
 ```
 
 依存関係をインストールしてビルドします。このプロジェクトはpnpmを使用しています。未インストールの場合は先にインストールしてください（Nodeに同梱されているnpmで導入できます）:
@@ -186,8 +190,8 @@ MyIPは無料のオープンソースソフトウェアですが、実際のサ�
 <a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — HTTP(S)・SOCKS5対応のプライベートレジデンシャル、モバイル（4G/5G/LTE）、ISP、データセンターIPv4/IPv6プロキシを提供。220以上のロケーションで4,700万超のレジデンシャルIP、国・都市・ISP単位の精密なターゲティング、稼働率99.7%、24時間365日サポートに対応。MyIPユーザーはプロモコード `CHECKINGIP15` で15%オフになります。
 
-<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=en"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
-↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=en">V.PS</a>** — 世界各地のロケーション、高速回線、IPv4 & IPv6を備えた高性能KVM VPS。
+<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=ja"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=ja">V.PS</a>** — 世界各地のロケーション、高速回線、IPv4 & IPv6を備えた高性能KVM VPS。
 
 ----
 

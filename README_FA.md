@@ -1,6 +1,7 @@
 # 🧰 MyIP — جعبه‌ابزار پیشرفته IP
 
-> این ترجمه با مشارکت جامعه نگهداری می‌شود؛ [نسخه انگلیسی](README.md) مرجع اصلی است.
+> [!NOTE]
+> این ترجمه با مشارکت جامعه نگهداری می‌شود؛ README انگلیسی تنها مرجع رسمی است و ممکن است این صفحه از نسخه انگلیسی عقب‌تر باشد.
 
 <div align="center">
 
@@ -21,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
 
 جعبه‌ابزار جامع و متن‌باز IP: استعلام IP از چند منبع، آزمون دسترسی شبکه، تشخیص نشت WebRTC و DNS، تست سرعت، MTR، بررسی محدودیت دسترسی، Whois و ابزارهای دیگر؛ قابل نصب روی سرور شخصی با یک دستور Docker.
 
@@ -97,6 +98,7 @@ docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
 
 ```bash
 git clone https://github.com/jason5ng32/MyIP.git
+cd MyIP
 ```
 
 وابستگی‌ها را نصب و برنامه را Build کنید. این پروژه از pnpm استفاده می‌کند؛ اگر نصب نشده است، ابتدا آن را نصب کنید (npm همراه Node عرضه می‌شود):
@@ -188,8 +190,8 @@ MyIP رایگان و متن‌باز است، اما برای اجرا به سر
 <a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — ارائه‌دهنده پراکسی‌های خصوصی خانگی، موبایل (4G/5G/LTE)، ISP و دیتاسنتر IPv4/IPv6 با پشتیبانی HTTP(S) و SOCKS5؛ بیش از ۴۷ میلیون IP خانگی در بیش از ۲۲۰ موقعیت، انتخاب دقیق کشور، شهر و ISP، دسترس‌پذیری ۹۹٫۷٪ و پشتیبانی شبانه‌روزی. کاربران MyIP می‌توانند با کد `CHECKINGIP15` از ۱۵٪ تخفیف استفاده کنند.
 
-<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=en"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
-↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=en">V.PS</a>** — سرور مجازی KVM با عملکرد بالا، موقعیت‌های جهانی، اتصال سریع و IPv4 و IPv6.
+<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=fa"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=fa">V.PS</a>** — سرور مجازی KVM با عملکرد بالا، موقعیت‌های جهانی، اتصال سریع و IPv4 و IPv6.
 
 ----
 
