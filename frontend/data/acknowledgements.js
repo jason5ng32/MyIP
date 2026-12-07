@@ -31,6 +31,7 @@ export const ACKNOWLEDGEMENT_GROUPS = [
             { name: 'Sentry', link: 'https://www.sentry.io/' },
             { name: '1Password', link: 'https://www.1password.com/' },
             { name: 'Greptile', link: 'https://www.greptile.com/' },
+            { name: 'Macroscope', link: 'https://macroscope.com/' },
             { name: 'GitBook', link: 'https://www.gitbook.com/' },
             { name: 'ChatGPT', link: 'https://chatgpt.com/' },
             { name: 'Claude', link: 'https://claude.ai/' },
