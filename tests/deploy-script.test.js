@@ -1,12 +1,14 @@
 // Specs for scripts/deploy.js: the step order, the optional local scripts,
-// the readiness wait, and that `pnpm build` has no deploy side effects.
+// the readiness wait, the scheduled run's skip rule, and that `pnpm build`
+// has no deploy side effects.
 // Nothing here spawns a process or touches the network.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import pkg from '../package.json' with { type: 'json' };
 import {
-    buildSteps, frontendUrl, waitUntilReady, PREBUILD_SCRIPT, PURGE_SCRIPT,
+    buildSteps, frontendUrl, hasPendingDeploy, waitUntilReady,
+    IF_CHANGED_FLAG, PREBUILD_SCRIPT, PURGE_SCRIPT,
 } from '../scripts/deploy.js';
 
 const names = (steps) => steps.map((s) => s.name);
@@ -83,6 +85,22 @@ describe('waitUntilReady', () => {
             /did not answer 200/,
         );
         assert.equal(calls, 4);
+    });
+});
+
+describe('scheduled run (--if-changed)', () => {
+    it('skips only when the upstream commit is the one last deployed', () => {
+        assert.equal(hasPendingDeploy({ upstream: 'abc', deployed: 'abc' }), false);
+        assert.equal(hasPendingDeploy({ upstream: 'def', deployed: 'abc' }), true);
+    });
+
+    it('deploys when nothing was deployed here yet', () => {
+        assert.equal(hasPendingDeploy({ upstream: 'abc', deployed: '' }), true);
+        assert.equal(hasPendingDeploy({ upstream: '', deployed: '' }), true);
+    });
+
+    it('is spelled --if-changed', () => {
+        assert.equal(IF_CHANGED_FLAG, '--if-changed');
     });
 });
 

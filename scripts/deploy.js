@@ -3,12 +3,17 @@
 // apps through pm2, wait for the static server to answer, then the optional
 // local edge-cache purge script. Stops at the first failure, so a failed
 // build never restarts, and nothing is purged before the new process serves.
+// `pnpm run deploy --if-changed` (for a scheduler) fetches first and deploys
+// only when the upstream commit is not the one last deployed here.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 
 export const PREBUILD_SCRIPT = 'scripts/seo-content/build.js';
 export const PURGE_SCRIPT = 'scripts/purge-index-cache.js';
+export const IF_CHANGED_FLAG = '--if-changed';
+// Holds the last commit deployed here; lives inside the git directory.
+const DEPLOYED_MARKER = 'myip-deployed';
 const ENV_FLAG = '--env-file-if-exists=.env';
 
 // The ordered step list; optional scripts appear only when present.
@@ -67,7 +72,34 @@ const runCommand = ({ cmd, args }) => {
     if (result.status !== 0) throw new Error(`${cmd} ${args.join(' ')} exited with ${result.status ?? result.signal}`);
 };
 
+// A command's trimmed stdout.
+const capture = (cmd, args) => {
+    const result = spawnSync(cmd, args, { encoding: 'utf8' });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`${cmd} ${args.join(' ')} exited with ${result.status ?? result.signal}`);
+    return result.stdout.trim();
+};
+
+const markerPath = () => capture('git', ['rev-parse', '--git-path', DEPLOYED_MARKER]);
+
+const readDeployed = () => {
+    const path = markerPath();
+    return existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
+};
+
+// Whether a scheduled run has work: a failed deploy leaves the marker
+// behind, so the next run tries again.
+export const hasPendingDeploy = ({ upstream, deployed }) => !upstream || upstream !== deployed;
+
 const main = async () => {
+    if (process.argv.includes(IF_CHANGED_FLAG)) {
+        runCommand({ cmd: 'git', args: ['fetch', '--quiet'] });
+        const upstream = capture('git', ['rev-parse', '@{u}']);
+        if (!hasPendingDeploy({ upstream, deployed: readDeployed() })) {
+            console.log(`Up to date at ${upstream.slice(0, 8)}; nothing to deploy.`);
+            return;
+        }
+    }
     const steps = buildSteps({ hasPrebuild: existsSync(PREBUILD_SCRIPT), hasPurge: existsSync(PURGE_SCRIPT) });
     for (const [i, step] of steps.entries()) {
         console.log(`\n==> [${i + 1}/${steps.length}] ${step.name}`);
@@ -75,6 +107,7 @@ const main = async () => {
         else if (step.wait) await waitUntilReady({ url: frontendUrl() });
         else runCommand(step);
     }
+    writeFileSync(markerPath(), `${capture('git', ['rev-parse', 'HEAD'])}\n`);
     console.log('\nDeploy finished.');
 };
 
