@@ -245,6 +245,7 @@ const PROVIDERS = [
   { id: 'pypi', name: 'PyPI', icon: 'simple-icons:pypi' },
   { id: 'shopify', name: 'Shopify', icon: 'simple-icons:shopify' },
   { id: 'hubspot', name: 'HubSpot', icon: 'simple-icons:hubspot' },
+  { id: 'mongodb', name: 'MongoDB Cloud', icon: 'simple-icons:mongodb' },
 ];
 
 const placeholderSizes = [10, 7, 9, 6, 8];
