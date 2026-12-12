@@ -39,18 +39,18 @@ minimumReleaseAgeExclude:
   - '@firebase/remote-config@0.9.0 || 0.9.2'
   - firebase@12.16.0 || 12.18.0 || 13.1.0
   - pinia@4.0.2 || 4.0.3
-  - vue-router@5.2.0 || 5.3.1 || 5.6.0
-  - '@sentry/browser-utils@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/browser@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/core@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/feedback@10.68.0 || 10.75.0 || 11.21.0'
+  - vue-router@5.2.0 || 5.3.1 || 5.6.0 || 5.7.1
+  - '@sentry/browser-utils@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/browser@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/core@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/feedback@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
   - '@sentry/node-core@10.68.0 || 10.75.0'
-  - '@sentry/node@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/opentelemetry@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/replay-canvas@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/replay@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/server-utils@10.68.0 || 10.75.0 || 11.21.0'
-  - '@sentry/vue@10.68.0 || 10.75.0 || 11.21.0'
+  - '@sentry/node@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/opentelemetry@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/replay-canvas@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/replay@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/server-utils@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
+  - '@sentry/vue@10.68.0 || 10.75.0 || 11.21.0 || 11.27.0'
   - concurrently@10.0.4
   - '@vue/compiler-core@3.5.41'
   - '@vue/compiler-dom@3.5.41'
@@ -102,17 +102,17 @@ minimumReleaseAgeExclude:
   - '@firebase/storage@0.14.5'
   - '@firebase/util@1.15.3'
   - '@firebase/webchannel-wrapper@1.0.7'
-  - '@lucide/vue@1.33.0 || 1.40.0 || 1.61.0'
+  - '@lucide/vue@1.33.0 || 1.40.0 || 1.61.0 || 1.90.0'
   - tailwind-merge@3.7.0 || 3.7.2
-  - '@intlify/core-base@11.4.12 || 11.4.17'
-  - '@intlify/devtools-types@11.4.12 || 11.4.17'
-  - '@intlify/message-compiler@11.4.12 || 11.4.17'
-  - '@intlify/shared@11.4.12 || 11.4.17'
+  - '@intlify/core-base@11.4.12 || 11.4.17 || 11.4.29'
+  - '@intlify/devtools-types@11.4.12 || 11.4.17 || 11.4.29'
+  - '@intlify/message-compiler@11.4.12 || 11.4.17 || 11.4.29'
+  - '@intlify/shared@11.4.12 || 11.4.17 || 11.4.29'
   - '@photostructure/tz-lookup@11.7.0'
   - '@vueuse/core@15.0.0'
   - '@vueuse/metadata@15.0.0'
   - '@vueuse/shared@15.0.0'
-  - vue-i18n@11.4.12 || 11.4.17
+  - vue-i18n@11.4.12 || 11.4.17 || 11.4.29
   - reka-ui@2.11.0
   - maxmind@5.0.8
   - '@cloudflare/speedtest@1.17.0'
@@ -132,6 +132,7 @@ minimumReleaseAgeExclude:
   - '@rolldown/binding-win32-arm64-msvc@1.2.18'
   - '@rolldown/binding-win32-x64-msvc@1.2.18'
   - rolldown@1.2.18
-  - '@sentry/bundler-plugins@11.21.0'
-  - '@sentry/server-runtime-injection@11.21.0'
-  - '@sentry/vite-plugin@11.21.0'
+  - '@sentry/bundler-plugins@11.21.0 || 11.27.0'
+  - '@sentry/server-runtime-injection@11.21.0 || 11.27.0'
+  - '@sentry/vite-plugin@11.21.0 || 11.27.0'
+  - vue-sonner@2.1.0
