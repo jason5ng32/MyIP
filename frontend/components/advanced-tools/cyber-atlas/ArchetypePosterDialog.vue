@@ -205,7 +205,7 @@ import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import { useMainStore } from '@/store';
 import { slugifyForFilename, useScreenshot } from '@/composables/use-screenshot.js';
-import { fetchWithTimeout } from '@/utils/fetch-with-timeout.js';
+import { loadAvatarDataUrl } from '@/utils/features/cyber-atlas/avatar-data-url.js';
 import { posterCssVars } from '@/utils/features/cyber-atlas/css-vars.js';
 import { posterPreviewScale, resolvePosterStyle, resolveShareTarget } from '@/utils/features/cyber-atlas/poster.js';
 import { renderQrSvg } from '@/utils/features/cyber-atlas/qr-code.js';
@@ -271,13 +271,6 @@ const shouldRenderNickname = computed(() => hasUserNickname.value && showNicknam
 let avatarFetchPromise = null;
 let avatarFetchToken = 0;
 
-const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-    reader.onerror = () => reject(reader.error || new Error('Failed to read avatar blob'));
-    reader.readAsDataURL(blob);
-});
-
 // Preload the signed-in avatar as a data: URL so html-to-image embeds it
 // directly without re-fetching with cache-busting query params or Referer.
 watch(userPhotoURL, (url) => {
@@ -294,17 +287,7 @@ watch(userPhotoURL, (url) => {
     }
     if (typeof fetch !== 'function' || typeof FileReader === 'undefined') return;
 
-    avatarFetchPromise = fetchWithTimeout(url, {
-        referrerPolicy: 'no-referrer',
-        mode: 'cors',
-        credentials: 'omit',
-        timeoutMs: AVATAR_FETCH_TIMEOUT_MS,
-    })
-        .then((res) => {
-            if (!res.ok) throw new Error(`Avatar HTTP ${res.status}`);
-            return res.blob();
-        })
-        .then((blob) => blobToDataUrl(blob))
+    avatarFetchPromise = loadAvatarDataUrl(url, { timeoutMs: AVATAR_FETCH_TIMEOUT_MS })
         .then((dataUrl) => {
             if (token === avatarFetchToken && dataUrl.startsWith('data:')) {
                 avatarDataUrl.value = dataUrl;
@@ -333,6 +316,9 @@ const posterRootStyle = computed(() => ({
     background: posterStyle.value.background,
 }));
 
+// The poster is to show the avatar, but its data: URL is not there (yet).
+const isAvatarPending = () => showAvatar.value && hasUserAvatar.value && !avatarDataUrl.value;
+
 const savePoster = async () => {
     if (!posterRef.value) return;
     await capture(posterRef.value, {
@@ -340,8 +326,8 @@ const savePoster = async () => {
         trackLabel: 'CyberAtlasPoster',
         pixelRatio: 3,
         beforeCapture: async () => {
-            if (avatarFetchPromise) await avatarFetchPromise;
-            if (showAvatar.value && hasUserAvatar.value && !avatarDataUrl.value) {
+            if (isAvatarPending()) await avatarFetchPromise;
+            if (isAvatarPending()) {
                 suppressAvatarForCapture.value = true;
                 await nextTick();
                 return () => {
