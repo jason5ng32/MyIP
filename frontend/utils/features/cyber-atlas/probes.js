@@ -291,7 +291,8 @@ const drawCanvasSample = () => {
 
 const probeCanvasNoise = () => isCanvasNoisy(drawCanvasSample(), drawCanvasSample());
 
-const NO_WEBGL = { gpuTier: 'unknown', webglMasked: false };
+// Without a WebGL reading there is nothing to call masked or standard.
+const NO_WEBGL = { gpuTier: 'unknown', webglMasked: null };
 
 const probeWebGL = () => {
     if (typeof document === 'undefined') return NO_WEBGL;
@@ -540,7 +541,7 @@ export const runCyberAtlasProbes = async () => {
     );
     const cookiesEnabled = hasNavigator && typeof navigator.cookieEnabled === 'boolean'
         ? navigator.cookieEnabled
-        : true;
+        : null;
     const canvasRandomized = probeCanvasNoise();
 
     const darkScheme = matchesMedia('(prefers-color-scheme: dark)');

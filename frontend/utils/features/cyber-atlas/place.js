@@ -77,6 +77,16 @@ export const hasHostingOrAnonymizerExit = (cards = [], anonymityByIp = {}) => ca
     || CONFIRMED_ANONYMITY_CODES.has(anonymityByIp?.[card?.ip]));
 
 /**
+ * Whether the browser blocks WebRTC: false once a STUN server answered, true
+ * when every server reported it unavailable, null otherwise (a timeout or an
+ * error says nothing about blocking).
+ */
+const readWebrtcBlocked = (webrtc, servers) => {
+    if (servers.length > 0) return false;
+    return webrtc?.unavailable === true ? true : null;
+};
+
+/**
  * Summarize homepage snapshots (ip, webrtc, dns; persona-normalized),
  * Cloudflare trace, and browser locale into the Route/Craft network-exit
  * features the scorer reads.
@@ -134,7 +144,7 @@ export const summarizeNetworkExits = ({ ip, webrtc, dns, trace, browser, anonymi
         : null;
 
     const webrtcRan = Boolean(webrtc && Array.isArray(webrtc.servers));
-    const webrtcBlocked = Boolean(webrtc && Array.isArray(webrtc.servers) && webrtc.servers.length === 0);
+    const webrtcBlocked = readWebrtcBlocked(webrtc, webrtcServers);
     const exitSet = new Set(exitCountries);
     const webrtcMismatch = exitCountries.length > 0 && webrtcServers.some((server) => {
         const country = normalizeCountry(server?.countryCode);
