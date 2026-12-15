@@ -7,7 +7,7 @@ import { isRunningAsPwa } from '../../pwa.js';
 import {
     COSMETIC_BAITS, COSMETIC_POLL_MS, COSMETIC_WAIT_MS,
 } from '../adblock-test.js';
-import { placeBait, readBaitHidden } from '../ad-bait.js';
+import { placeBait, readBaitHidden } from '../element-visibility.js';
 import { isFontInstalled, makeFontMeasurer, measureFontBaselines } from '../../font-measurer.js';
 
 const REFRESH_MAX_FRAMES = 10;
@@ -462,9 +462,10 @@ export const pollUntil = (check, { waitMs, pollMs }) => new Promise((resolve) =>
 });
 
 /**
- * Off-screen cosmetic bait check (COSMETIC_BAITS & ad-bait.js of the Adblock
- * Test): true once any bait is hidden, false after `waitMs`. Runs on its own,
- * apart from runCyberAtlasProbes, so its wait delays no other probe.
+ * Off-screen cosmetic bait check (COSMETIC_BAITS of the Adblock Test,
+ * element-visibility.js): true once any bait is hidden, false after `waitMs`.
+ * Runs on its own, apart from runCyberAtlasProbes, so its wait delays no other
+ * probe.
  */
 export const probeCosmeticAdblock = async ({
     waitMs = COSMETIC_WAIT_MS,
