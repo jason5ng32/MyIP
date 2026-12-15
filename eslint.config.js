@@ -2,34 +2,24 @@
 // rules (.editorconfig covers the basics) and no TypeScript rules.
 
 import { fileURLToPath } from 'node:url';
-import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
+import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import js from '@eslint/js';
 import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 
 export default defineConfig([
   includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url))),
-  // public/ is served as is; ui/ is shadcn-vue CLI output, kept verbatim
-  globalIgnores(['public/', 'frontend/components/ui/']),
 
   js.configs.recommended,
   vue.configs['flat/essential'],
 
   {
     rules: {
-      // A leading underscore marks a name as unused on purpose
-      'no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_',
-        destructuredArrayIgnorePattern: '^_',
-        ignoreRestSiblings: true,
-      }],
-      // Full-width and other special spaces are fine inside text
-      'no-irregular-whitespace': ['error', { skipStrings: true, skipTemplates: true, skipRegExps: true, skipComments: true }],
-      // Style, not mistakes
+      // Unused on purpose: `const { drop, ...rest }`, and a loop's `_i`
+      'no-unused-vars': ['error', { varsIgnorePattern: '^_', ignoreRestSiblings: true }],
+      // Invisible characters are spelled as escapes, in text too
+      'no-irregular-whitespace': ['error', { skipStrings: false }],
       'vue/multi-word-component-names': 'off',
-      'preserve-caught-error': 'off',
-      'no-useless-assignment': 'off', // `let x = null` before a try is the house habit
       // A component used in a template but never imported; these are global
       'vue/no-undef-components': ['error', {
         ignorePatterns: ['^Router(Link|View)$', '^i18n-t$', '^pwa-install$'],
@@ -58,9 +48,5 @@ export default defineConfig([
   {
     files: ['*.js', '*.cjs', 'api/**/*.js', 'server/**/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
     languageOptions: { globals: globals.node },
-  },
-  {
-    files: ['tests/**/*.js'],
-    languageOptions: { globals: { window: 'readonly' } }, // stubbed by the specs
   },
 ]);
