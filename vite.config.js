@@ -165,12 +165,19 @@ export default defineConfig(({ mode }) => {
   // Maps go to Sentry, then get deleted from dist/ — users never download them.
   const sentryUploadEnabled = !!env.SENTRY_AUTH_TOKEN
     && (env.SENTRY_ENVIRONMENT || 'production') === 'production';
+  // Stamped into every chunk by the plugin below, so the SDK can tell our stack
+  // frames from third-party ones. Empty in a build the plugin doesn't run in:
+  // sentry-init.js then leaves the tagging out.
+  const sentryApplicationKey = sentryUploadEnabled ? 'myip' : '';
 
   const backEndPort = parseInt(env.BACKEND_PORT || 11966, 10);
   const frontEndPort = parseInt(env.FRONTEND_PORT || 18966, 10);
   const firebaseAuthTarget = firebaseAuthProxyTarget(env.VITE_FIREBASE_PROJECT_ID);
 
   return {
+    define: {
+      __SENTRY_APPLICATION_KEY__: JSON.stringify(sentryApplicationKey),
+    },
     plugins: [
       vue({
         template: {
@@ -199,6 +206,7 @@ export default defineConfig(({ mode }) => {
         org: env.SENTRY_ORG,
         project: env.SENTRY_PROJECT_FRONTEND,
         authToken: env.SENTRY_AUTH_TOKEN,
+        applicationKey: sentryApplicationKey,
         telemetry: false,
         sourcemaps: {
           // Rolldown's module-loading runtime chunk has no source to map —
