@@ -52,7 +52,8 @@ Licensed under AGPL-3.0-only (`LICENSE`).
 | `pnpm preview` | Vite preview of the build output |
 | `pnpm start` | Built front-end + backend |
 | `pnpm test` | Run all `tests/*.test.js` specs |
-| `pnpm check` | `test` + `build` — the pre-commit self-check |
+| `pnpm lint` | ESLint over JS and Vue (`eslint.config.js`): mistakes only, no formatting or TypeScript rules |
+| `pnpm check` | `lint` + `test` + `build` — the pre-commit self-check |
 | `pnpm run deploy` | Production deploy (`scripts/deploy.js`): pull, install, build, restart via pm2, wait for both servers to answer, then the optional local edge-cache purge script (bare `pnpm deploy` is pnpm's own command); one run at a time per checkout; `--if-changed` makes it a no-op unless upstream has a commit not yet deployed here (for a scheduler) |
 
 **pnpm only** (pinned via `packageManager`); `pnpm-lock.yaml` is committed and

@@ -24,7 +24,7 @@ New here? Look for issues labeled
    **pnpm only.** npm or yarn would produce a competing lockfile — PRs that touch
    `package-lock.json` / `yarn.lock` will be asked to redo the install with pnpm.
 3. Make your change — **one concern per PR**, don't bundle unrelated changes.
-4. **Run `pnpm check`** (tests + production build). It must be green before you open a PR.
+4. **Run `pnpm check`** (lint + tests + production build). It must be green before you open a PR.
 5. Open your PR **against `dev`**, rebased onto the latest `dev`, with a clear
    description of what changed and why.
 
