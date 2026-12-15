@@ -63,7 +63,7 @@ use npm / yarn — they'd produce a competing lockfile.
 
 ```
 .
-├── AGENTS.md / CLAUDE.md        ← this file + Claude pointer to it
+├── AGENTS.md                    ← this file
 ├── frontend/                    ← Vue 3 SPA (see frontend/AGENTS.md)
 ├── api/                         ← Express handlers (see api/AGENTS.md)
 ├── server/                      ← backend-only code (logger / guards / …;
