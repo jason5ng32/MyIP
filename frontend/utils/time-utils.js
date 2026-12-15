@@ -28,7 +28,7 @@ export const formatUtcOffset = (offsetMinutes) => {
 export const getZoneUtcOffsetMinutes = (timezone, at = new Date()) => {
     if (!timezone) return null;
 
-    let label = '';
+    let label;
     try {
         label = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longOffset' })
             .formatToParts(at)

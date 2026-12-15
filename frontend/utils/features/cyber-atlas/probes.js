@@ -426,7 +426,7 @@ const probeHostCandidateMasked = () => new Promise((resolve) => {
 export const pollUntil = (check, { waitMs, pollMs }) => new Promise((resolve) => {
     const startedAt = Date.now();
     const tick = () => {
-        let ok = false;
+        let ok;
         try { ok = Boolean(check()); } catch { ok = false; }
         if (ok) { resolve(true); return; }
         const left = waitMs - (Date.now() - startedAt);

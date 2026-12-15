@@ -5,7 +5,7 @@
 // { vendor, renderer, hasDebugInfo }, or null without a WebGL context.
 export const readWebGLInfo = () => {
     if (typeof document === 'undefined') return null;
-    let gl = null;
+    let gl;
     try {
         const canvas = document.createElement('canvas');
         gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
