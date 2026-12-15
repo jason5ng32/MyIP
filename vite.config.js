@@ -209,9 +209,6 @@ export default defineConfig(({ mode }) => {
         applicationKey: sentryApplicationKey,
         telemetry: false,
         sourcemaps: {
-          // Rolldown's module-loading runtime chunk has no source to map —
-          // skip it so every build doesn't warn about its missing .map
-          ignore: ['**/rolldown-runtime*.js'],
           filesToDeleteAfterUpload: ['dist/**/*.map'],
         },
       }),
@@ -226,17 +223,6 @@ export default defineConfig(({ mode }) => {
       // don't generate them at all (they'd end up publicly served from dist/)
       sourcemap: sentryUploadEnabled ? 'hidden' : false,
       rollupOptions: {
-        // @vueuse/core ships a couple of /* #__PURE__ */ comments in positions
-        // Rolldown (Vite 8's new bundler) can't interpret. They're harmless —
-        // just slightly less aggressive tree-shaking for those call sites —
-        // but the warnings clutter every build. Filter them out and let
-        // everything else through. Drop this once @vueuse/core fixes positions.
-        onwarn(warning, defaultHandler) {
-          if (warning.code === 'INVALID_ANNOTATION' && warning.id?.includes('@vueuse/core')) {
-            return;
-          }
-          defaultHandler(warning);
-        },
         output: {
           assetFileNames: (assetInfo) => {
             if (assetInfo.fileName && (assetInfo.fileName.endsWith('.woff') || assetInfo.fileName.endsWith('.woff2'))) {
