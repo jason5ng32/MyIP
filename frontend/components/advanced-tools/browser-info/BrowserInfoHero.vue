@@ -19,13 +19,15 @@
             </div>
 
             <!-- The UA string as sent -->
-            <div class="rounded-lg bg-muted p-3 space-y-2">
+             <div class="space-y-2">
+            <div class="rounded-lg bg-muted p-3 ">
                 <div class="flex items-center justify-between gap-2">
-                    <Badge variant="default">{{ t('browserinfo.hero.ua') }}</Badge>
-                    <CopyButton :value="hero.ua" class="-mr-1 hover:bg-info/10" :aria-label="t('browserinfo.hero.copyUa')" />
+                  <span class="text-xs text-muted-foreground">{{ t('browserinfo.hero.ua') }}</span>
+                    <CopyButton :value="hero.ua" class="hover:bg-muted-foreground/10" :aria-label="t('browserinfo.hero.copyUa')" :tooltip="t('browserinfo.hero.copyUa')" />
                 </div>
-                <pre class="font-mono text-sm text-wrap bg-muted-foreground/10 p-2 rounded-md">{{ hero.ua }}</pre>
-                <div class="text-xs text-muted-foreground">{{ t('browserinfo.hero.uaNote') }}</div>
+                <div class="font-mono text-sm text-wrap text-primary font-bold">{{ hero.ua }}</div>
+            </div>
+            <div class="text-xs text-muted-foreground">{{ t('browserinfo.hero.uaNote') }}</div>
             </div>
         </CardContent>
     </Card>
@@ -37,7 +39,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import CopyButton from '@/components/widgets/CopyButton.vue';
 import BrowserInfoTile from './BrowserInfoTile.vue';
 
