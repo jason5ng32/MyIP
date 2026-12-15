@@ -2612,5 +2612,66 @@
         }
       }
     ]
+  },
+  {
+    "version": "v8.5.0",
+    "date": "Beta",
+    "content": [
+      {
+        "type": "improve",
+        "change": {
+          "en": "Browser Info & Fingerprint, rebuilt: your browser, system, screen and hardware at a glance, with feature support, a fingerprint summary and the encryption your connection uses",
+          "zh": "重做「浏览器信息与指纹」：浏览器、系统、屏幕与硬件信息一目了然，并展示特性支持、指纹摘要和连接所用的加密方式",
+          "zh-TW": "重做「瀏覽器資訊與指紋」：瀏覽器、系統、螢幕與硬體資訊一目了然，並顯示功能支援、指紋摘要和連線所用的加密方式",
+          "fr": "Infos et empreinte du navigateur, entièrement repensé : navigateur, système, écran et matériel en un coup d'œil, avec les fonctionnalités prises en charge, un résumé de l'empreinte et le chiffrement de votre connexion",
+          "ru": "Инструмент «Сведения и отпечаток браузера» создан заново: браузер, система, экран и оборудование с первого взгляда, а также поддержка функций, сводка отпечатка и шифрование вашего соединения",
+          "pt-BR": "Informações e impressão digital do navegador, refeita: navegador, sistema, tela e hardware em um só olhar, com os recursos compatíveis, um resumo da impressão digital e a criptografia da sua conexão"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "DNS Resolution groups resolvers that return the same answer, and shows the TTL and who each IP belongs to",
+          "zh": "DNS 解析会把返回相同结果的解析器归为一组，并显示 TTL 和每个 IP 的归属",
+          "zh-TW": "DNS 解析會把傳回相同結果的解析器歸為一組，並顯示 TTL 和每個 IP 的歸屬",
+          "fr": "Résolution DNS regroupe les résolveurs qui renvoient la même réponse, et affiche le TTL et le titulaire de chaque IP",
+          "ru": "«Разрешение DNS» группирует резолверы с одинаковым ответом и показывает TTL и принадлежность каждого IP",
+          "pt-BR": "Resolução DNS agrupa os resolvedores que retornam a mesma resposta e mostra o TTL e a quem pertence cada IP"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Rule Test runs when you start it, with a setup guide that gives copyable rules and a summary of the results",
+          "zh": "分流测试改为手动开始，并新增配置指南（规则可直接复制）和结果摘要",
+          "zh-TW": "分流測試改為手動開始，並新增設定指南（規則可直接複製）和結果摘要",
+          "fr": "Test de règles se lance à votre demande, avec un guide de configuration aux règles copiables et un résumé des résultats",
+          "ru": "«Проверка правил» запускается по вашей команде; добавлены руководство по настройке с готовыми для копирования правилами и сводка результатов",
+          "pt-BR": "Teste de regras é executado quando você o inicia, com um guia de configuração com regras copiáveis e um resumo dos resultados"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Speed Test no longer fails because of a single lost request",
+          "zh": "网速测试不再因为单个请求失败而整体失败",
+          "zh-TW": "網速測試不再因為單一請求失敗而整體失敗",
+          "fr": "Test de vitesse n'échoue plus à cause d'une seule requête perdue",
+          "ru": "«Тест скорости» больше не завершается ошибкой из-за одного потерянного запроса",
+          "pt-BR": "Teste de velocidade não falha mais por causa de uma única solicitação perdida"
+        }
+      },
+      {
+        "type": "fix",
+        "change": {
+          "en": "Fixed some issues",
+          "zh": "修复了一些问题",
+          "zh-TW": "修正了一些問題",
+          "fr": "Correction de divers problèmes",
+          "ru": "Исправлены некоторые проблемы",
+          "pt-BR": "Corrigidos alguns problemas"
+        }
+      }
+    ]
   }
 ]
