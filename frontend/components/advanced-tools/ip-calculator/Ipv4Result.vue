@@ -72,7 +72,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ArrowLeftRight, Binary, EyeOff, Network, Info } from '@lucide/vue';
+import { ArrowLeftRight, Binary, EyeOff, Network } from '@lucide/vue';
 import { Card, CardContent } from '@/components/ui/card';
 import CalcSection from './CalcSection.vue';
 import ValueRow from './ValueRow.vue';

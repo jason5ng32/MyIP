@@ -231,8 +231,6 @@ describe('CAIDA rows', () => {
 });
 
 describe('maxmind row', () => {
-    const MM = 'https://download.maxmind.com/geoip/databases/';
-
     // A tar.gz holding `<dated dir>/<file>`, as MaxMind ships it.
     const archiveOf = async (file, body) => {
         const dir = fs.mkdtempSync(path.join(root, 'mm-src-'));
