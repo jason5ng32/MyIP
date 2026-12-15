@@ -10,6 +10,8 @@ import { MIGRATIONS_DIR, MIGRATION_LOCK_KEY, orderMigrations, readMigrationFiles
 import { ensureUser } from '../server/db/users.js';
 import { listAchievements, unlockAchievement } from '../server/db/achievements.js';
 import { FEATURE_USES, recordFeatureUse, sumFeatureUses } from '../server/db/feature-uses.js';
+import { recordArchetype, sumArchetypes } from '../server/db/cyber-atlas-tally.js';
+import { ARCHETYPE_CODES } from '../common/codes/cyber-atlas.js';
 import { countFeatureUse } from '../server/count-feature-use.js';
 import { fakeUserDb, fakeStorage } from './fake-user-db.js';
 import configsHandler from '../api/configs.js';
@@ -416,7 +418,7 @@ describe('/api/configs userStorage', () => {
     });
 });
 
-describe('achievement, feature-use, synced-item and sync-settings migrations', () => {
+describe('achievement, feature-use, synced-item, sync-settings and tally migrations', () => {
     // Pinned: the shapes other tooling (data migrations) is written against.
     const tableOf = (sql) => sql.split('\n').filter((line) => !line.startsWith('--')).join(' ').replace(/\s+/g, ' ').trim();
 
@@ -444,6 +446,12 @@ describe('achievement, feature-use, synced-item and sync-settings migrations', (
         const byName = Object.fromEntries((await readMigrationFiles()).map(({ name, sql }) => [name, sql]));
         assert.equal(tableOf(byName['0005_sync_settings']), 'CREATE TABLE sync_settings ( user_id text PRIMARY KEY REFERENCES users(id), '
             + 'collections text[] NOT NULL, updated_at timestamptz NOT NULL DEFAULT now() );');
+    });
+
+    it('0006 creates cyber_atlas_tally, exactly: no column about who reported', async () => {
+        const byName = Object.fromEntries((await readMigrationFiles()).map(({ name, sql }) => [name, sql]));
+        assert.equal(tableOf(byName['0006_cyber_atlas_tally']), 'CREATE TABLE cyber_atlas_tally ( day date NOT NULL, '
+            + 'code text NOT NULL, count integer NOT NULL DEFAULT 0, PRIMARY KEY (day, code) );');
     });
 });
 
@@ -496,6 +504,45 @@ describe('feature-uses repository', () => {
     it('rejects a feature outside the list before touching the db', async () => {
         const db = fakeUserDb();
         await assert.rejects(recordFeatureUse(db.query, 'u', 'invisibility_' + 'test'), TypeError);
+        assert.equal(db.calls.length, 0);
+    });
+});
+
+describe('cyber-atlas tally repository', () => {
+    it('sums nothing as every code at zero', async () => {
+        const db = fakeUserDb();
+        const empty = await sumArchetypes(db.query);
+        assert.equal(empty.total, 0);
+        assert.deepEqual(Object.keys(empty.counts), [...ARCHETYPE_CODES]);
+        assert.ok(Object.values(empty.counts).every((n) => n === 0));
+    });
+
+    it('counts per day and code, summing every day into all-time counts', async () => {
+        const days = [new Date(2026, 10, 1, 12), new Date(2026, 10, 1, 13), new Date(2026, 10, 2, 9)];
+        const db = fakeUserDb({ now: () => days.shift() });
+        await recordArchetype(db.query, 'RSHT');
+        await recordArchetype(db.query, 'RSHT');
+        await recordArchetype(db.query, 'RSHT');
+        assert.deepEqual([...db.tally.values()], [2, 1]);
+        const { total, counts } = await sumArchetypes(db.query);
+        assert.equal(total, 3);
+        assert.equal(counts.RSHT, 3);
+        assert.equal(counts.NOLV, 0);
+        assert.ok(db.calls.every(({ text }) => !text.includes("'RSHT'")));
+    });
+
+    it('drops a stored code outside the list from counts and total', async () => {
+        const query = async () => ({ rows: [{ code: 'NOLV', total: '4' }, { code: 'XXXX', total: '9' }] });
+        const { total, counts } = await sumArchetypes(query);
+        assert.equal(total, 4);
+        assert.equal('XXXX' in counts, false);
+    });
+
+    it('rejects an unknown code before touching the db', async () => {
+        const db = fakeUserDb();
+        for (const code of ['XXXX', 'rsht', '', undefined]) {
+            await assert.rejects(recordArchetype(db.query, code), TypeError);
+        }
         assert.equal(db.calls.length, 0);
     });
 });

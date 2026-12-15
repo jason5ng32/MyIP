@@ -31,9 +31,13 @@ const SQL = {
     upsertSettings: 'INSERT INTO sync_settings (user_id, collections) VALUES ($1, $2::text[]) '
         + 'ON CONFLICT (user_id) DO UPDATE SET collections = EXCLUDED.collections, updated_at = now()',
     deleteDisabled: 'DELETE FROM synced_items WHERE user_id = $1 AND collection <> ALL($2::text[])',
+    recordArchetype: 'INSERT INTO cyber_atlas_tally (day, code, count) VALUES (CURRENT_DATE, $1, 1) '
+        + 'ON CONFLICT (day, code) DO UPDATE SET count = cyber_atlas_tally.count + 1',
+    sumArchetypes: 'SELECT code, SUM(count)::bigint AS total FROM cyber_atlas_tally GROUP BY code',
 };
 
-// `{ query, users, achievements, uses, syncedItems, syncSettings, calls }`; `now()` stamps new rows,
+// `{ query, users, achievements, uses, syncedItems, syncSettings, tally, calls }`; `now()` stamps new rows
+// (its local date is CURRENT_DATE),
 // a foreign key to users is enforced like Postgres would, and bigint columns come back as text.
 export const fakeUserDb = ({ now = () => new Date() } = {}) => {
     const users = new Map();
@@ -42,6 +46,11 @@ export const fakeUserDb = ({ now = () => new Date() } = {}) => {
     // `${user}\u0000${collection}\u0000${version}\u0000${item}` → a synced_items row (data parsed, as jsonb arrives)
     const syncedItems = new Map();
     const syncSettings = new Map(); // user → { collections, updated_at }
+    const tally = new Map(); // `${day}\u0000${code}` → count
+    const today = () => {
+        const at = now();
+        return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+    };
     let seq = 0;
     const syncedOf = (user, collection, version) => [...syncedItems.values()]
         .filter((row) => row.user_id === user && row.collection === collection && row.schema_version === version);
@@ -135,12 +144,25 @@ export const fakeUserDb = ({ now = () => new Date() } = {}) => {
                     if (row.user_id === id && !value.includes(row.collection)) syncedItems.delete(key);
                 }
                 return { rows: [] };
+            case SQL.recordArchetype: {
+                const key = `${today()}\u0000${id}`;
+                tally.set(key, (tally.get(key) ?? 0) + 1);
+                return { rows: [] };
+            }
+            case SQL.sumArchetypes: {
+                const totals = new Map();
+                for (const [key, count] of tally) {
+                    const code = key.split('\u0000')[1];
+                    totals.set(code, (totals.get(code) ?? 0) + count);
+                }
+                return { rows: [...totals].map(([code, total]) => ({ code, total: String(total) })) };
+            }
             default:
                 throw new Error(`unexpected SQL: ${sql}`);
         }
     };
 
-    return { query, users, achievements, uses, syncedItems, syncSettings, calls };
+    return { query, users, achievements, uses, syncedItems, syncSettings, tally, calls };
 };
 
 // A ready user storage over `db`, the shape requireUserStorage() and the handlers use.

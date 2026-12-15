@@ -15,14 +15,14 @@ describe('URL_PARAMS registry', () => {
     it('names each parameter once, with a known kind', () => {
         const names = URL_PARAMS.map((param) => param.name);
         assert.equal(new Set(names).size, names.length);
-        for (const param of URL_PARAMS) assert.ok(['override', 'dev', 'legacy'].includes(param.kind), param.name);
+        for (const param of URL_PARAMS) assert.ok(['override', 'dev', 'legacy', 'ui'].includes(param.kind), param.name);
     });
 
-    it('lists the overrides, dev preview and legacy link', () => {
+    it('lists the overrides, dev preview, legacy link and UI link', () => {
         assert.deepEqual(URL_OVERRIDE_PARAMS.map(({ name, preference }) => [name, preference]),
             [['hl', 'lang'], ['theme', 'theme'], ['ipdb', 'ipGeoSource'], ['probes', 'ipCardsToShow']]);
         assert.deepEqual(URL_PARAMS.filter((p) => p.kind !== 'override').map((p) => [p.name, p.kind]),
-            [['festival', 'dev'], ['tool', 'legacy']]);
+            [['festival', 'dev'], ['tool', 'legacy'], ['about', 'ui']]);
     });
 
     it('ties each override to one synced preference with a parser, and only overrides to one', () => {

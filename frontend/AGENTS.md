@@ -129,7 +129,13 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
 - Homepage state reaches a tool page through the store, the app-events
   collectors and the command bus: a cached Home keeps its commands registered,
   so a caller dispatches in place and goes home first only when
-  `hasAppCommand()` says Home never mounted (Persona Check, Snapshot History's save).
+  `hasAppCommand()` says Home never mounted (Snapshot History's save; the
+  homepage tests a tool depends on: `use-home-tests.js` over
+  `utils/home-tests.js`). That trip listens for the `*:finished` events of
+  what Home's initial load runs (ipinfo, the `autoRun*` sections) instead of
+  dispatching them, then returns to the origin's fullPath while still on
+  Home — a history step when it is the previous entry
+  (`resolveReturnTarget`); a toast names the tool until it ends.
 
 ### ASN Profile
 
@@ -157,6 +163,28 @@ Clear all cover the whole list; the toolbar under them scopes both tabs
 starred. Analysis entries toggle those tokens (`toggleQueryPick`), never a tab
 switch. Anything per IP stays single-IP: a row opens the QueryIP dialog or
 links to the Blocklist tool — no bulk path to the IPCheck.ing API.
+
+### Cyber Atlas
+
+The Cyber Archetype Atlas (slug `cyberatlas`; code says `cyber-atlas` for
+the feature, `archetype` for one of the sixteen types).
+`data/cyber-atlas.js` is the registry: axes, clans, the sixteen archetypes
+and the closed signal id list (`ATLAS_SIGNAL_IDS`). The pure layer is
+`utils/features/cyber-atlas/` (probes, place, scorer, then the visuals),
+driven by `use-cyber-atlas.js`: persona snapshots (the missing homepage
+tests run through `use-home-tests.js`), the report collector's IP section
+for anonymity codes, the Cloudflare trace and local probes. A signal weighs
+in only when its input exists (anonymity codes only from sources with an
+anonymizer verdict; a probe that cannot measure answers null, never a
+"standard" reading). New signal = an id in the registry + its probe /
+scorer branch + a label in every `locales/cyber-atlas/` pack + spec. Its
+copy is that standalone pack, loaded by the page; `?q=` opens an archetype.
+Illustrations are static WebP files, `public/cyber-atlas/<code>.webp`.
+With `userStorage`, a reveal reports its code to `/api/cyberatlas/tally`
+(`use-cyber-atlas-tally.js`; each code once per browser per 24 hours,
+`tally-reports.js`, a failed report giving its claim back), and the stage
+and the poster show its rarity (the smoothed share of results, `rarity.js`,
+every archetype starting at 1 / 16).
 
 ### Snapshots
 
@@ -226,8 +254,12 @@ listener). A size arriving mid-run waits for the speed test to end.
 ### Global URL parameters override preferences
 
 `data/url-params.js` lists every global query parameter (`override` / `dev`
-`?festival=` / `legacy` `/?tool=`); `tests/url-params.test.js` fails on a
-read it lacks. Page inputs (`q`, `vs`) stay per tool, never registered.
+`?festival=` / `legacy` `/?tool=` / `ui` `?about=`); `tests/url-params.test.js`
+fails on a read it lacks. Page inputs (`q`, `vs`) stay per tool, never registered.
+`?about=<tab>` opens the Footer's About sheet on that tab and follows it
+while open (`router.replace`; closing drops it): `use-about-link.js`, only
+on the page on screen; a value naming no tab is stripped in `beforeEach`
+(`utils/about-link.js`).
 Overrides — `?hl=` → `lang`, `?theme=`, `?ipdb=<slug>` (the
 `data/ip-databases.js` row's backend route key) → `ipGeoSource`, `?probes=`
 → `ipCardsToShow` — are parsed by `utils/url-overrides.js` (invalid =
@@ -315,6 +347,7 @@ Every "business state → color" mapping goes through `use-status-tone.js`
 - **Status card** — `keyboard-shortcut-card` (J/K target) `jn-card` (shadow /
   border / outline) + hover lift (IPCard).
 - **Flag** — always `<Icon :icon="'circle-flags:' + code.toLowerCase()" />`.
+  Only two-letter codes and `FLAG_ICON_EXTRAS` ship (`common/flag-icon-subset.js`).
 - **Dates & times** — via `utils/time-utils.js` + the vue-i18n locale; no
   hand-rolled `Intl` / `toLocaleDateString` without a why-comment.
 - **Fit-to-width tokens** — IP / MAC strings in `<FitText>` (`HERO_TIERS` /
@@ -336,7 +369,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
 - **Dialog header** — the `<DialogHeader :icon :title />` primitive.
 - **Toasts** — an immediate one is `store.setAlert`; one that waits, updates
   in place or shows once per page load is `store.queueToast` (plain object;
-  `when: { delayMs, reach }` = `use-attention-gate.js`, `action.to` a route,
+  `when: { delayMs, reach }` = `use-attention-gate.js`, `action.to` a route
+  (a history step when it is the previous entry),
   `track` / `action.track` = `trackEvent` args on show / click),
   run by `use-toast-queue.js` in `Toast.vue` — never feature code there.
 - **Site navigation** — one `Nav.vue` in `App.vue` above every route (fixed;
@@ -352,7 +386,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
   project credit line, hidden on the upstream site — `utils/upstream-site.js`);
   never repeats on-page content (tools, sections); the static shell renders in
   `Footer.vue`, while About / Changelog / Acknowledgement and the CLI dialog
-  load lazily in `widgets/Footer*.vue` when opened.
+  load lazily in `widgets/Footer*.vue` when opened; the Acknowledgement
+  list is the grouped registry `data/acknowledgements.js`.
 - **Page breadcrumb** — every page but Home opens its body with
   `<PageBreadcrumb :items />` above the `<h1>` (← Home / … / current page):
   real links, Home via `resolveBackTarget()`, section crumbs via the Nav's

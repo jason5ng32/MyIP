@@ -6,6 +6,8 @@
 //             parsed by utils/url-overrides.js, never persisted or synced
 // - dev       DEV builds only
 // - legacy    an old link shape, rewritten on arrival
+// - ui        opens a piece of UI; never a preference, kept in step with it
+//             while shown
 
 export const URL_PARAMS = Object.freeze([
   { name: 'hl', kind: 'override', preference: 'lang' },
@@ -16,6 +18,8 @@ export const URL_PARAMS = Object.freeze([
   { name: 'festival', kind: 'dev' },
   // `/?tool=<slug>` → `/tools/<slug>` (utils/legacy-tool-link.js).
   { name: 'tool', kind: 'legacy' },
+  // The Footer's About sheet on a tab (utils/about-link.js).
+  { name: 'about', kind: 'ui' },
 ]);
 
 export const URL_OVERRIDE_PARAMS = Object.freeze(URL_PARAMS.filter((param) => param.kind === 'override'));

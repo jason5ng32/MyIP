@@ -13,6 +13,7 @@ import { useMainStore } from '@/store';
 import { Sonner, toast } from '@/components/ui/sonner';
 import { useToastQueue } from '@/composables/use-toast-queue.js';
 import { trackEvent } from '@/utils/analytics';
+import { resolveReturnTarget } from '@/utils/back-target.js';
 
 const store = useMainStore();
 const alert = computed(() => store.alert);
@@ -40,8 +41,9 @@ watch(alert, (newVal) => {
 
 // Queued toasts (store.queueToast): timing, in-place updates and `once` live
 // in use-toast-queue.js; this draws them. An action runs onClose itself —
-// sonner closes the toast after one without calling onDismiss. A request's
-// `track` is sent when it appears.
+// sonner closes the toast after one without calling onDismiss. An action's
+// `to` steps back when it is the previous history entry, else pushes. A
+// request's `track` is sent when it appears.
 useToastQueue({
     store,
     dismiss: (id) => toast.dismiss(id),
@@ -61,7 +63,10 @@ useToastQueue({
                     onClick: () => {
                         onClose();
                         if (action.track) trackEvent(...action.track);
-                        if (action.to) router.push(action.to);
+                        if (!action.to) return;
+                        const target = router.resolve(action.to).fullPath;
+                        if (resolveReturnTarget(window.history.state, target) === 'back') router.back();
+                        else router.push(action.to);
                     },
                 },
             } : {}),

@@ -1165,7 +1165,8 @@
     "AdblockTest": "檢查你的廣告阻擋器、DNS 過濾或 VPN 實際擋下了什麼",
     "SecurityChecklist": "全面的數位生活安全檢查清單",
     "PersonaCheck": "把網站看到的你，和你想扮成的本地人做對照",
-    "IpBlocklist": "查看 IP 是否出現在垃圾郵件、濫用、代理或 VPN 黑名單上"
+    "IpBlocklist": "查看 IP 是否出現在垃圾郵件、濫用、代理或 VPN 黑名單上",
+    "CyberAtlas": "看看你是 16 個賽博人格中的哪一個"
   },
   "macchecker": {
     "Title": "MAC 位址查詢",
@@ -2227,6 +2228,7 @@
       "greece": "希臘常用",
       "indonesia": "印度尼西亞常用",
       "france": "法國常用",
+      "japan": "日本常用",
       "ai": "AI 服務",
       "social": "社交通訊",
       "productivity": "工作與生產力",
@@ -2400,7 +2402,10 @@
     "IpGeoSourceFallbackTitle": "IP 解析資料來源已切換",
     "IpGeoSourceFallbackMessage": "解析源 {from} 暫時不可用，本次結果臨時改由 {to} 提供。",
     "SignInEmailTakenTitle": "該電子郵件信箱已被使用",
-    "SignInEmailTakenMessage": "該電子郵件信箱已經註冊過帳號，請改用 {other} 登入。"
+    "SignInEmailTakenMessage": "該電子郵件信箱已經註冊過帳號，請改用 {other} 登入。",
+    "HomeTestsTripTitle": "正在為「{tool}」執行需要的基本測試",
+    "HomeTestsTripMessage": "完成後會自動帶你回到該工具。",
+    "HomeTestsTripBack": "立即返回"
   },
   "shortcutKeys": {
     "GoToTop": "回到頂部",
@@ -2440,7 +2445,8 @@
     "SecurityChecklist": "開啟安全檢查清單",
     "PersonaCheck": "開啟深度畫像檢測面板",
     "IpBlocklist": "開啟 IP 黑名單檢查面板",
-    "AsnProfile": "開啟 ASN 檔案查詢面板"
+    "AsnProfile": "開啟 ASN 檔案查詢面板",
+    "CyberAtlas": "開啟賽博人格圖鑑面板"
   },
   "page": {
     "title": "IPCheck.ing - 查詢我的 IP 位址與地理位置 - IP 洩漏測試 - DNS 洩漏測試 - IP 品質檢查 - 網路速度測試 - 全方位 IP 工具箱",
@@ -2501,7 +2507,29 @@
   },
   "acknowledgement": {
     "Title": "致謝",
-    "Note1": "這個專案之所以能夠完成，少不了一些熱心人士與組織的支持和協助，以及提供靈感或開放原始碼的貢獻者。非常感謝大家："
+    "Note1": "這個專案之所以能夠完成，少不了一些熱心人士與組織的支持和協助，以及提供靈感或開放原始碼的貢獻者。非常感謝大家：",
+    "groups": {
+      "hosting": {
+        "title": "主機代管與基礎架構",
+        "description": "專案運作所在的伺服器與網路。"
+      },
+      "data": {
+        "title": "資料與量測",
+        "description": "各項工具背後的 IP、路由與網路量測資料。"
+      },
+      "devTools": {
+        "title": "開發工具",
+        "description": "為專案開發與維運提供的工具和服務。"
+      },
+      "sponsors": {
+        "title": "贊助商",
+        "description": "讓專案得以持續的資金支持。"
+      },
+      "friends": {
+        "title": "專案之友",
+        "description": "一路上為專案提供想法與靈感的人。"
+      }
+    }
   },
   "changelog": {
     "Title": "更新日誌",
@@ -2512,5 +2540,8 @@
   "pwa": {
     "appDescription": "一站式 IP 工具箱",
     "installDescription": "這已經是你第 {count} 次使用 IPCheck.ing 了，將它安裝為應用程式，可以獲得更好的使用體驗，開啟也更方便。"
+  },
+  "cyberatlas": {
+    "Title": "賽博人格圖鑑"
   }
 }

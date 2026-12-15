@@ -154,12 +154,13 @@ export const validateExtraPack = (code, dir, { registered, hasMainPack, exists }
     return errors;
 };
 
-// The three per-locale datasets. Only the main pack is scaffolded by default;
-// the other two are opt-in flags.
+// The four per-locale datasets. Only the main pack is scaffolded by default;
+// the other three are opt-in flags.
 const DATASETS = {
     main: { dir: '', label: 'main pack', sync: 'write' },
     privacy: { dir: 'privacy/', label: 'privacy copy', sync: 'report' },
     checklist: { dir: 'security-checklist/', label: 'security checklist', sync: 'report', keepKey: isChecklistDataKey },
+    atlas: { dir: 'cyber-atlas/', label: 'cyber atlas', sync: 'report' },
 };
 
 /* ------------------------------------------------------------------ */
@@ -171,8 +172,8 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 
 const runNew = (code, flags) => {
-    if (!code) throw new Error('usage: pnpm i18n-new <code> [--privacy] [--checklist]');
-    const extras = ['privacy', 'checklist'].filter((name) => flags.has(`--${name}`));
+    if (!code) throw new Error('usage: pnpm i18n-new <code> [--privacy] [--checklist] [--atlas]');
+    const extras = ['privacy', 'checklist', 'atlas'].filter((name) => flags.has(`--${name}`));
     if (extras.length > 0) addExtraPacks(code, extras);
     else createLocale(code);
 };
@@ -275,7 +276,7 @@ const runSync = () => {
     let addedTotal = 0;
     for (const { code, status } of LOCALES) {
         if (code === FALLBACK_LOCALE) continue;
-        for (const name of ['main', 'privacy', 'checklist']) {
+        for (const name of ['main', 'privacy', 'checklist', 'atlas']) {
             const result = syncOne(code, status, name);
             if (result === 0) continue;
             written += 1;

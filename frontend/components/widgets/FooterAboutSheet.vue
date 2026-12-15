@@ -63,6 +63,7 @@ import { Sheet, SheetContent, SheetClose } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Compass, ExternalLink } from '@lucide/vue';
+import { ABOUT_TABS } from '@/utils/about-link.js';
 
 const FooterChangelog = defineAsyncComponent(() => import('./FooterChangelog.vue'));
 const FooterAcknowledgements = defineAsyncComponent(() => import('./FooterAcknowledgements.vue'));
@@ -75,7 +76,7 @@ const emit = defineEmits(['update:open', 'update:tab']);
 
 const { t, tm, rt } = useI18n();
 
-const tabs = ['about', 'acknowledgement', 'changelog'];
+const tabs = ABOUT_TABS;
 const sheetBody = ref(null);
 const hasOpenedChangelog = ref(false);
 const hasOpenedAcknowledgement = ref(false);

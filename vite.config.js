@@ -1,42 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { CodeInspectorPlugin } from 'code-inspector-plugin';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { PREFS_STORAGE_KEY } from './frontend/data/default-preferences.js';
-import { LOCALE_CODES } from './common/locale-registry.js';
+import { LOCALE_CODES, FULL_LOCALE_CODES } from './common/locale-registry.js';
 import { stripPack } from './common/locale-pack.js';
 import { FIREBASE_AUTH_PROXY_PATH, firebaseAuthProxyTarget } from './common/firebase-auth-proxy.js';
-
-const nodeModuleChunkGroups = {
-  vendor: ['vue', 'vue-router', 'vue-i18n'],
-  chart: ['chart.js'],
-  speedtest: ['@cloudflare/speedtest'],
-  'browser-detect': ['@thumbmarkjs/thumbmarkjs', 'ua-parser-js'],
-};
-
-const sourceChunkGroups = {
-  'utils-getips': [
-    '/frontend/utils/getips/index',
-    '/frontend/utils/ip/valid-ip',
-    '/frontend/utils/ip/transform-ip-data'
-  ],
-  'utils-auth': [
-    '/frontend/utils/authenticated-fetch'
-  ]
-};
-
-function isNodePackage(normalizedId, packageName) {
-  const nodeModulesPath = '/node_modules/';
-  const nodeModulesIndex = normalizedId.lastIndexOf(nodeModulesPath);
-
-  if (nodeModulesIndex === -1) {
-    return false;
-  }
-
-  const packagePath = normalizedId.slice(nodeModulesIndex + nodeModulesPath.length);
-  return packagePath === packageName || packagePath.startsWith(`${packageName}/`);
-}
+import { subsetFlagIcons } from './common/flag-icon-subset.js';
+import { precompressPlugin } from './common/precompress-plugin.js';
 
 // `index.html` contains a small conditional block delimited by
 // `<!-- @site-url:open -->` … `<!-- @site-url:close -->` and uses
@@ -83,14 +57,15 @@ const localeStripPlugin = () => ({
 // locale-pack chunks in the bundle and injects a small head script that
 // picks the language exactly like locales/i18n.js (?hl= → stored prefs →
 // browser language → en; tests/index-html-i18n.test.js runs it) and appends a
-// <link rel="modulepreload"> for every pack on its fallback chain — the
-// same set mount awaits — while the HTML is still streaming; the
-// packs then download in parallel with the main bundle. A wrong pick only
-// wastes one preload; the real import decides. Dev serves no bundle, so
-// nothing is injected there.
+// <link rel="modulepreload"> for the packs mount awaits (bootLocales():
+// a full locale's own pack, a beta locale's whole fallback chain) while the
+// HTML is still streaming; the packs then download in parallel with the main
+// bundle. A wrong pick only wastes one preload; the real import decides. Dev
+// serves no bundle, so nothing is injected there.
 const localePreloadPlugin = () => {
-  const preloadScript = (chunks) => `(function () {
+  const preloadScript = (chunks, fullCodes) => `(function () {
   var chunks = ${JSON.stringify(chunks)};
+  var full = ${JSON.stringify(fullCodes)};
   // Mirrors matchLocale() in common/locale-registry.js.
   var match = function (tag) {
     var wanted = String(tag || '').toLowerCase();
@@ -111,11 +86,14 @@ const localePreloadPlugin = () => {
     } catch (e) { /* malformed entry — fall through to the default pick */ }
   }
   if (!lang) lang = match(navigator.language) || 'en';
-  // Same chain as fallbackChain(): variant, base, en.
+  // Same packs as bootLocales(): a full locale alone, else the fallback
+  // chain (variant, base, en).
   var chain = [lang];
-  var base = lang.split('-')[0];
-  if (base !== lang && chunks[base]) chain.push(base);
-  if (chain.indexOf('en') === -1) chain.push('en');
+  if (full.indexOf(lang) === -1) {
+    var base = lang.split('-')[0];
+    if (base !== lang && chunks[base]) chain.push(base);
+    if (chain.indexOf('en') === -1) chain.push('en');
+  }
   chain.forEach(function (l) {
     if (!chunks[l]) return;
     var link = document.createElement('link');
@@ -147,30 +125,34 @@ const localePreloadPlugin = () => {
         if (Object.keys(ordered).length === 0) return html;
         return {
           html,
-          tags: [{ tag: 'script', children: preloadScript(ordered), injectTo: 'head' }],
+          tags: [{
+            tag: 'script',
+            children: preloadScript(ordered, FULL_LOCALE_CODES.filter((code) => ordered[code])),
+            injectTo: 'head',
+          }],
         };
       },
     },
   };
 };
 
-function manualChunks(id) {
-  const normalizedId = id.replaceAll('\\', '/');
-
-  for (const [chunkName, packages] of Object.entries(nodeModuleChunkGroups)) {
-    if (packages.some((packageName) => isNodePackage(normalizedId, packageName))) {
-      return chunkName;
-    }
-  }
-
-  for (const [chunkName, modules] of Object.entries(sourceChunkGroups)) {
-    if (modules.some((moduleName) => normalizedId.includes(moduleName))) {
-      return chunkName;
-    }
-  }
-
-  return undefined;
-}
+// Serves `virtual:flag-icons`: the circle-flags collection trimmed to the
+// icons the app renders (common/flag-icon-subset.js), instead of all of it.
+const flagIconsPlugin = () => {
+  const id = 'virtual:flag-icons';
+  const resolvedId = '\0' + id;
+  const sourcePath = createRequire(import.meta.url).resolve('@iconify-json/circle-flags/icons.json');
+  return {
+    name: 'flag-icons-subset',
+    resolveId: (source) => (source === id ? resolvedId : null),
+    load(loadId) {
+      if (loadId !== resolvedId) return null;
+      this.addWatchFile(sourcePath);
+      const subset = subsetFlagIcons(JSON.parse(readFileSync(sourcePath, 'utf8')));
+      return `export default ${JSON.stringify(subset)};`;
+    },
+  };
+};
 
 export default defineConfig(({ mode }) => {
   // Empty prefix: load every .env key for the config itself (the client still
@@ -201,6 +183,7 @@ export default defineConfig(({ mode }) => {
       siteUrlHtmlPlugin(env.VITE_SITE_URL),
       localeStripPlugin(),
       localePreloadPlugin(),
+      flagIconsPlugin(),
       CodeInspectorPlugin({
         bundler: 'vite',
         hideDomPathAttr: true,
@@ -208,6 +191,7 @@ export default defineConfig(({ mode }) => {
           copy: '{file}',
         },
       }),
+      precompressPlugin(),
       // Must stay last so it sees the final emitted chunks. Release name
       // defaults to the current git commit SHA; the plugin injects the same
       // release into the SDK at runtime, tying events to their sourcemaps.
@@ -246,25 +230,16 @@ export default defineConfig(({ mode }) => {
           defaultHandler(warning);
         },
         output: {
-          manualChunks,
           assetFileNames: (assetInfo) => {
             if (assetInfo.fileName && (assetInfo.fileName.endsWith('.woff') || assetInfo.fileName.endsWith('.woff2'))) {
               return 'fonts/[name][extname]';
             }
             return 'assets/[name]-[hash][extname]';
           },
-          chunkFileNames: (chunkInfo) => {
-            const prefix = chunkInfo.name.startsWith('utils-') ? 'utils/' : '';
-            return `assets/${prefix}[name].[hash].js`;
-          }
+          chunkFileNames: 'assets/[name].[hash].js',
         }
       },
       chunkSizeWarningLimit: 1000,
-      splitChunks: {
-        chunks: 'all',
-        minSize: 20000,
-        maxSize: 500000,
-      }
     },
     server: {
       host: '0.0.0.0',

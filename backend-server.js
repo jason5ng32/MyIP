@@ -47,6 +47,7 @@ import usageHandler from './api/usage.js';
 import listAchievementsHandler, { unlockAchievement as unlockAchievementHandler } from './api/achievements.js';
 import readSyncHandler, { writeSyncedItems as writeSyncHandler } from './api/sync.js';
 import readSyncSettingsHandler, { writeSyncSettings as writeSyncSettingsHandler } from './api/sync-settings.js';
+import cyberAtlasTallyHandler, { recordCyberAtlasTally as recordCyberAtlasTallyHandler } from './api/cyber-atlas-tally.js';
 import { SYNC_MAX_BODY_BYTES } from './common/sync-collections.js';
 import { reloadMaxMindDatabases, isMaxMindReady, getMaxMindDbPaths } from './server/datasets/maxmind-service.js';
 import { bootstrapDatasets, startDatasetScheduler, watchDatasets } from './server/datasets/dataset-updater.js';
@@ -99,6 +100,8 @@ if (process.env.LOG_HTTP === 'true') {
 app.use('/api/bulk-lookup', express.json({ limit: '16kb' }));
 // An achievement unlock is one short name.
 app.use('/api/achievements', express.json({ limit: '1kb' }));
+// A Cyber Atlas tally report is one archetype code.
+app.use('/api/cyberatlas/tally', express.json({ limit: '1kb' }));
 // A sync item write: one collection's items, the Connectivity lists the largest.
 // It runs before the settings parser below, which then skips the parsed body.
 app.use('/api/sync/:collection', express.json({ limit: SYNC_MAX_BODY_BYTES }));
@@ -230,6 +233,9 @@ app.get('/api/sync', requireUser(), requireUserStorage(), readSyncSettingsHandle
 app.put('/api/sync', requireUser(), requireUserStorage(), writeSyncSettingsHandler);
 app.get('/api/sync/:collection', requireValidSyncCollection(), requireUser(), requireUserStorage(), readSyncHandler);
 app.put('/api/sync/:collection', requireValidSyncCollection(), requireUser(), requireUserStorage(), writeSyncHandler);
+// The Cyber Atlas tally: aggregate counts only, no sign-in; the read is public, so edge-cached.
+app.get('/api/cyberatlas/tally', requireUserStorage(), cacheable(ONE_HOUR_CACHE), cyberAtlasTallyHandler);
+app.post('/api/cyberatlas/tally', requireUserStorage(), recordCyberAtlasTallyHandler);
 // Shared reports stay no-store: an edge cache could serve a report past its
 // KV expiry, and private diagnostic data doesn't belong in a public cache.
 app.get('/api/report/:id', requireValidReportId(), getReportHandler);

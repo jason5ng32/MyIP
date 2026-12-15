@@ -17,6 +17,10 @@
   <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)" />
   <meta name="background-color" content="#ffffff" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- The first IP cards fetch these on mount (CORS, no credentials); kept
+       in step with server/preconnect.js. -->
+  <link rel="preconnect" href="https://4.ipcheck.ing" crossorigin />
+  <link rel="preconnect" href="https://6.ipcheck.ing" crossorigin />
   <!-- Avoid auto-linking phone numbers -->
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="/manifest.webmanifest" />

@@ -1,0 +1,279 @@
+{
+  "cyberatlas": {
+    "Note": "你每次打開網頁，網站都能讀到一些資訊：你從哪裡連進來、有沒有擋追蹤、用什麼裝置、瀏覽器怎麼設定。不少網站會拿這些幫你貼標籤、推薦內容。我們把這些資訊歸成 4 項特徵，像 MBTI 一樣組合出 16 種賽博人格。跑一次下面的檢測，看看你是哪一種。",
+    "format": {
+      "quoted": "「{quote}」",
+      "percent": "{pct}%",
+      "rarity": "稀有度：{pct}"
+    },
+    "steps": {
+      "title": "四步特徵檢測",
+      "subtitle": "依序完成 4 項檢測，揭曉你的賽博人格",
+      "checkButton": "檢測第 {step} 項特徵",
+      "checkWithHomeButton": "先跑一次網路檢測 · 取得第 1 項特徵",
+      "checking": "正在檢測…",
+      "checkedButton": "拿到特徵 {letter}",
+      "lockedHint": "請先完成第 {prev} 步"
+    },
+    "stage": {
+      "waitingBadge": "已收集特徵 {done}/4",
+      "waitingDesc": "依序完成 4 項檢測，集齊後就能看到你的賽博人格。",
+      "myArchetypeBadge": "你的賽博人格",
+      "sharePoster": "產生分享海報"
+    },
+    "axes": {
+      "route": {
+        "name": "行蹤",
+        "low": "定居",
+        "high": "漫遊",
+        "question": "你的 IP、時區和語言，指向同一個地方（N），還是好幾個地方（R）？",
+        "lowSummary": "出口只在一個國家，時區、語言和 DNS 也都對得上。",
+        "highSummary": "出口分散在多個國家、來自機房，或是和時區、語言對不上。"
+      },
+      "stance": {
+        "name": "邊界",
+        "low": "坦蕩",
+        "high": "設防",
+        "question": "網站想追蹤你、讀取你的指紋，你是隨它去（O），還是擋下來（S）？",
+        "lowSummary": "廣告誘餌正常顯示，指紋讀數也是標準值。省心，相容性最好。",
+        "highSummary": "廣告誘餌被隱藏、送出了隱私訊號，或是指紋被改過。追蹤要多費點工夫。"
+      },
+      "rig": {
+        "name": "座艙",
+        "low": "輕騎",
+        "high": "重裝",
+        "question": "你手上是一台輕便裝置（L），還是一台高階桌機（H）？",
+        "lowSummary": "觸控螢幕、內顯或標準 60Hz 更新率，像一台輕便的隨身裝置。",
+        "highSummary": "獨立顯示卡、多執行緒 CPU、高更新率或多個螢幕，像一台高階桌機。"
+      },
+      "craft": {
+        "name": "習性",
+        "low": "原廠",
+        "high": "改裝",
+        "question": "你的瀏覽器是開箱即用（V），還是被你調整過一輪（T）？",
+        "lowSummary": "沒偵測到擴充功能，字型和外觀都是預設值，瀏覽器幾乎保持出廠狀態。",
+        "highSummary": "偵測到擴充功能、程式字型、深色模式之類的痕跡，瀏覽器被你調整過。"
+      }
+    },
+    "signals": {
+      "multi_country_exits": "出口分布在多個國家",
+      "tz_exit_mismatch": "系統時區 ≠ 出口國",
+      "lang_exit_mismatch": "瀏覽器語言 ≠ 出口國",
+      "dns_cross_border": "DNS 與出口不在同一國家",
+      "webrtc_exit_mismatch": "WebRTC ≠ HTTP 出口",
+      "datacenter_or_proxy_exit": "出口位於機房或代理",
+      "single_country_exit": "只有一個出口國家",
+      "tz_exit_aligned": "時區與出口一致",
+      "lang_exit_aligned": "語言與出口一致",
+      "local_dns_aligned": "DNS 與出口在同一國家",
+      "adblock_active": "廣告誘餌元素被隱藏",
+      "canvas_shield": "Canvas 防指紋保護",
+      "webgl_masked": "WebGL 算繪器已隱藏",
+      "webrtc_blocked": "已封鎖 WebRTC 候選位址",
+      "webrtc_mdns_masked": "mDNS 隱藏區網位址",
+      "privacy_signal_on": "已開啟 GPC / 請勿追蹤",
+      "cookies_restricted": "Cookie 儲存受限",
+      "open_ad_path": "廣告誘餌元素正常顯示",
+      "standard_canvas": "標準 Canvas 指紋",
+      "webrtc_open": "WebRTC 候選位址未封鎖",
+      "default_cookies": "預設 Cookie 策略",
+      "discrete_or_pro_gpu": "獨立或專業級 GPU",
+      "many_cpu_threads": "多執行緒高效能 CPU",
+      "high_refresh_display": "高更新率螢幕",
+      "wide_gamut_or_hdr": "P3 / HDR 廣色域",
+      "multi_screen_desk": "多螢幕桌面環境",
+      "retina_desktop_viewport": "高解析度桌面視窗",
+      "touch_mobile_posture": "觸控螢幕行動裝置",
+      "compact_cpu_threads": "CPU 核心數較少",
+      "standard_60hz_panel": "標準 60Hz 更新率",
+      "lightweight_gpu": "內顯或行動端 GPU",
+      "dev_or_wallet_extensions": "開發者或 Web3 擴充功能",
+      "utility_extensions": "效率類瀏覽器擴充功能",
+      "coding_font_stack": "程式開發等寬字型",
+      "design_font_stack": "設計與創意字型",
+      "geek_browser_flavor": "進階極客瀏覽器",
+      "dark_mode_habit": "偏好深色模式",
+      "modern_dual_stack_h3": "IPv6 雙協定 + HTTP/3",
+      "night_owl_session": "深夜上網時段",
+      "custom_ui_prefs": "自訂動態效果或字體縮放",
+      "installed_pwa": "以安裝的網頁 App 執行",
+      "clean_no_extensions": "未偵測到擴充功能痕跡",
+      "system_default_fonts": "系統預設字型",
+      "mainstream_stock_browser": "主流原廠瀏覽器",
+      "light_default_theme": "淺色預設外觀"
+    },
+    "clans": {
+      "RS": {
+        "name": "暗影議會",
+        "tagline": "多地漫遊 × 層層設防"
+      },
+      "RO": {
+        "name": "星際遠航團",
+        "tagline": "多地漫遊 × 敞開大門"
+      },
+      "NS": {
+        "name": "秘境守望者",
+        "tagline": "定居一處 × 層層設防"
+      },
+      "NO": {
+        "name": "黃金執政廳",
+        "tagline": "定居一處 × 敞開大門"
+      }
+    },
+    "archetypes": {
+      "RSHT": {
+        "name": "暗影駭客",
+        "quote": "想追蹤我？先看看你拿得到什麼。",
+        "portrait": "電腦規格不低，流量繞了半個地球，擴充功能多到工具列放不下。廣告商想幫你貼標籤，貼到一半就放棄了。驗證碼偶爾找上門，你點完繼續。",
+        "trait1": "🕶️ 追蹤腳本全擋下",
+        "trait2": "⌨️ 擴充功能塞爆",
+        "trait3": "🌐 流量繞地球一圈"
+      },
+      "RSHV": {
+        "name": "深海艇長",
+        "quote": "安靜點，別讓聲納聽見我們。",
+        "portrait": "高階主機，流量繞了遠路，瀏覽器卻乾乾淨淨，一個擴充功能都沒裝。你靠的是設定頁裡那幾個勾選項目。追蹤器在海面上繞了幾圈，什麼也沒撈到。",
+        "trait1": "⚓ 線路繞了遠路",
+        "trait2": "🖥️ 高規但零擴充",
+        "trait3": "🛡️ 靠設定頁防追蹤"
+      },
+      "RSLT": {
+        "name": "王牌特工",
+        "quote": "行李只有一台輕薄筆電，夠用了。",
+        "portrait": "你帶著一台輕薄筆電跨區上網，擴充功能卻一個比一個專業。封鎖、防指紋、清 Cookie，全都設定好了。看起來像出差，其實一路都在反偵察。",
+        "trait1": "🎩 輕薄筆電走天下",
+        "trait2": "💼 擴充都是專業款",
+        "trait3": "🕵️ 一路反偵察"
+      },
+      "RSLV": {
+        "name": "星際遊俠",
+        "quote": "我不帶多餘的東西，也不留下痕跡。",
+        "portrait": "一台隨身裝置，一條跨區線路，瀏覽器維持原樣。防護全靠內建的隱私設定，擴充功能一個都懶得裝。追蹤腳本還在找你，你已經換到下一個節點了。",
+        "trait1": "🎒 只帶一台裝置",
+        "trait2": "🛡️ 只用內建防護",
+        "trait3": "✨ 換個節點就走"
+      },
+      "ROHT": {
+        "name": "時空領航員",
+        "quote": "別擋我，我在上線。",
+        "portrait": "節點開在別的大洲，擴充功能一半是開發工具。廣告封鎖倒是沒裝，上次它連 API 文件都擋了。規格夠高，開二十個分頁也不卡。",
+        "trait1": "🌀 節點在別的大洲",
+        "trait2": "🛠️ 開發擴充一大排",
+        "trait3": "⚡ 二十個分頁不卡"
+      },
+      "ROHV": {
+        "name": "星艦艦長",
+        "quote": "全速前進，這一集不准卡。",
+        "portrait": "跨洋線路，旗艦螢幕，瀏覽器原封不動。你不裝封鎖，因為它會連播放器一起擋掉。別人還在調設定，你已經看完第二集了。",
+        "trait1": "🚀 跨洋線路",
+        "trait2": "🍿 播放器不能卡",
+        "trait3": "✨ 瀏覽器原封不動"
+      },
+      "ROLT": {
+        "name": "超時空旅人",
+        "quote": "有 Wi-Fi 的地方，就是我的辦公室。",
+        "portrait": "你帶著一台輕薄筆電到處跑，時區換得比衣服還勤。瀏覽器裡快速鍵和效率擴充功能設好設滿，封鎖卻一個都沒開。連上咖啡廳的網路，十秒後就能開會。",
+        "trait1": "☕ 咖啡廳就是辦公室",
+        "trait2": "⌨️ 快速鍵設好設滿",
+        "trait3": "🌍 時區天天換"
+      },
+      "ROLV": {
+        "name": "環球冒險家",
+        "quote": "設定頁？我沒打開過。",
+        "portrait": "一台隨身裝置，跨了好幾個時區，瀏覽器還是出廠時的樣子。不裝擴充功能，不改設定，也不擋什麼。你的時間都花在路上，沒花在過濾規則上。",
+        "trait1": "🧭 設定頁從沒開過",
+        "trait2": "🎒 說走就走",
+        "trait3": "☀️ 什麼都不擋"
+      },
+      "NSHT": {
+        "name": "暗夜領主",
+        "quote": "進我的地盤，先過我這一關。",
+        "portrait": "線路不繞路，IP 和時區對得上，桌上擺著好幾個螢幕。擴充功能裝得滿滿的，第三方腳本一個也進不來。想從你這裡拿資料，得先過好幾道關。",
+        "trait1": "🧱 腳本一個也進不來",
+        "trait2": "🔧 擴充功能滿滿",
+        "trait3": "🖥️ 好幾個螢幕"
+      },
+      "NSHV": {
+        "name": "秩序宗師",
+        "quote": "規矩比擴充功能好用。",
+        "portrait": "線路不繞路，高階主機，瀏覽器一個擴充功能都沒有。光靠內建的隱私設定，你就把第三方追蹤擋在門外。工具列乾乾淨淨，強迫症看了都舒服。",
+        "trait1": "⚔️ 零擴充也能防",
+        "trait2": "💎 工具列一塵不染",
+        "trait3": "🔒 隱私設定全打開"
+      },
+      "NSLT": {
+        "name": "首席偵探",
+        "quote": "每個腳本想幹嘛，我都看得出來。",
+        "portrait": "一台輕巧的裝置，IP 和時區對得上，看起來平凡無奇。可是擴充功能裡藏著封鎖器、防指紋和一堆小工具。廣告追蹤器每次上門，都撲了個空。",
+        "trait1": "🔍 每個腳本都看穿",
+        "trait2": "🕵️ 防指紋擴充在手",
+        "trait3": "📱 裝置平凡無奇"
+      },
+      "NSLV": {
+        "name": "秘境賢者",
+        "quote": "我什麼都沒做，它們自己就走了。",
+        "portrait": "日常裝置，線路不繞路，瀏覽器維持原樣。你一個擴充功能都沒裝，只靠瀏覽器內建的防追蹤。追蹤器路過，看了一眼就繞道走了。",
+        "trait1": "🪄 什麼都沒做",
+        "trait2": "🌿 零擴充零維護",
+        "trait3": "🕊️ 追蹤器自己繞道"
+      },
+      "NOHT": {
+        "name": "機甲造物主",
+        "quote": "再開一百個分頁，也不會卡。",
+        "portrait": "IP 和時區對得上，桌上一台高更新率工作站。字型、主題、擴充功能，你一樣一樣調到順手。網站對你的連線很放心，驗證碼幾乎不來打擾。",
+        "trait1": "⚙️ 一百個分頁不卡",
+        "trait2": "🎨 字型主題全調過",
+        "trait3": "🟢 驗證碼很少來"
+      },
+      "NOHV": {
+        "name": "黃金大亨",
+        "quote": "驗證碼？我好像沒看過。",
+        "portrait": "頂規硬體，IP 和時區對得上，瀏覽器是出廠的樣子。你不封鎖，也不偽裝，網站一看就放行。搶購結帳、高畫質影片，一路暢通。",
+        "trait1": "🥂 網站一看就放行",
+        "trait2": "🖥️ 頂規硬體",
+        "trait3": "🛒 搶購一路暢通"
+      },
+      "NOLT": {
+        "name": "街頭奇才",
+        "quote": "這個操作，我有快速鍵。",
+        "portrait": "線路不繞路，裝置是隨身的，這兩樣你都不折騰。你的心思全花在擴充功能和快速鍵上。別人還在找選單，你已經按完三組快速鍵了。",
+        "trait1": "⌨️ 什麼都有快速鍵",
+        "trait2": "🧩 心思全在擴充上",
+        "trait3": "⚡ 比別人快半拍"
+      },
+      "NOLV": {
+        "name": "免簽外交官",
+        "quote": "紅綠燈？我從來不用選。",
+        "portrait": "線路不繞路，裝置很日常，瀏覽器是出廠設定，一點偽裝都沒有。改裝玩家還在跟驗證碼纏鬥，你已經進門了。網站都把你當熟客，門一推就開。",
+        "trait1": "🪪 網站當你熟客",
+        "trait2": "🚪 門一推就開",
+        "trait3": "☀️ 零偽裝出廠狀態"
+      }
+    },
+    "atlas": {
+      "title": "人格圖鑑",
+      "subtitle": "點擊任意卡片開啟人格檔案",
+      "mineTag": "我的"
+    },
+    "atlasDialog": {
+      "title": "人格圖鑑檔案",
+      "mineBadge": "你的實測人格",
+      "codeBreakdown": "四維構成",
+      "prevArchetype": "上一個人格",
+      "nextArchetype": "下一個人格"
+    },
+    "poster": {
+      "dialogTitle": "分享人格海報",
+      "headerTitle": "我的賽博人格",
+      "themeLabel": "海報風格",
+      "themeDark": "賽博暗夜",
+      "themeLight": "雜誌淺色",
+      "showAvatar": "顯示我的頭像",
+      "showNickname": "顯示我的暱稱",
+      "scanPrompt": "掃碼測測你是 16 種賽博人格的哪一種",
+      "madeWith": "由開源 IP 工具箱 MyIP 生成",
+      "saveImage": "儲存海報",
+      "savingImage": "產生中…"
+    }
+  }
+}

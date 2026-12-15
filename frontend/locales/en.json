@@ -1165,7 +1165,8 @@
     "AdblockTest": "Check what your ad blocker, DNS filter or VPN actually blocks",
     "SecurityChecklist": "Guide to securing your digital life",
     "PersonaCheck": "Compare what sites see against the country you want to look local to",
-    "IpBlocklist": "See whether an IP is on spam, abuse, proxy or VPN blocklists"
+    "IpBlocklist": "See whether an IP is on spam, abuse, proxy or VPN blocklists",
+    "CyberAtlas": "See which of the 16 Cyber Archetypes you are"
   },
   "macchecker": {
     "Title": "MAC Lookup",
@@ -2227,6 +2228,7 @@
       "greece": "Greece Essentials",
       "indonesia": "Indonesia Essentials",
       "france": "France Essentials",
+      "japan": "Japan Essentials",
       "ai": "AI Services",
       "social": "Social & Messaging",
       "productivity": "Work & Productivity",
@@ -2400,7 +2402,10 @@
     "IpGeoSourceFallbackTitle": "IP Geolocation Source Switched",
     "IpGeoSourceFallbackMessage": "{from} is temporarily unavailable — this result comes from {to} for now.",
     "SignInEmailTakenTitle": "This email is already in use",
-    "SignInEmailTakenMessage": "An account already exists for this email address. Please sign in with {other} instead."
+    "SignInEmailTakenMessage": "An account already exists for this email address. Please sign in with {other} instead.",
+    "HomeTestsTripTitle": "Running the basic tests {tool} needs",
+    "HomeTestsTripMessage": "You'll be taken back to it when they finish.",
+    "HomeTestsTripBack": "Back now"
   },
   "shortcutKeys": {
     "GoToTop": "Go to Top",
@@ -2440,7 +2445,8 @@
     "SecurityChecklist": "Open Security Checklist panel",
     "PersonaCheck": "Open In-depth Persona Check panel",
     "IpBlocklist": "Open IP Blocklist Check panel",
-    "AsnProfile": "Open ASN Profile Lookup panel"
+    "AsnProfile": "Open ASN Profile Lookup panel",
+    "CyberAtlas": "Navigate to Cyber Archetype Atlas"
   },
   "page": {
     "title": "IPCheck.ing - Check My IP Address and Geolocation - IP Leak Test - DNS Leak Test - IP Quality Check - Test Network Speed - All-in-one IP Toolbox",
@@ -2501,7 +2507,29 @@
   },
   "acknowledgement": {
     "Title": "Acknowledgement",
-    "Note1": "This project could not have been completed without the support and help from some enthusiastic individuals and organizations, as well as those who provided inspiration or open-sourced their code. Many thanks to them:"
+    "Note1": "This project could not have been completed without the support and help from some enthusiastic individuals and organizations, as well as those who provided inspiration or open-sourced their code. Many thanks to them:",
+    "groups": {
+      "hosting": {
+        "title": "Hosting & infrastructure",
+        "description": "The servers and network the project runs on."
+      },
+      "data": {
+        "title": "Data & measurement",
+        "description": "The IP, routing and network measurement data behind the tools."
+      },
+      "devTools": {
+        "title": "Development tools",
+        "description": "Tools and services offered to the project for building and running it."
+      },
+      "sponsors": {
+        "title": "Sponsors",
+        "description": "Financial support that keeps the project going."
+      },
+      "friends": {
+        "title": "Friends of the project",
+        "description": "People who shared ideas and inspiration along the way."
+      }
+    }
   },
   "changelog": {
     "Title": "Changelog",
@@ -2512,5 +2540,8 @@
   "pwa": {
     "appDescription": "All in one IP Toolbox",
     "installDescription": "You've already used IPCheck.ing {count} times — install it as an app for a smoother experience and quicker access."
+  },
+  "cyberatlas": {
+    "Title": "Cyber Archetype Atlas"
   }
 }

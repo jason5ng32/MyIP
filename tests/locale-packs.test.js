@@ -26,13 +26,14 @@ import {
 
 const localesDir = new URL('../frontend/locales/', import.meta.url);
 
-// The three per-locale datasets. `optional` ones may be left out by a beta
-// locale — but never left half-translated: neither has a per-key fallback of
+// The four per-locale datasets. `optional` ones may be left out by a beta
+// locale — but never left half-translated: none has a per-key fallback of
 // its own, so what ships is one file's worth of language.
 const DATASETS = [
     { name: 'main pack', dir: '', optional: false },
     { name: 'privacy copy', dir: 'privacy/', optional: true },
     { name: 'security checklist', dir: 'security-checklist/', optional: true },
+    { name: 'cyber atlas', dir: 'cyber-atlas/', optional: true },
 ];
 
 const packUrl = (dir, code) => new URL(`${dir}${code}.json`, localesDir);
@@ -75,7 +76,7 @@ describe('locale packs — registry and files agree', () => {
         }
     });
 
-    it('en ships all three datasets — it is what everything falls back to', () => {
+    it('en ships all datasets — it is what everything falls back to', () => {
         for (const { name, dir } of DATASETS) {
             assert.ok(packExists(dir, FALLBACK_LOCALE), `en is missing its ${name}`);
         }

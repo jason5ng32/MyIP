@@ -90,6 +90,11 @@ export const STATUS_PROVIDERS = [
     // The Python Infrastructure page rolls up PyPI (pypi.org + files.pythonhosted.org),
     // python.org, docs and the download CDN as flat top-level groups — default selector fits.
     { id: 'pypi', name: 'PyPI', api: 'https://status.python.org', page: 'https://status.python.org' },
+    { id: 'shopify', name: 'Shopify', api: 'https://www.shopifystatus.com', page: 'https://www.shopifystatus.com' },
+    { id: 'hubspot', name: 'HubSpot', api: 'https://status.hubspot.com', page: 'https://status.hubspot.com' },
+    // The page names itself "MongoDB Cloud" and lists Atlas, Charts, Search and
+    // the rest as ten flat top-level rows — default selector fits.
+    { id: 'mongodb', name: 'MongoDB Cloud', api: 'https://status.mongodb.com', page: 'https://status.mongodb.com' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail

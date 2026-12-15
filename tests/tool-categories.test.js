@@ -1,7 +1,7 @@
 // Tests for the category layer of the Advanced Tools registry
 // (frontend/data/tools.js): every tool sits in a known category, the 'deep'
 // tools are exactly the IPCheck.ing API + sign-in ones, the 'reference' group holds
-// the Security Checklist, and groupToolsByCategory builds the card groups
+// the Security Checklist and Cyber Archetype Atlas, and groupToolsByCategory builds the card groups
 // Advanced.vue renders.
 
 import assert from 'node:assert/strict';
@@ -27,9 +27,9 @@ describe('tool categories', () => {
     assert.deepEqual(deep, gated);
   });
 
-  it('the reference group holds the Security Checklist', () => {
+  it('the reference group holds the Security Checklist and Cyber Archetype Atlas', () => {
     const reference = ADVANCED_TOOLS.filter((t) => t.category === 'reference').map((t) => t.slug);
-    assert.deepEqual(reference, ['securitychecklist']);
+    assert.deepEqual(reference, ['securitychecklist', 'cyberatlas']);
   });
 
   it('the registry lists tools grouped by category, in TOOL_CATEGORIES order', () => {

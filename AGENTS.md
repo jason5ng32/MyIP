@@ -53,6 +53,7 @@ Licensed under AGPL-3.0-only (`LICENSE`).
 | `pnpm start` | Built front-end + backend |
 | `pnpm test` | Run all `tests/*.test.js` specs |
 | `pnpm check` | `test` + `build` — the pre-commit self-check |
+| `pnpm run deploy` | Production deploy (`scripts/deploy.js`): pull, install, build, restart via pm2, wait for both servers to answer, then the optional local edge-cache purge script (bare `pnpm deploy` is pnpm's own command); one run at a time per checkout; `--if-changed` makes it a no-op unless upstream has a commit not yet deployed here (for a scheduler) |
 
 **pnpm only** (pinned via `packageManager`); `pnpm-lock.yaml` is committed and
 `pnpm-workspace.yaml` holds the `allowBuilds` install-script approvals. Never
@@ -76,8 +77,10 @@ use npm / yarn — they'd produce a competing lockfile.
 ├── backend-server.js            ← Express app (default port 11966)
 ├── sentry-instrument.js         ← backend Sentry bootstrap via `node --import`;
 │                                  no-op without SENTRY_DSN_BACKEND
-├── frontend-server.js           ← static server for `pnpm start` (+ SPA fallback)
-├── ecosystem.config.cjs         ← pm2 definitions (carries the `--import` flag)
+├── frontend-server.js           ← static server for `pnpm start` (+ SPA fallback,
+│                                  the build's precompressed assets)
+├── ecosystem.config.cjs         ← pm2 definitions (carries the `--import` flag;
+│                                  `scripts/deploy.js` restarts through it)
 ├── index.html                   ← Vite entry
 ├── vite.config.js / jsconfig.json (alias @ → frontend/) / package.json
 ```

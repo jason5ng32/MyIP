@@ -1165,7 +1165,8 @@
     "AdblockTest": "Vérifiez ce que votre bloqueur de pubs, filtre DNS ou VPN bloque vraiment",
     "SecurityChecklist": "Guide pour sécuriser votre vie numérique",
     "PersonaCheck": "Comparez ce que voient les sites avec le pays dont vous voulez avoir l'air d'être un habitant",
-    "IpBlocklist": "Vérifiez si une IP figure sur des listes noires de spam, d’abus, de proxy ou de VPN"
+    "IpBlocklist": "Vérifiez si une IP figure sur des listes noires de spam, d’abus, de proxy ou de VPN",
+    "CyberAtlas": "Découvrez lequel des 16 archétypes cyber vous êtes"
   },
   "macchecker": {
     "Title": "Recherche MAC",
@@ -2227,6 +2228,7 @@
       "greece": "Essentiels Grèce",
       "indonesia": "Essentiels Indonésie",
       "france": "Essentiels France",
+      "japan": "Essentiels Japon",
       "ai": "Services IA",
       "social": "Réseaux sociaux",
       "productivity": "Travail et productivité",
@@ -2400,7 +2402,10 @@
     "IpGeoSourceFallbackTitle": "Source de géolocalisation IP changée",
     "IpGeoSourceFallbackMessage": "{from} est momentanément indisponible — ce résultat provient temporairement de {to}.",
     "SignInEmailTakenTitle": "Cette adresse e-mail est déjà utilisée",
-    "SignInEmailTakenMessage": "Un compte existe déjà pour cette adresse e-mail. Veuillez vous connecter avec {other}."
+    "SignInEmailTakenMessage": "Un compte existe déjà pour cette adresse e-mail. Veuillez vous connecter avec {other}.",
+    "HomeTestsTripTitle": "Exécution des tests de base requis par {tool}",
+    "HomeTestsTripMessage": "Vous y serez ramené une fois qu'ils seront terminés.",
+    "HomeTestsTripBack": "Revenir maintenant"
   },
   "shortcutKeys": {
     "GoToTop": "Aller en haut",
@@ -2440,7 +2445,8 @@
     "SecurityChecklist": "Ouvrir la Liste de sécurité",
     "PersonaCheck": "Ouvrir le panneau Vérification de persona approfondie",
     "IpBlocklist": "Ouvrir la Vérification des listes noires IP",
-    "AsnProfile": "Ouvrir le panneau Recherche de profil ASN"
+    "AsnProfile": "Ouvrir le panneau Recherche de profil ASN",
+    "CyberAtlas": "Ouvrir l'Atlas des Archétypes Cyber"
   },
   "page": {
     "title": "IPCheck.ing - Vérifier mon adresse IP et géolocalisation - Test de fuite IP - Test de fuite DNS - Vérification de la qualité IP - Test de vitesse réseau - Boîte à outils IP tout-en-un",
@@ -2501,7 +2507,29 @@
   },
   "acknowledgement": {
     "Title": "Remerciements",
-    "Note1": "Ce projet n'aurait pas pu être achevé sans le soutien et l'aide de certaines personnes et organisations enthousiastes, ainsi que de ceux qui ont fourni l'inspiration ou partagé leur code en open-source. Un grand merci à eux :"
+    "Note1": "Ce projet n'aurait pas pu être achevé sans le soutien et l'aide de certaines personnes et organisations enthousiastes, ainsi que de ceux qui ont fourni l'inspiration ou partagé leur code en open-source. Un grand merci à eux :",
+    "groups": {
+      "hosting": {
+        "title": "Hébergement et infrastructure",
+        "description": "Les serveurs et le réseau sur lesquels tourne le projet."
+      },
+      "data": {
+        "title": "Données et mesures",
+        "description": "Les données IP, de routage et de mesure réseau derrière les outils."
+      },
+      "devTools": {
+        "title": "Outils de développement",
+        "description": "Des outils et services offerts au projet pour le développer et le faire tourner."
+      },
+      "sponsors": {
+        "title": "Sponsors",
+        "description": "Le soutien financier qui fait vivre le projet."
+      },
+      "friends": {
+        "title": "Amis du projet",
+        "description": "Des personnes qui ont partagé des idées et de l’inspiration en chemin."
+      }
+    }
   },
   "changelog": {
     "Title": "Modifs",
@@ -2512,5 +2540,8 @@
   "pwa": {
     "appDescription": "La boîte à outils IP tout-en-un",
     "installDescription": "Vous avez déjà utilisé IPCheck.ing {count} fois — installez-le comme application pour une expérience plus fluide et un accès plus rapide."
+  },
+  "cyberatlas": {
+    "Title": "Atlas des Archétypes Cyber"
   }
 }

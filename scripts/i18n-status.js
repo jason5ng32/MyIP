@@ -18,6 +18,7 @@ const DATASETS = [
     { name: 'main pack', dir: '' },
     { name: 'privacy copy', dir: 'privacy/' },
     { name: 'checklist', dir: 'security-checklist/' },
+    { name: 'atlas', dir: 'cyber-atlas/' },
 ];
 
 const packUrl = (dir, code) => new URL(`${dir}${code}.json`, localesDir);

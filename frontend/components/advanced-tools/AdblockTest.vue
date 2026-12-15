@@ -197,9 +197,10 @@ import { emitAppEvent } from '@/utils/app-events.js';
 import { ADBLOCK_PROBE_GROUPS, ADBLOCK_PROBES_VERSION } from '@/data/adblock-probes.js';
 import {
     COSMETIC_BAITS, COSMETIC_POLL_MS, COSMETIC_WAIT_MS,
-    allVendorKeys, blockingLayer, buildPlan, invertSelection, isBaitHidden,
+    allVendorKeys, blockingLayer, buildPlan, invertSelection,
     probeLimits, probeRequest, runWithConcurrency, statusTone, tally, vendorKey,
 } from '@/utils/features/adblock-test.js';
+import { placeBait, readBaitHidden } from '@/utils/features/ad-bait.js';
 import { useStatusTone } from '@/composables/use-status-tone.js';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -318,32 +319,14 @@ const baitHost = ref(null);
 const runCosmetic = async (items) => {
     const host = baitHost.value;
     if (!items.length || !host) return;
-    const baits = items.map((item) => {
-        const spec = COSMETIC_BAITS[item.target];
-        const el = document.createElement(spec.tag);
-        el.className = spec.className;
-        for (const [k, v] of Object.entries(spec.attrs)) el.setAttribute(k, v);
-        el.style.cssText = 'display:block;width:80px;height:20px;';
-        el.innerHTML = '&nbsp;';
-        host.appendChild(el);
-        return { item, el };
-    });
-    const hidden = (el) => {
-        const style = getComputedStyle(el);
-        return isBaitHidden({
-            connected: el.isConnected,
-            offsetHeight: el.offsetHeight,
-            display: style.display,
-            visibility: style.visibility,
-        });
-    };
+    const baits = items.map((item) => ({ item, el: placeBait(COSMETIC_BAITS[item.target], host) }));
     const started = Date.now();
     let pending = baits;
     while (pending.length && Date.now() - started < COSMETIC_WAIT_MS) {
         await new Promise((resolve) => setTimeout(resolve, COSMETIC_POLL_MS));
         if (!host.isConnected) break;
         pending = pending.filter(({ item, el }) => {
-            if (!hidden(el)) return true;
+            if (!readBaitHidden(el)) return true;
             statuses.value[item.id] = 'blocked';
             return false;
         });

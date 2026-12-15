@@ -69,7 +69,7 @@ export const preloadWorldMapChart = () => {
 const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 // Theme tokens resolved at draw time — canvas needs concrete colors.
-const cssColor = (name, fallback) => {
+export const cssColor = (name, fallback) => {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return value || fallback;
 };
