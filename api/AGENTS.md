@@ -91,7 +91,8 @@ resolver list behind `dns-resolver` (gated by
   (req, res) => …` (a file serving a second route exports that one by name):
   read `req.query` / `req.body`, call upstream, write one response.
 - **Every upstream call uses `fetchUpstream`** (`common/fetch-with-timeout.js`,
-  8s timeout — Radar's client raises it to 12 s, `RADAR_TIMEOUT_MS`; its own
+  8s timeout — Radar's client raises it to 12 s, `RADAR_TIMEOUT_MS`, and
+  `ooni-blocking` caps its whole answer at 12 s, `OONI_TIMEOUT_MS`; its own
   timeout is an `AbortError` reading `Timed out after
   <ms>ms: <host>`, host only — keys ride paths and queries), never a bare
   `fetch()` / `https.get()` — a hanging provider must
@@ -389,7 +390,8 @@ TTL; falsy = no-store). `{ cacheIf }` vetoes the full TTL for a 2xx body,
 reputation is not per-user) for 7 days and a degraded one for 1 day — some
 upstreams fail for some ASes every time — except inside the boot window
 (`isOfflineBootstrapping`); cfradar caches no partial view answer
-(`isCompleteRadarAnswer`). The ASN family (profile, Radar `asn` /
+(`isCompleteRadarAnswer`), ooni-blocking no merge missing a hostname variant
+(`isCompleteOoniAnswer`). The ASN family (profile, Radar `asn` /
 `bgp-prefixes`) shares 7 days. Only status < 400 is cached; handlers
 never touch `Cache-Control`, except `google-map`'s image stream, which
 bypasses the JSON hook and applies the stashed `res.locals.cacheControl`.

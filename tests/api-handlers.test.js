@@ -45,7 +45,7 @@ import { createBulkLookup } from '../api/bulk-lookup.js';
 import { BULK_LOOKUP_MAX_IPS } from '../common/bulk-lookup-limits.js';
 import { resolveBulkLookupSource, DEFAULT_BULK_LOOKUP_SOURCE } from '../server/bulk-lookup-sources.js';
 import { getSessionResult as dnsLeakGetResult } from '../api/dns-leak-test.js';
-import ooniBlockingHandler from '../api/ooni-blocking.js';
+import ooniBlockingHandler, { isCompleteOoniAnswer, OONI_TIMEOUT_MS } from '../api/ooni-blocking.js';
 import globalpingProbesHandler from '../api/globalping-probes.js';
 import serviceStatusHandler, {
     detailHandler as serviceStatusDetailHandler,
@@ -2259,6 +2259,76 @@ describe('ooni-blocking handler', () => {
         await ooniBlockingHandler(createRequest({ method: 'POST', query: { domain: 'example.com' } }), res);
         assert.equal(res.statusCode, 405);
         assert.equal(res.body.error, 'Method Not Allowed');
+    });
+
+    const ROWS = [{ probe_cc: 'DE', blocking_type: '', measurement_count: 10, ok_count: 10 }];
+    const answer = (rows) => () => ({ ok: true, json: async () => ({ result: rows }) });
+    const fail = (status) => () => ({ ok: false, status });
+    const hang = (signal) => new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+    });
+    // Headers arrive, the body never does.
+    const hangBody = (signal) => ({ ok: true, json: () => hang(signal) });
+    const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+    // Each hostname takes its replies in order, the last one repeating.
+    const run = (t, replies) => {
+        t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+        t.mock.method(logger, 'warn', () => {});
+        t.mock.method(logger, 'error', () => {});
+        const calls = [];
+        globalThis.fetch = async (url, { signal }) => {
+            const host = new URL(url).searchParams.get('domain');
+            calls.push(host);
+            const queue = replies[host];
+            return (queue.length > 1 ? queue.shift() : queue[0])(signal);
+        };
+        const res = createResponse();
+        const done = ooniBlockingHandler(createRequest({ query: { domain: 'example.com' } }), res);
+        return { res, calls, done };
+    };
+
+    it('merges both variants, retrying a failed one once', async (t) => {
+        const { res, calls, done } = run(t, { 'example.com': [fail(502), answer(ROWS)], 'www.example.com': [answer(ROWS)] });
+        await done;
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.countries[0].measurements, 20);
+        assert.equal(isCompleteOoniAnswer(res.body), true);
+        assert.deepEqual(calls.toSorted(), ['example.com', 'example.com', 'www.example.com']);
+    });
+
+    it('serves one variant at the limit when the other hangs, its body included', async (t) => {
+        const { res, done } = run(t, { 'example.com': [answer(ROWS)], 'www.example.com': [hangBody] });
+        await flush();
+        t.mock.timers.tick(OONI_TIMEOUT_MS - 1);
+        await flush();
+        assert.equal(res.body, undefined);
+        t.mock.timers.tick(1);
+        await done;
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.countries.length, 1);
+        assert.equal(isCompleteOoniAnswer(res.body), false, 'not edge-cached');
+        assert.equal(logger.warn.mock.calls[0].arguments[0].variant, 'www.example.com');
+    });
+
+    it('fails instead of saying "no data" when one variant is empty and the other hangs', async (t) => {
+        const { res, done } = run(t, { 'example.com': [answer([])], 'www.example.com': [hang] });
+        await flush();
+        t.mock.timers.tick(OONI_TIMEOUT_MS - 1);
+        await flush();
+        assert.equal(res.body, undefined);
+        t.mock.timers.tick(1);
+        await done;
+        assert.equal(res.statusCode, 500);
+        assert.equal(res.body.error, 'Timed out: api.ooni.io');
+    });
+
+    it('answers an empty list when both variants have no rows', async (t) => {
+        const { res, done } = run(t, { 'example.com': [answer([])], 'www.example.com': [answer([])] });
+        await done;
+        assert.equal(res.statusCode, 200);
+        assert.deepEqual(res.body.countries, []);
+        assert.equal(isCompleteOoniAnswer(res.body), true);
     });
 });
 
