@@ -57,6 +57,19 @@ describe('pickEncoding', () => {
         assert.equal(pickEncoding('*;q=0', BOTH), null);
     });
 
+    it('serves uncompressed when identity is named with a higher q', () => {
+        assert.equal(pickEncoding('identity, br;q=0.5, gzip;q=0.8', BOTH), null);
+        assert.equal(pickEncoding('identity;q=0.6, *;q=0.5', BOTH), null);
+        assert.equal(pickEncoding('br, gzip;q=0.2, identity;q=0.5', ['gzip']), null);
+    });
+
+    it('still compresses when identity ties, ranks lower or is refused', () => {
+        assert.equal(pickEncoding('identity, gzip', BOTH), 'gzip');
+        assert.equal(pickEncoding('identity;q=0.5, br;q=0.5', BOTH), 'br');
+        assert.equal(pickEncoding('gzip, identity;q=0.5', BOTH), 'gzip');
+        assert.equal(pickEncoding('gzip;q=0.1, identity;q=0', BOTH), 'gzip');
+    });
+
     it('lets a named coding override `*`', () => {
         assert.equal(pickEncoding('*, br;q=0', BOTH), 'gzip');
         assert.equal(pickEncoding('*;q=0, gzip', BOTH), 'gzip');
