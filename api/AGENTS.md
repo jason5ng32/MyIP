@@ -143,7 +143,9 @@ resolver list behind `dns-resolver` (gated by
   `setupExpressErrorHandler` after the routes. No `SENTRY_DSN_BACKEND` → never
   loaded; `SENTRY_ENVIRONMENT=development` skips the init. Handlers never import
   Sentry: throws and 5xx traces are automatic; caught failures stay on the
-  logger (its hook mirrors warn+ to Sentry Logs, error+ to Issues). Periodic
+  logger (its hook mirrors warn+ to Sentry Logs, error+ to Issues). The
+  `LOG_HTTP` access line of a 5xx is `warn` (`server/http-log-level.js`): an
+  issue comes only from the handler's own `logger.error` or a throw. Periodic
   jobs wrap their tick in `server/sentry-cron.js`; `key` / `token` query params
   are redacted (`server/sentry-scrub.js`).
 

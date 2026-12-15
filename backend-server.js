@@ -4,6 +4,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import pinoHttp from 'pino-http';
 import logger from './server/logger.js';
+import { httpLogLevel } from './server/http-log-level.js';
 import { requireReferer, requirePublicIP, requireValidPrefix, requireValidASN, requireValidDomain, requireValidProviderId,
     requireValidRecordType, requireValidReportId, requireValidSyncCollection, normalizeAsnQuery, requireUser, optionalUser,
     requireUserStorage } from './server/guards.js';
@@ -74,11 +75,7 @@ const backEndPort = parseInt(process.env.BACKEND_PORT || 11966, 10);
 if (process.env.LOG_HTTP === 'true') {
     app.use('/api', pinoHttp({
         logger,
-        customLogLevel: (req, res, err) => {
-            if (err || res.statusCode >= 500) return 'error';
-            if (res.statusCode >= 400) return 'warn';
-            return 'info';
-        },
+        customLogLevel: httpLogLevel,
         customSuccessMessage: (req, res) => `${req.method} ${req.url} → ${res.statusCode}`,
         customErrorMessage: (req, res, err) => `${req.method} ${req.url} → ${res.statusCode}: ${err.message}`,
         serializers: {
