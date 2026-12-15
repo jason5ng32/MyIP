@@ -3,29 +3,33 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import CloudflareEngine from '@cloudflare/speedtest';
 import {
-  computeCloudSyncScore, createSpeedTestSession,
-  formatTransferredBytes, getSpeedTestLiveValues, sumSpeedTestTransferredBytes,
+  computeCloudSyncScore, createSpeedTestSession, formatTransferredBytes,
+  getSpeedTestFailure, getSpeedTestLiveValues, sumSpeedTestTransferredBytes,
 } from '../frontend/utils/features/speedtest-session.js';
 
 const packages = () => ({
   latency: { count: 30 }, download: { bytes: 50e6, count: 4 }, upload: { bytes: 15e6, count: 4 },
 });
 
-const fixture = () => {
+const samples = (count) => ({ results: { 1e5: { timings: Array.from({ length: count }, () => ({})) } } });
+const latencySamples = (count) => ({ results: { timings: Array.from({ length: count }, () => ({})) } });
+
+const fixture = (options) => {
   const engines = [];
   class Engine {
     constructor(config) {
       this.config = config;
-      this.results = { raw: {} };
+      this.results = { raw: { download: samples(1) } };
       this.plays = 0;
+      this.pauses = 0;
       engines.push(this);
     }
     play() { this.plays++; }
-    pause() {}
+    pause() { this.pauses++; }
     finish() { this.onFinish(this.results); }
   }
   const config = packages();
-  return { config, engines, session: createSpeedTestSession(Engine, config) };
+  return { config, engines, session: createSpeedTestSession(Engine, config, options) };
 };
 
 test('preview is fixed and formal settings are captured before the preview starts', () => {
@@ -81,15 +85,73 @@ test('destroy and phase replacement ignore saved callbacks from the old engine',
   assert.equal(engines[1].plays, 1);
 });
 
-test('a preview failure does not launch a formal test or report success', () => {
+test('a preview without a download sample ends the run and never launches the formal test', () => {
   const { session, engines } = fixture();
-  let error;
-  session.onError = (value) => { error = value; };
+  const errors = [];
+  const finishes = [];
+  session.onError = (value) => errors.push(value);
+  session.onFinish = (results, failure) => finishes.push(failure);
   session.play();
+  engines[0].results.raw = { latency: latencySamples(2), download: samples(0) };
   engines[0].onError('connection failed');
+  assert.deepEqual(finishes, [], 'a failed request is no verdict');
   engines[0].finish();
-  assert.equal(error, 'connection failed');
+  assert.deepEqual(errors, ['connection failed']);
+  assert.deepEqual(finishes, ['preview: no download samples; last error: connection failed']);
   assert.equal(engines.length, 1);
+});
+
+test('a preview that lost its pings still hands over to the formal run', () => {
+  const { session, engines } = fixture();
+  session.play();
+  engines[0].onError('ping lost');
+  engines[0].onError('ping lost');
+  engines[0].finish();
+  assert.equal(session.isProbe, false);
+  assert.equal(engines[1].plays, 1);
+});
+
+test('the verdict needs a sample of every type and no fatal engine error', () => {
+  const full = { latency: latencySamples(1), download: samples(1), upload: samples(1) };
+  assert.equal(getSpeedTestFailure(full), null);
+  assert.equal(getSpeedTestFailure({ ...full, upload: samples(0) }), 'no upload samples');
+  assert.equal(getSpeedTestFailure({ ...full, latency: latencySamples(0), download: samples(0) }), 'no latency / download samples');
+  assert.equal(getSpeedTestFailure({ ...full, error: 'fatal' }), 'fatal');
+  assert.equal(getSpeedTestFailure(undefined), 'no latency / download / upload samples');
+  assert.equal(getSpeedTestFailure({ download: samples(1) }, { isProbe: true }), null);
+});
+
+test('requests that keep failing slowly end the run; quick, spread out or side failures do not', () => {
+  let time = 0;
+  const { session, engines } = fixture({ now: () => time });
+  const finishes = [];
+  session.onFinish = (results, failure) => finishes.push(failure);
+  session.play();
+  engines[0].finish();
+  const [, formal] = engines;
+  formal.results.raw = { latency: latencySamples(0) };
+  const failAfter = (ms, error = 'timed out') => { time += ms; formal.onError(error); };
+
+  for (let i = 0; i < 5; i += 1) failAfter(100);
+  formal.results.raw.latency = latencySamples(1);
+  failAfter(20_000);
+  failAfter(20_000, 'Connection error while measuring loaded latency: timed out');
+  failAfter(0, 'Connection error while measuring packet loss: ICE connection timeout!');
+  session.pause();
+  time += 60_000;
+  session.play();
+  failAfter(10);
+  failAfter(10);
+  assert.deepEqual(finishes, []);
+  failAfter(15_000);
+  assert.deepEqual(finishes, ['requests kept failing; last error: timed out']);
+  const pauses = formal.pauses;
+  assert(pauses > 0);
+  formal.onError('late');
+  formal.finish();
+  session.play();
+  assert.equal(finishes.length, 1);
+  assert.equal(formal.plays, 2);
 });
 
 test('phase notifications group preview work and ignore phases from an old engine', () => {
@@ -135,7 +197,8 @@ test('formal metrics replace preview readings only when their own samples arrive
   assert.equal(values.downloadSpeed, 2, 'the faster preview does not bias the formal reading');
 });
 
-test('installed CF engine delivers a fast preview and all selected formal requests', async (t) => {
+// Run the installed engine over a mocked network; `failing(request, index)` picks the requests that are refused.
+const mockNetwork = (t, { failing = () => false, resourceTiming = true } = {}) => {
   const requests = [];
   const timings = new Map();
   const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, 'performance');
@@ -151,15 +214,18 @@ test('installed CF engine delivers a fast preview and all selected formal reques
     else delete globalThis.window;
   });
   t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'warn', () => {});
   t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
     const bytes = Number(new URL(url).searchParams.get('bytes'));
     const method = options.method || 'GET';
-    requests.push({ bytes, method });
+    const request = { bytes, method };
+    requests.push(request);
+    if (failing(request, requests.length - 1)) throw new TypeError('Failed to fetch');
     // The engine drains the body through a stream reader; its end is when the
     // resource timing entry exists. W3C transferSize reflects response octets only.
     const reader = { read: async () => {
       await new Promise(resolve => setTimeout(resolve, 2));
-      timings.set(url, {
+      if (resourceTiming || bytes === 1e5) timings.set(url, {
         startTime: 0, transferSize: (method === 'POST' ? 0 : bytes) + 300, requestStart: 0, responseStart: 1,
         responseEnd: bytes === 1e5 ? 2 : bytes ? 2001 : 1,
         connectStart: 0, connectEnd: 0, secureConnectionStart: 0, nextHopProtocol: 'h2',
@@ -174,6 +240,68 @@ test('installed CF engine delivers a fast preview and all selected formal reques
       super({ ...config, measureDownloadLoadedLatency: false, measureUploadLoadedLatency: false, logAimApiUrl: null });
     }
   }
+  return { Engine, requests };
+};
+
+const runToEnd = (t, network) => {
+  const { Engine, requests } = mockNetwork(t, network);
+  const session = createSpeedTestSession(Engine, packages());
+  t.after(() => session.destroy());
+  const errors = [];
+  session.onError = (error) => errors.push(error);
+  return new Promise((resolve) => {
+    session.onFinish = (results, failure) => resolve({ results, failure, errors, requests, session });
+    session.play();
+  });
+};
+
+test('installed CF engine: one lost ping or transfer leaves a valid result', { timeout: 5000 }, async (t) => {
+  // Requests: 2 preview pings, the preview download, 30 pings, 4 downloads, 4 uploads.
+  for (const lost of [0, 10, 34, 38]) {
+    await t.test(`request ${lost}`, async (sub) => {
+      const { results, failure, errors, requests } = await runToEnd(sub, { failing: (request, index) => index === lost });
+      assert.equal(failure, null);
+      assert.equal(errors.length, 1);
+      assert.equal(requests.length, 41);
+      const points = [results.getUnloadedLatencyPoints(), results.getDownloadBandwidthPoints(), results.getUploadBandwidthPoints()];
+      const lostIn = { 10: 0, 34: 1, 38: 2 }[lost];
+      assert.deepEqual(points.map((list) => list.length), [30, 4, 4].map((count, i) => (i === lostIn ? count - 1 : count)));
+    });
+  }
+});
+
+test('installed CF engine: one type without a sample fails the run at its end', { timeout: 5000 }, async (t) => {
+  const cases = [
+    ['latency', ({ bytes }, index) => bytes === 0 && index > 2, 30],
+    ['download', ({ bytes }) => bytes === 50e6, 4],
+    ['upload', ({ method }) => method === 'POST', 4],
+  ];
+  for (const [type, failing, count] of cases) {
+    await t.test(type, async (sub) => {
+      const { failure, errors, requests } = await runToEnd(sub, { failing });
+      assert.match(failure, new RegExp(`^no ${type} samples; last error: Connection error while measuring ${type}`));
+      assert.equal(errors.length, count);
+      assert.equal(requests.length, 41);
+    });
+  }
+});
+
+test('installed CF engine: a total outage fails in the preview', { timeout: 5000 }, async (t) => {
+  const { failure, requests, session } = await runToEnd(t, { failing: () => true });
+  assert.match(failure, /^preview: no download samples; last error: Connection error while measuring download/);
+  assert.equal(requests.length, 3);
+  assert.equal(session.isProbe, true);
+});
+
+test('installed CF engine: a fatal error sets raw.error and is the verdict', { timeout: 5000 }, async (t) => {
+  const { results, failure, errors } = await runToEnd(t, { resourceTiming: false });
+  assert.match(results.raw.error, /No resource timing entries/);
+  assert.equal(failure, results.raw.error);
+  assert.deepEqual(errors, [failure]);
+});
+
+test('installed CF engine delivers a fast preview and all selected formal requests', async (t) => {
+  const { Engine, requests } = mockNetwork(t);
   const session = createSpeedTestSession(Engine, packages());
   t.after(() => session.destroy());
   const phases = [];
