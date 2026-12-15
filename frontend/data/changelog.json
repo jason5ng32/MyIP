@@ -2568,6 +2568,28 @@
         }
       },
       {
+        "type": "add",
+        "change": {
+          "en": "For self-hosters: a one-step deploy command that can run on a schedule and deploys only when there is an update",
+          "zh": "为自托管用户：新增一键部署命令，可配合定时任务，仅在有更新时部署",
+          "zh-TW": "給自架使用者：新增一鍵部署指令，可搭配排程任務，僅在有更新時部署",
+          "fr": "Pour l'auto-hébergement : une commande de déploiement en une étape, qui peut être planifiée et ne déploie qu'en cas de mise à jour",
+          "ru": "Для самостоятельного хостинга: команда развёртывания в один шаг, которую можно запускать по расписанию — развёртывание выполняется только при наличии обновлений",
+          "pt-BR": "Para quem hospeda a própria instância: um comando de implantação em uma única etapa, que pode ser agendado e só implanta quando há atualização"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
+          "en": "Faster loading on your first visit",
+          "zh": "首次打开的加载速度更快",
+          "zh-TW": "首次開啟的載入速度更快",
+          "fr": "Chargement plus rapide lors de la première visite",
+          "ru": "Ускорена загрузка при первом посещении",
+          "pt-BR": "Carregamento mais rápido na primeira visita"
+        }
+      },
+      {
         "type": "improve",
         "change": {
           "en": "Screenshots are sharper on high-resolution screens",
