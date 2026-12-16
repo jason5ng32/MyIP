@@ -11,7 +11,7 @@
     </div>
   </main>
   <FloatingDock :ready="showMaskButton" :mask-active="infoMaskLevel > 0">
-    <InfoMask :showMaskButton.value="showMaskButton" :infoMaskLevel.value="infoMaskLevel"
+    <InfoMask :showMaskButton="showMaskButton" :infoMaskLevel="infoMaskLevel"
       :toggleInfoMask="toggleInfoMask" />
     <ShareReport ref="shareReportRef" />
     <SnapshotsDockButton />

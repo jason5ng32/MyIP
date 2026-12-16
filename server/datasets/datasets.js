@@ -264,7 +264,7 @@ export const datasets = [
                 const counts = await distillPeeringdbDump(raw, staged, { signal });
                 logger.info({ dataset: 'peeringdb', ...counts }, 'PeeringDB dump distilled');
             } catch (error) {
-                throw new Error(`peeringdb distill failed: ${error.message}`);
+                throw new Error(`peeringdb distill failed: ${error.message}`, { cause: error });
             } finally {
                 await fsp.rm(raw, { force: true });
             }

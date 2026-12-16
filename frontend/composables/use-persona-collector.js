@@ -45,16 +45,24 @@ const normalizeIpinfo = (payload) => ({
         })),
 });
 
-const normalizeWebrtc = (payload) => ({
-    servers: (payload?.servers ?? [])
-        .filter((server) => isValidIP(server?.ip))
-        .map((server) => ({
-            ip: server.ip,
-            natType: server.natTypeCode || undefined,
-            countryCode: (server.country_code || '').toUpperCase() || undefined,
-            org: server.org || undefined,
-        })),
-});
+// `unavailable`: every server reported that the browser has no usable WebRTC.
+// It tells a blocked run from one that timed out, as both leave `servers`
+// empty; local only, buildObservation leaves it out.
+const normalizeWebrtc = (payload) => {
+    const servers = payload?.servers ?? [];
+    return {
+        servers: servers
+            .filter((server) => isValidIP(server?.ip))
+            .map((server) => ({
+                ip: server.ip,
+                natType: server.natTypeCode || undefined,
+                countryCode: (server.country_code || '').toUpperCase() || undefined,
+                org: server.org || undefined,
+            })),
+        unavailable: servers.length > 0
+            && servers.every((server) => server?.natTypeCode === 'unavailable'),
+    };
+};
 
 const normalizeDnsleak = (payload) => ({
     providers: (payload?.providers ?? [])
@@ -108,7 +116,7 @@ export const buildObservation = async ({ geolocation, cardBin } = {}) => {
     const browser = observeBrowser();
     return {
         ip: snapshots.ipinfo || undefined,
-        webrtc: snapshots.webrtc || undefined,
+        webrtc: snapshots.webrtc ? { servers: snapshots.webrtc.servers } : undefined,
         dns: snapshots.dnsleak || undefined,
         browser,
         intl: browser.intl || undefined,

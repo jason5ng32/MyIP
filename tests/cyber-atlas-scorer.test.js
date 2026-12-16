@@ -62,6 +62,10 @@ const ROUTE_FIXTURES = {
     },
 };
 
+// WebRTC snapshots without an answer, as the persona collector holds them.
+const WEBRTC_BLOCKED = { servers: [], unavailable: true };
+const WEBRTC_TIMED_OUT = { servers: [], unavailable: false };
+
 const STANCE_FIXTURES = {
     O: {
         privacy: {
@@ -163,7 +167,7 @@ const buildFixtureForCode = (code) => {
     const craft = CRAFT_FIXTURES[craftLetter];
 
     return {
-        ...routeInput({ ...route, webrtc: stance.webrtcBlocked ? { servers: [] } : route.webrtc }),
+        ...routeInput({ ...route, webrtc: stance.webrtcBlocked ? WEBRTC_BLOCKED : route.webrtc }),
         localProbes: {
             screen: rig.screen,
             hardware: rig.hardware,
@@ -301,7 +305,7 @@ describe('evaluateArchetype', () => {
 
     it('accepts anti-fingerprint clamped hardware as-is: Stance rises to S while Rig stays L', () => {
         const result = evaluateArchetype({
-            ...routeInput({ ...ROUTE_FIXTURES.N, webrtc: { servers: [] } }), // blocked WebRTC
+            ...routeInput({ ...ROUTE_FIXTURES.N, webrtc: WEBRTC_BLOCKED }),
             localProbes: {
                 screen: {
                     physicalWidth: 1000,
@@ -536,7 +540,7 @@ describe('place.js pure helpers', () => {
                     { source: 'c', ip: '2001:db8::1', countryCode: 'US', ipType: 'hosting', version: 6 },
                 ],
             },
-            webrtc: { servers: [] },
+            webrtc: WEBRTC_BLOCKED,
         });
         assert.equal(summary.hasMultiCountryExits, true);
         assert.equal(summary.hasDualStack, true);
@@ -545,6 +549,30 @@ describe('place.js pure helpers', () => {
         assert.equal(summary.webrtcBlocked, true);
         assert.equal(summary.isHttp3, true);
         assert.equal(summary.hasDatacenterOrProxyIp, true);
+    });
+
+    it('reads WebRTC without an answer as unknown unless every server was unavailable', () => {
+        const blocked = (webrtc) => summarizeNetworkExits({ ...ROUTE_FIXTURES.N, webrtc }).webrtcBlocked;
+        assert.equal(blocked(WEBRTC_BLOCKED), true);
+        assert.equal(blocked(WEBRTC_TIMED_OUT), null);
+        assert.equal(blocked({ servers: [] }), null);
+        assert.equal(blocked(null), null, 'never run');
+        assert.equal(blocked(ROUTE_FIXTURES.N.webrtc), false);
+    });
+
+    it('gives a WebRTC timeout no Stance signal and no score', () => {
+        const stanceWith = (webrtc) => evaluateArchetype({
+            ...routeInput({ ...ROUTE_FIXTURES.N, webrtc }),
+            localProbes: { privacy: STANCE_FIXTURES.O.privacy },
+        }).axes.stance;
+        const open = stanceWith(ROUTE_FIXTURES.N.webrtc);
+        const timedOut = stanceWith(WEBRTC_TIMED_OUT);
+        assert.equal(timedOut.score, open.score);
+        assert.equal(timedOut.letter, 'O');
+        assert.ok(open.signals.includes('webrtc_open'));
+        assert.ok(!timedOut.signals.includes('webrtc_open'));
+        assert.ok(!timedOut.signals.includes('webrtc_blocked'));
+        assert.equal(stanceWith(WEBRTC_BLOCKED).score, open.score + 26);
     });
 });
 
@@ -653,6 +681,8 @@ describe('probes.js pure helpers', () => {
         assert.equal(result.craft.reducedMotion, false);
         assert.deepEqual(result.craft.extensions, { categories: [], count: 0 });
         assert.equal(result.privacy.canvasRandomized, null, 'no canvas: unknown, not standard');
+        assert.equal(result.privacy.webglMasked, null, 'no WebGL: unknown, not standard');
+        assert.equal(result.privacy.cookiesEnabled, null, 'no cookieEnabled: unknown, not default');
         assert.equal(result.craft.devFonts, null, 'no font metrics: unknown, not system default');
         assert.equal(result.craft.designFonts, null);
         assert.equal(await probeCosmeticAdblock({ waitMs: 10, pollMs: 5 }), false);

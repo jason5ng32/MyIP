@@ -45,7 +45,7 @@ describe('payload normalization', () => {
         // ran, which is what separates "not applicable" from "not measured".
         assert.deepEqual(normalizeIpinfo({ cards: [] }), { cards: [] });
         assert.deepEqual(normalizeIpinfo({}), { cards: [] });
-        assert.deepEqual(normalizeWebrtc({ servers: [{ ip: 'n/a' }] }), { servers: [] });
+        assert.deepEqual(normalizeWebrtc({ servers: [{ ip: 'n/a' }] }).servers, []);
         assert.deepEqual(normalizeDnsleak({ providers: [] }), { providers: [] });
     });
 
@@ -56,6 +56,18 @@ describe('payload normalization', () => {
         assert.deepEqual(normalized.servers[0], {
             ip: '198.51.100.4', natType: 'srflx', countryCode: 'IT', org: 'X',
         });
+    });
+
+    it('calls WebRTC unavailable only when every server reported so', () => {
+        const unavailable = (...codes) => normalizeWebrtc({
+            servers: codes.map((natTypeCode) => ({ ip: 'n/a', natTypeCode })),
+        }).unavailable;
+        assert.equal(unavailable('unavailable', 'unavailable'), true);
+        assert.equal(unavailable('unavailable', 'error'), false);
+        assert.equal(unavailable('error', 'error'), false);
+        assert.equal(unavailable('unavailable', undefined), false, 'a server still waiting');
+        assert.equal(unavailable(), false, 'no server at all');
+        assert.equal(normalizeWebrtc({}).unavailable, false);
     });
 
     it('maps DNS resolvers', () => {
@@ -101,6 +113,22 @@ describe('collector subscription', () => {
         emitAppEvent('ipinfo:finished', { cards: [{ ip: '203.0.113.9', country_code: 'IT' }] });
         const { snapshots } = usePersonaSnapshots();
         assert.equal(snapshots.ipinfo.cards[0].countryCode, 'IT');
+    });
+
+    it('keeps the WebRTC evidence of the run whose servers it holds', () => {
+        const run = (ip, natTypeCode) =>
+            emitAppEvent('webrtc:finished', { servers: [{ ip, natTypeCode }] });
+        const { snapshots } = usePersonaSnapshots();
+
+        run('n/a', 'error');
+        assert.deepEqual(snapshots.webrtc, { servers: [], unavailable: false });
+        run('n/a', 'unavailable');
+        assert.deepEqual(snapshots.webrtc, { servers: [], unavailable: true }, 'among empty runs the latest wins');
+        run('198.51.100.4', 'srflx');
+        assert.equal(snapshots.webrtc.unavailable, false);
+        run('n/a', 'unavailable');
+        assert.equal(snapshots.webrtc.servers.length, 1, 'the earlier usable result must survive');
+        assert.equal(snapshots.webrtc.unavailable, false, 'with its own evidence');
     });
 
     it('collects every source the checks read from', () => {
@@ -188,11 +216,12 @@ describe('buildObservation', () => {
 
     it('assembles what it has and omits what has not run', async () => {
         emitAppEvent('ipinfo:finished', { cards: [{ ip: '203.0.113.9', country_code: 'JP' }] });
-        emitAppEvent('webrtc:finished', { servers: [] });
+        emitAppEvent('webrtc:finished', { servers: [{ ip: 'n/a', natTypeCode: 'unavailable' }] });
         const observation = await buildObservation();
         assert.equal(observation.ip.cards.length, 1);
         // Ran-and-empty travels as an empty slice; never-run is left out
-        // entirely — the evaluator reads the difference.
+        // entirely — the evaluator reads the difference. The local-only
+        // `unavailable` flag stays behind.
         assert.deepEqual(observation.webrtc, { servers: [] });
         assert.equal(observation.dns, undefined, 'a test that never ran must not be reported as empty');
         assert.equal(observation.trace, undefined, 'an unreachable trace endpoint is left out');

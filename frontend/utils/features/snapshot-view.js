@@ -15,7 +15,7 @@ export const COMPARE_SPECIFIC = 'specific';
 export const resolveSnapshotView = (ids, query = {}, currentId = null) => {
     const list = Array.isArray(ids) ? ids : [];
     const has = (id) => typeof id === 'string' && list.includes(id);
-    let selectedId = null;
+    let selectedId;
     if (has(query.q)) selectedId = query.q;
     else if (has(currentId)) selectedId = currentId;
     else selectedId = list[0] ?? null;

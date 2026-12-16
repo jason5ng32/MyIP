@@ -24,7 +24,7 @@ New here? Look for issues labeled
    **pnpm only.** npm or yarn would produce a competing lockfile — PRs that touch
    `package-lock.json` / `yarn.lock` will be asked to redo the install with pnpm.
 3. Make your change — **one concern per PR**, don't bundle unrelated changes.
-4. **Run `pnpm check`** (tests + production build). It must be green before you open a PR.
+4. **Run `pnpm check`** (lint + tests + production build). It must be green before you open a PR.
 5. Open your PR **against `dev`**, rebased onto the latest `dev`, with a clear
    description of what changed and why.
 
@@ -102,10 +102,10 @@ language ships as `beta` until it's complete. Full walkthrough:
 
 Use the issue templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) —
 one for bug reports (include terminal / browser console logs) and one for feature
-requests. Questions, setup help, and "is this a bug?" go to
-[Discussions → Q&A](https://github.com/jason5ng32/MyIP/discussions/categories/q-a)
-instead — see [SUPPORT.md](SUPPORT.md). Security vulnerabilities go through the
-private channel in [SECURITY.md](SECURITY.md), never a public issue.
+requests. Questions, setup help, and "is this a bug?" go in a
+[blank issue](https://github.com/jason5ng32/MyIP/issues/new/choose) — see
+[SUPPORT.md](SUPPORT.md). Security vulnerabilities go through the private channel in
+[SECURITY.md](SECURITY.md), never a public issue.
 
 ## Testing
 

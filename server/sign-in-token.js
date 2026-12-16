@@ -109,7 +109,7 @@ const checkToken = async (token, { projectId, getKey, now }) => {
 
     const key = await getKey(header.kid);
     if (key?.asymmetricKeyType !== 'rsa') return INVALID;
-    let signed = false;
+    let signed;
     try {
         signed = verifySignature('sha256', Buffer.from(`${headerPart}.${payloadPart}`),
             key, Buffer.from(signaturePart, 'base64url'));

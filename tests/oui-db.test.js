@@ -59,7 +59,7 @@ describe('countryFromAddress', () => {
 
 describe('parseRegistry', () => {
     it('keeps rows of its own registry and length, with the country derived', () => {
-        const text = `﻿${HEADER}\n`
+        const text = `\ufeff${HEADER}\n`
             + 'MA-M,F040AF9,Raspberry Pi (Trading) Ltd,"Maurice Wilkes Building  Cambridge   GB CB4 0DS "\n'
             + 'MA-L,F040AF,Wrong Registry,\n'
             + 'MA-M,F040AF,Too Short,\n'

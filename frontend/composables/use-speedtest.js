@@ -12,7 +12,7 @@ import { SPEEDTEST_SIZE_OPTIONS } from '../utils/preferences-schema.js';
 import getCountryName from '../utils/country-name.js';
 import {
   computeCloudSyncScore, createSpeedTestSession,
-  getSpeedTestLiveValues, sumSpeedTestTransferredBytes,
+  getSpeedTestLiveValues, isPacketLossError, sumSpeedTestTransferredBytes,
 } from '../utils/features/speedtest-session.js';
 
 const HANDSHAKE_MERGE_MS = 320;
@@ -322,17 +322,17 @@ export const useSpeedTest = ({
       engineMethods.updateProgress();
       engineMethods.updateSpeedInRealTime();
     };
-    testEngine.onFinish = (results) => {
-      const summary = results?.getSummary?.() ?? {};
-      const hasData = [summary.download, summary.upload, summary.latency]
-        .some((v) => Number.isFinite(v) && v > 0);
-      if (state.speedTest.status === 'error' || !hasData) {
+    testEngine.onFinish = (results, failure) => {
+      if (failure) {
         state.speedTest.status = 'error';
+        // The one error of a failed run; Sentry groups on the first argument.
+        console.error('Speed Test Error: ', failure);
         detachEngineCallbacks();
         testEngine = null;
         return;
       }
 
+      const summary = results.getSummary();
       state.speedTest.status = 'finished';
       state.speedTest.progress = 100;
       detachEngineCallbacks();
@@ -373,11 +373,10 @@ export const useSpeedTest = ({
         connection: { ...state.connection },
       });
     };
+    // One failed request: the engine skips it and goes on, and onFinish gives the verdict.
     testEngine.onError = (e) => {
-      if (typeof e === 'string' && !e.includes('ICE')) {
-        state.speedTest.status = 'error';
-      }
-      console.error('Speed Test Error: ', e);
+      if (isPacketLossError(e)) console.error('Speed Test Error: ', e);
+      else console.warn('Speed test request failed:', e);
     };
   };
 

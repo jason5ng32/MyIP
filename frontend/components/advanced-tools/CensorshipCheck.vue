@@ -186,6 +186,7 @@ import { trackEvent } from '@/utils/analytics';
 import { emitAppEvent } from '@/utils/app-events.js';
 import { useGlobalpingMeasurement } from '@/composables/use-globalping-measurement';
 import GlobalpingCountryPicker from './GlobalpingCountryPicker.vue';
+import { fetchWithTimeout } from '@/utils/fetch-with-timeout.js';
 import { isValidDomain } from '@/utils/ip/valid-ip.js';
 import getCountryName from '@/utils/country-name.js';
 import { formatIsoDate } from '@/utils/time-utils.js';
@@ -211,6 +212,9 @@ const HIGH_RISK_COUNTRIES = ['CN', 'RU', 'TR', 'SA', 'IR'];
 const OPEN_COUNTRIES = ['US', 'DE', 'JP', 'SG'];
 const MAX_TEST_COUNTRIES = 15;
 const PROBES_PER_COUNTRY = 2;
+
+// Above the backend's own limit (OONI_TIMEOUT_MS in api/ooni-blocking.js).
+const OONI_REQUEST_TIMEOUT_MS = 20000;
 
 // OONI tier / blocking-method display maps (tiers computed by the backend,
 // see server/ooni-blocking.js).
@@ -361,7 +365,9 @@ const onSubmit = () => {
 const queryOoni = async (hostname) => {
     ooniStatus.value = 'running';
     try {
-        const response = await fetch(`/api/ooni-blocking?domain=${encodeURIComponent(hostname)}`);
+        const response = await fetchWithTimeout(`/api/ooni-blocking?domain=${encodeURIComponent(hostname)}`, {
+            timeoutMs: OONI_REQUEST_TIMEOUT_MS,
+        });
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         ooniData.value = await response.json();
         ooniStatus.value = 'finished';

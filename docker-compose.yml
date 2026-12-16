@@ -1,5 +1,4 @@
 # docker-compose up -d
-version: '3'
 services:
     myip:
         container_name: myip
@@ -9,13 +8,24 @@ services:
         restart: always # restart policy / on-failure:5 restart 5 times / always restart forever / unless-stopped unless stopped / no never restart
         ports:
             - "18966:18966"
-        # Optional user storage: uncomment with the db service below; the
-        # backend applies its migrations at start.
-        # environment:
-        #     DATABASE_URL: postgres://myip:change-me@db:5432/myip
+        # Taken from the shell or a .env file next to this one; each may stay empty.
+        environment:
+            # Downloads GeoLite2 for the MaxMind source. Not needed when you mount
+            # your own .mmdb files (volumes below); with neither, only that source
+            # and the tools reading its data are unavailable.
+            MAXMIND_ACCOUNT_ID: ${MAXMIND_ACCOUNT_ID:-}
+            MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:-}
+            # Needed once MyIP is served on a domain, e.g. myip.example.com
+            ALLOWED_DOMAINS: ${ALLOWED_DOMAINS:-}
+            # Optional user storage: uncomment with the db service below; the
+            # backend applies its migrations at start.
+            # DATABASE_URL: postgres://myip:change-me@db:5432/myip
         # depends_on:
         #     db:
         #         condition: service_healthy
+        # Your own GeoLite2-City.mmdb and GeoLite2-ASN.mmdb
+        # volumes:
+        #     - ./maxmind-db:/app/common/maxmind-db
 
     # Optional Postgres for user storage (only with sign-in configured too).
     # db:
