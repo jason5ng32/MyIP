@@ -190,8 +190,8 @@ MyIP رایگان و متن‌باز است، اما برای اجرا به سر
 <a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — ارائه‌دهنده پراکسی‌های خصوصی خانگی، موبایل (4G/5G/LTE)، ISP و دیتاسنتر IPv4/IPv6 با پشتیبانی HTTP(S) و SOCKS5؛ بیش از ۴۷ میلیون IP خانگی در بیش از ۲۲۰ موقعیت، انتخاب دقیق کشور، شهر و ISP، دسترس‌پذیری ۹۹٫۷٪ و پشتیبانی شبانه‌روزی. کاربران MyIP می‌توانند با کد `CHECKINGIP15` از ۱۵٪ تخفیف استفاده کنند.
 
-<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=fa"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
-↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=fa">V.PS</a>** — سرور مجازی KVM با عملکرد بالا، موقعیت‌های جهانی، اتصال سریع و IPv4 و IPv6.
+<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — سرور مجازی KVM با عملکرد بالا، موقعیت‌های جهانی، اتصال سریع و IPv4 و IPv6.
 
 ----
 

@@ -190,8 +190,8 @@ MyIP مجاني ومفتوح المصدر، لكنه يعمل على خوادم 
 <a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — تقدّم خوادم وكيلة خاصة بعناوين IPv4/IPv6 من الأنواع السكنية والمحمولة (4G/5G/LTE) و ISP ومراكز البيانات مع دعم HTTP(S) و SOCKS5، وأكثر من 47 مليون عنوان IP سكني في أكثر من 220 موقعًا، واستهدافًا دقيقًا بحسب الدولة والمدينة ومزوّد خدمة الإنترنت، ونسبة توافر 99.7%، ودعمًا على مدار الساعة طوال أيام الأسبوع. يمكن لمستخدمي MyIP استخدام رمز الخصم `CHECKINGIP15` للحصول على خصم 15%.
 
-<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=en"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
-↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=en">V.PS</a>** — خوادم KVM افتراضية عالية الأداء بمواقع عالمية واتصال سريع، مع عناوين IPv4 و IPv6 مشمولة.
+<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — خوادم KVM افتراضية عالية الأداء بمواقع عالمية واتصال سريع، مع عناوين IPv4 و IPv6 مشمولة.
 
 ----
 
