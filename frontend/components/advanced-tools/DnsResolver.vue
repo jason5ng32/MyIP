@@ -74,7 +74,7 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y">
-                                <tr v-for="record in group.records" :key="record.text">
+                                <tr v-for="record in group.records" :key="record.key">
                                     <td :class="[tdClass, 'font-mono']">{{ record.text }}</td>
                                     <DnsOwnerCells v-if="isAddress" :owner="record.owner" :cell-class="tdClass" />
                                 </tr>
@@ -186,7 +186,7 @@
                                 </td>
                             </tr>
                             <template v-else>
-                                <tr v-for="(record, index) in entry.records" :key="record.text">
+                                <tr v-for="(record, index) in entry.records" :key="record.key">
                                     <td v-if="index === 0" :rowspan="entry.records.length"
                                         :class="[tdClass, resolverCellClass]">
                                         <span class="flex items-center gap-2">

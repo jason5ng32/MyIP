@@ -1,47 +1,49 @@
 // DNS Resolution results → the rows of its two views: "By answer" groups rows
-// by the set of records they answer with (order, letter case, IPv6 spelling
-// and TXT quoting aside), rows without an answer apart; "By resolver" lists
-// each row's records. Addresses carry their owner from `ipInfo`. Display
-// values stay as a resolver returned them.
+// by the set of records they answer with (order, IPv6 spelling and the letter
+// case of names aside), rows without an answer apart; "By resolver" lists each
+// row's records. Addresses carry their owner from `ipInfo`. Display values stay
+// as the API returned them, an empty TXT record shown as `""`.
 import { formatIPv6, parseIPv6 } from '../ip/ip-math.js';
 import { dnsRowStatus } from './dns-resolver-status.js';
 
 // Types whose answers are IP addresses (TTL and ownership apply).
 export const ADDRESS_TYPES = new Set(['A', 'AAAA']);
 
-// Types the UDP path sends as one joined string ("10 a., 20 b."); every
-// record of both starts with a number, which is where the string splits.
-const JOINED_TYPES = new Set(['MX', 'CAA']);
-const JOINED_SEPARATOR = /, (?=\d+ )/;
+// Types compared case-insensitively as a whole.
+const CASELESS_TYPES = new Set(['CNAME', 'NS', 'MX', 'SOA']);
 
-// Types compared case-insensitively: names, plus CAA's tag and CA domain.
-const CASELESS_TYPES = new Set(['CNAME', 'NS', 'MX', 'SOA', 'CAA']);
+// `<flags> <tag> <value>`, and the tags whose value starts with a CA domain.
+const CAA_RECORD = /^(\d+)\s+(\S+)\s+(.+)$/s;
+const CAA_DOMAIN_TAGS = new Set(['issue', 'issuewild']);
 
-// A TXT value written as quoted character-strings (`"a" "b"`), as some DoH
-// endpoints present it; Node returns the same record bare.
-const QUOTED_RUN = /^"(?:[^"\\]|\\.)*"(?:\s+"(?:[^"\\]|\\.)*")*$/;
-const QUOTED_PART = /"((?:[^"\\]|\\.)*)"/g;
-
-export const unquoteTxt = (value) => {
-    if (!QUOTED_RUN.test(value)) return value;
-    return [...value.matchAll(QUOTED_PART)].map((match) => match[1].replace(/\\(.)/g, '$1')).join('');
-};
-
-// A row's answer as a list of record strings ([] for none).
+// A row's answer as a list of record strings ([] for none). An empty TXT
+// record is a record.
 export const answerValues = (result, type) => {
-    if (Array.isArray(result)) return result.filter((value) => typeof value === 'string' && value !== '');
-    if (typeof result !== 'string' || result === '' || result === 'N/A') return [];
-    return JOINED_TYPES.has(type) ? result.split(JOINED_SEPARATOR).filter(Boolean) : [result];
+    if (Array.isArray(result)) return result.filter((value) => typeof value === 'string' && (value !== '' || type === 'TXT'));
+    return typeof result !== 'string' || result === '' || result === 'N/A' ? [] : [result];
 };
 
-// One record in the form two resolvers' answers compare by.
+// Only a CAA record's tag and its CA domain (up to the first `;`) ignore case.
+const normalizeCaa = (text) => {
+    const match = CAA_RECORD.exec(text);
+    if (!match) return text;
+    const [, flags, rawTag, value] = match;
+    const tag = rawTag.toLowerCase();
+    if (!CAA_DOMAIN_TAGS.has(tag)) return `${flags} ${tag} ${value}`;
+    const [domain] = value.split(';', 1);
+    return `${flags} ${tag} ${domain.toLowerCase()}${value.slice(domain.length)}`;
+};
+
+// One record in the form two resolvers' answers compare by; TXT is free text,
+// compared exactly as received.
 export const normalizeAnswerValue = (value, type) => {
+    if (type === 'TXT') return value;
     const text = value.trim();
     if (type === 'AAAA') {
         const parsed = parseIPv6(text);
         return parsed ? formatIPv6(parsed.value) : text.toLowerCase();
     }
-    if (type === 'TXT') return unquoteTxt(text);
+    if (type === 'CAA') return normalizeCaa(text);
     if (CASELESS_TYPES.has(type)) return text.replace(/\s+/g, ' ').toLowerCase();
     return text;
 };
@@ -81,7 +83,13 @@ export const ipOwner = (value, type, ipInfo) => {
     return { country, asn, org };
 };
 
-const recordsOf = (values, type, ipInfo) => values.map((text) => ({ text, owner: ipOwner(text, type, ipInfo) }));
+// `key` is the value itself: an empty TXT and one holding two quote characters
+// share a `text`.
+const recordsOf = (values, type, ipInfo) => values.map((value) => ({
+    key: value,
+    text: type === 'TXT' && value === '' ? '""' : value,
+    owner: ipOwner(value, type, ipInfo),
+}));
 
 // "By answer": each group's records with their owners.
 export const answerGroupTables = (groups, type, ipInfo) => groups.map((group) => ({

@@ -98,6 +98,21 @@ export const formatSoaRecord = (record) => [
     record.minttl,
 ].join(' ');
 
+// DoH endpoints write a TXT record either bare or as quoted character-strings
+// in DNS presentation form (`"a" "b"`, with `\"` and `\DDD` escapes).
+const QUOTED_RUN = /^"(?:[^"\\]|\\.)*"(?:\s+"(?:[^"\\]|\\.)*")*$/;
+const QUOTED_PART = /"((?:[^"\\]|\\.)*)"/g;
+const TXT_ESCAPE = /\\(?:([01]\d\d|2[0-4]\d|25[0-5])|(.))/g;
+
+// The content of a quoted TXT value, its strings joined unseparated; any other
+// value as is. `\DDD` becomes one character per byte, as Node returns it.
+export const unquoteTxt = (value) => {
+    if (!QUOTED_RUN.test(value)) return value;
+    return [...value.matchAll(QUOTED_PART)]
+        .map(([, part]) => part.replace(TXT_ESCAPE, (_, byte, char) => (byte ? String.fromCharCode(byte) : char)))
+        .join('');
+};
+
 // Node returns each CAA record as { critical, type: 'CAA', <tag>: value }, so
 // the tag is whichever key is neither piece of metadata. Reading it that way
 // renders a provider-specific tag as itself instead of dropping it.
@@ -108,7 +123,7 @@ export const formatCaaRecords = (records) => records.flatMap((record) => {
     if (!tagged) return [];
     const [tag, value] = tagged;
     return `${record.critical ?? 0} ${tag} ${JSON.stringify(value)}`;
-}).join(', ');
+});
 
 // Both transports run name-valued answers through this: Node's resolver
 // returns `dns.google`, a DoH endpoint returns `dns.google.`, and that lone
@@ -188,9 +203,9 @@ export const classifyDohEnvelope = (data, type) => {
     return records.length ? { status: 'ok', records } : { status: 'nodata', code: 'NODATA' };
 };
 
-// Resolve via classic UDP DNS. Resolves to `{ result, status: 'ok' }` with an
-// array of strings or a formatted record string (plus `ttl` for A / AAAA), or
-// a failure row.
+// Resolve via classic UDP DNS. Resolves to `{ result, status: 'ok' }` with one
+// string per record, or the lone SOA record's string (plus `ttl` for A / AAAA),
+// or a failure row.
 const resolveDns = async (hostname, type, name, server) => {
     const resolver = new Resolver({ timeout: DNS_TIMEOUT_MS, tries: 1 });
     resolver.setServers([server]);
@@ -223,8 +238,7 @@ const resolveDns = async (hostname, type, name, server) => {
                 break;
             case 'MX':
                 addresses = await resolver.resolveMx(hostname);
-                addresses = addresses.map(item => `${item.priority} ${item.exchange}.`)
-                .join(', ');
+                addresses = addresses.map(item => `${item.priority} ${item.exchange}.`);
                 break;
             case 'SOA':
                 addresses = formatSoaRecord(await resolver.resolveSoa(hostname));
@@ -284,8 +298,9 @@ const resolveDoh = async (hostname, type, name, url) => {
         logger.debug({ server: name, code: outcome.code }, 'DoH resolver: no answer, returning N/A');
         return failure(outcome);
     }
-    const addresses = outcome.records.map((record) => record.data);
-    const result = NAME_VALUED_TYPES.has(type) ? addresses.map(withRootDot) : addresses;
+    let result = outcome.records.map((record) => record.data);
+    if (NAME_VALUED_TYPES.has(type)) result = result.map(withRootDot);
+    if (type === 'TXT') result = result.map(unquoteTxt);
     if (!ADDRESS_TYPES.has(type)) return { result, status: 'ok' };
     return { result, status: 'ok', ttl: minTtl(outcome.records.map((record) => record.TTL)) };
 };

@@ -1,5 +1,5 @@
-// Offline coverage for turning each transport's raw DNS answer into the one
-// display string a result row shows — Node's Resolver objects and the DoH JSON
+// Offline coverage for turning each transport's raw DNS answer into the
+// record strings a result row shows — Node's Resolver objects and the DoH JSON
 // envelope alike. No test performs a real lookup.
 
 import assert from 'node:assert/strict';
@@ -7,9 +7,10 @@ import { Resolver } from 'node:dns/promises';
 import { afterEach, describe, it } from 'node:test';
 
 import {
-    DNS_TYPE_CODES, buildIpInfo, dohRecords, formatCaaRecords, formatSoaRecord, minTtl, resolveDns, resolveDoh, withRootDot,
+    DNS_TYPE_CODES, buildIpInfo, dohRecords, formatCaaRecords, formatSoaRecord, minTtl, resolveDns, resolveDoh, unquoteTxt, withRootDot,
 } from '../api/dns-resolver.js';
 import { DNS_RECORD_TYPES } from '../common/dns-record-types.js';
+import { groupDnsAnswers } from '../frontend/utils/features/dns-resolver-view.js';
 import logger from '../server/logger.js';
 
 const originalResolveCname = Resolver.prototype.resolveCname;
@@ -27,12 +28,14 @@ describe('UDP DNS Promise API', () => {
         ['TXT', 'resolveTxt', [['first', 'second'], ['third']], ['firstsecond', 'third']],
         ['CNAME', 'resolveCname', ['alias.example.test'], ['alias.example.test.']],
         ['NS', 'resolveNs', ['ns.example.test'], ['ns.example.test.']],
-        ['MX', 'resolveMx', [{ priority: 10, exchange: 'mail.example.test' }], '10 mail.example.test.'],
+        ['MX', 'resolveMx', [{ priority: 10, exchange: 'mail.example.test' }, { priority: 20, exchange: 'alt.example.test' }],
+            ['10 mail.example.test.', '20 alt.example.test.']],
         ['SOA', 'resolveSoa', {
             nsname: 'ns.example.test', hostmaster: 'hostmaster.example.test',
             serial: 1, refresh: 2, retry: 3, expire: 4, minttl: 5,
         }, 'ns.example.test. hostmaster.example.test. 1 2 3 4 5'],
-        ['CAA', 'resolveCaa', [{ critical: 0, type: 'CAA', issue: 'ca.example.test' }], '0 issue "ca.example.test"'],
+        ['CAA', 'resolveCaa', [{ critical: 0, type: 'CAA', issue: 'ca.example.test; note=a, 20 b' }, { critical: 0, type: 'CAA', issuewild: ';' }],
+            ['0 issue "ca.example.test; note=a, 20 b"', '0 issuewild ";"']],
     ];
 
     for (const [type, method, records, expected] of cases) {
@@ -71,6 +74,65 @@ describe('UDP DNS Promise API', () => {
             { result: 'N/A', status: 'nodata', code: 'NODATA' },
         );
     });
+
+    it('reports CAA and MX answers without a usable record as nodata', async (t) => {
+        t.mock.method(Resolver.prototype, 'resolveCaa', async () => [{ critical: 0, type: 'CAA' }]);
+        t.mock.method(Resolver.prototype, 'resolveMx', async () => []);
+        for (const type of ['CAA', 'MX']) {
+            assert.deepEqual(
+                await resolveDns('example.test', type, 'Example DNS', '192.0.2.1'),
+                { result: 'N/A', status: 'nodata', code: 'NODATA' },
+            );
+        }
+    });
+});
+
+describe('TXT decoding', () => {
+    const doh = async (...values) => {
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            Status: 0, Answer: values.map((data) => ({ type: 16, data })),
+        }), { status: 200 });
+        return resolveDoh('example.test', 'TXT', 'Example DoH', 'https://doh.example.test/resolve?');
+    };
+    const udp = async (t, ...records) => {
+        t.mock.method(Resolver.prototype, 'resolveTxt', async () => records);
+        return resolveDns('example.test', 'TXT', 'Example DNS', '192.0.2.1');
+    };
+    const groupCount = (...rows) => groupDnsAnswers(rows, 'TXT').groups.length;
+
+    it('unquotes a run of character-strings and joins them', () => {
+        assert.equal(unquoteTxt('"v=spf1 -all"'), 'v=spf1 -all');
+        assert.equal(unquoteTxt('"v=DKIM1; p=abc" "def"'), 'v=DKIM1; p=abcdef');
+        assert.equal(unquoteTxt('"say \\"hi\\""'), 'say "hi"');
+        assert.equal(unquoteTxt('" hello "'), ' hello ');
+        assert.equal(unquoteTxt('""'), '');
+    });
+
+    it('reads a decimal escape as the byte it names', () => {
+        assert.equal(unquoteTxt('"\\195\\169 \\\\ \\9"'), '\u00c3\u00a9 \\ 9');
+    });
+
+    it('keeps a value that is not wholly a quoted run', () => {
+        for (const value of ['v=spf1 -all', '"unbalanced', 'a "b"', '"a" b', ' "a"', '']) assert.equal(unquoteTxt(value), value);
+    });
+
+    it('decodes DoH values, never UDP ones nor other types', async (t) => {
+        assert.deepEqual(await doh('"a" "b"', 'bare', '""'), { result: ['ab', 'bare', ''], status: 'ok' });
+        assert.deepEqual(await udp(t, ['"hello"'], ['']), { result: ['"hello"', ''], status: 'ok' });
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            Status: 0, Answer: [{ type: 257, data: '"a" "b"' }],
+        }), { status: 200 });
+        assert.deepEqual((await resolveDoh('example.test', 'CAA', 'Example DoH', 'https://doh.example.test/resolve?')).result, ['"a" "b"']);
+    });
+
+    it('lets the same record group across transports, and only the same one', async (t) => {
+        assert.equal(groupCount(await udp(t, [' hello ']), await doh('" hello "')), 1);
+        assert.equal(groupCount(await udp(t, ['v=DKIM1; p=abc', 'def']), await doh('"v=DKIM1; p=abc" "def"')), 1);
+        assert.equal(groupCount(await udp(t, ['']), await doh('""')), 1);
+        assert.equal(groupCount(await udp(t, ['"hello"']), await doh('"\\"hello\\""')), 1);
+        assert.equal(groupCount(await udp(t, ['"hello"']), await doh('"hello"')), 2);
+        assert.equal(groupCount(await udp(t, ['""']), await doh('""')), 2);
+    });
 });
 
 describe('DNS resolver record formatting', () => {
@@ -87,7 +149,7 @@ describe('DNS resolver record formatting', () => {
     });
 
     it('formats standard and provider-specific CAA tags from each record shape', () => {
-        assert.equal(formatCaaRecords([
+        assert.deepEqual(formatCaaRecords([
             { critical: 0, type: 'CAA', issue: 'letsencrypt.org' },
             { critical: 128, type: 'CAA', issuewild: ';' },
             { critical: 0, type: 'CAA', iodef: 'mailto:security@example.com' },
@@ -97,14 +159,14 @@ describe('DNS resolver record formatting', () => {
             '128 issuewild ";"',
             '0 iodef "mailto:security@example.com"',
             '1 customprovider "ca.example"',
-        ].join(', '));
+        ]);
     });
 
     it('drops a CAA record carrying no tag rather than rendering an undefined one', () => {
-        assert.equal(formatCaaRecords([
+        assert.deepEqual(formatCaaRecords([
             { critical: 0, type: 'CAA' },
             { critical: 0, type: 'CAA', issue: 'ca.example' },
-        ]), '0 issue "ca.example"');
+        ]), ['0 issue "ca.example"']);
     });
 });
 
