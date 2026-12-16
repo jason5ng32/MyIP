@@ -13,7 +13,7 @@
 // to http:// or in a loop: any of those fails like a block and reads as
 // "blocked". Bump ADBLOCK_PROBES_VERSION whenever the list changes.
 
-export const ADBLOCK_PROBES_VERSION = '2026-12-02';
+export const ADBLOCK_PROBES_VERSION = '2026-12-14';
 
 export const ADBLOCK_PROBE_GROUPS = [
     {
@@ -72,6 +72,8 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'cnzz', name: 'CNZZ', targets: ['w.cnzz.com', 's11.cnzz.com', 's4.cnzz.com'] },
             { id: '51la', name: '51.LA', targets: ['js.users.51.la'] },
             { id: 'growingio', name: 'GrowingIO', targets: ['api.growingio.com', 'assets.growingio.com'] },
+            { id: 'heap', name: 'Heap', targets: ['cdn.heapanalytics.com', 'heapanalytics.com'] },
+            { id: 'quantcast', name: 'Quantcast', targets: ['pixel.quantserve.com', 'rules.quantcount.com'] },
         ],
     },
     {
