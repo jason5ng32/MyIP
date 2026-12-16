@@ -94,10 +94,10 @@ describe('bannerLink', () => {
         assert.equal(url.searchParams.get('utm_content'), 'zh');
     });
 
-    it('works with an empty or missing utm object', () => {
-        const url = new URL(bannerLink({ url: 'https://x.example.com/' }, 'en'));
-        assert.equal(url.searchParams.get('utm_content'), 'en');
-        assert.equal([...url.searchParams.keys()].length, 1);
+    it('leaves the url as written with an empty or missing utm object', () => {
+        const url = 'https://x.example.com/?affid=1';
+        assert.equal(bannerLink({ url }, 'en'), url);
+        assert.equal(bannerLink({ url, utm: {} }, 'en'), url);
     });
 });
 

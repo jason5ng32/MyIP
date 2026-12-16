@@ -26,10 +26,11 @@
 //                                  // and CTA; omitted keeps the original
 //                                  // info card with an action-colored CTA
 //     // Click target — exactly ONE of:
-//     url: 'https://…',            // external: new tab, utm params appended
-//     utm: { source: '…', … },     // with `url` only; keys WITHOUT the utm_
-//                                  // prefix — bannerLink adds it, plus
-//                                  // utm_content=<lang>
+//     url: 'https://…',            // external: new tab
+//     utm: { source: '…', … },     // optional, with `url` only; keys WITHOUT
+//                                  // the utm_ prefix — bannerLink adds it,
+//                                  // plus utm_content=<lang>; absent leaves
+//                                  // `url` as written (affiliate links)
 //     to: '/tools/invisibilitytest', // internal: router.push target, no utm
 //     sheet: 'pulse',              // internal: opens a store-managed side
 //                                  // panel (store.setOpenSheet name)
@@ -73,12 +74,15 @@ export const bannerPricing = (pricing) => {
     return { prefix: pricing.prefix ?? '', amount: pricing.amount, suffix: pricing.suffix ?? '' };
 };
 
-// External landing URL with utm_* attribution: each `utm` key gains the utm_
-// prefix, and utm_content carries the visitor's locale so campaigns see which
-// language surface converted. Existing query params on `url` are preserved.
+// External landing URL. With `utm`, each key gains the utm_ prefix and
+// utm_content carries the visitor's locale, so campaigns see which language
+// surface converted; existing query params are preserved. Without it, the URL
+// is returned as written.
 export const bannerLink = (banner, lang) => {
+    const utm = Object.entries(banner.utm ?? {});
+    if (utm.length === 0) return banner.url;
     const url = new URL(banner.url);
-    for (const [key, value] of Object.entries(banner.utm ?? {})) {
+    for (const [key, value] of utm) {
         url.searchParams.set(`utm_${key}`, String(value));
     }
     url.searchParams.set('utm_content', lang);
