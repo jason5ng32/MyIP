@@ -72,6 +72,15 @@ describe('summarizeRuleTest', () => {
         assert.equal(summary.networkCount, 0);
     });
 
+    it('leaves an unknown organization out of the networks', () => {
+        const summary = summarizeRuleTest([
+            worker(1, '192.0.2.1', 'JP', 'N/A'),
+            worker(2, '198.51.100.7', 'DE', 'Sample Hosting'),
+        ]);
+        assert.equal(summary.answered, 2);
+        assert.equal(summary.networkCount, 1);
+    });
+
     it('reports no exits when every entry failed', () => {
         const summary = summarizeRuleTest([worker(1, 'x'), worker(2, 'y')]);
         assert.equal(summary.exitCount, 0);

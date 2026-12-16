@@ -24,7 +24,8 @@ export const ruleTestProgress = (done, total) => {
 
 // A finished run → its figures: answered / failed entries, how many answered
 // over IPv4 / IPv6, distinct exit IPs, regions and networks, and whether every
-// answered entry shared one exit. Entries without a valid IP count as failed.
+// answered entry shared one exit. Entries without a valid IP count as failed;
+// 'N/A' is the local source's unknown organization, not a network.
 export const summarizeRuleTest = (workers = []) => {
     const exits = new Set();
     const countries = new Set();
@@ -37,7 +38,7 @@ export const summarizeRuleTest = (workers = []) => {
         if (isIPv6(worker.ip)) ipv6Count += 1;
         exits.add(worker.ip);
         if (worker.country_code) countries.add(worker.country_code);
-        if (worker.org) networks.add(worker.org);
+        if (worker.org && worker.org !== 'N/A') networks.add(worker.org);
     }
     return {
         total: workers.length,
