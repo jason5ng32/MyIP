@@ -40,7 +40,7 @@ export const ACKNOWLEDGEMENT_GROUPS = [
     {
         id: 'sponsors',
         items: [
-            { name: 'V.PS', link: 'https://v.ps/?utm_source=ipcheck.ing&utm_medium=acknowledgement&utm_campaign=footer' },
+            { name: 'V.PS', link: 'https://vps.hosting/?affid=2795' },
             { name: 'Proxy-Seller', link: 'https://proxy-seller.com/?partner=4FEC1644D12240F4' },
         ],
     },

@@ -190,8 +190,8 @@ MyIPは無料のオープンソースソフトウェアですが、実際のサ�
 <a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — HTTP(S)・SOCKS5対応のプライベートレジデンシャル、モバイル（4G/5G/LTE）、ISP、データセンターIPv4/IPv6プロキシを提供。220以上のロケーションで4,700万超のレジデンシャルIP、国・都市・ISP単位の精密なターゲティング、稼働率99.7%、24時間365日サポートに対応。MyIPユーザーはプロモコード `CHECKINGIP15` で15%オフになります。
 
-<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=ja"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
-↳ **<a href="https://v.ps/?utm_source=ipcheck.ing&utm_medium=referral&utm_campaign=github_readme&utm_content=ja">V.PS</a>** — 世界各地のロケーション、高速回線、IPv4 & IPv6を備えた高性能KVM VPS。
+<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — 世界各地のロケーション、高速回線、IPv4 & IPv6を備えた高性能KVM VPS。
 
 ----
 
