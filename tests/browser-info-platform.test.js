@@ -8,9 +8,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { UAParser } from 'ua-parser-js';
 
+import { suppliedClientHints } from '../frontend/utils/features/browser-info/collect.js';
 import { resolvePlatform } from '../frontend/utils/features/browser-info/platform.js';
 
 const plain = (result) => JSON.parse(JSON.stringify(result));
+
+// The high-entropy values the same headers stand for (undefined = no hints).
+const highEntropyOf = (headers) => headers && {
+    platformVersion: headers['sec-ch-ua-platform-version']?.replaceAll('"', ''),
+    architecture: headers['sec-ch-ua-arch']?.replaceAll('"', ''),
+};
 
 // The snapshot fields collect.js stores; headers stand in for the browser's
 // Client Hints (none = a browser without them).
@@ -19,7 +26,7 @@ const reading = (ua, headers) => {
     return {
         uaResult: plain(parser.getResult()),
         chResult: plain(parser.getResult().withClientHints()),
-        clientHints: Boolean(headers),
+        clientHints: suppliedClientHints(highEntropyOf(headers)),
     };
 };
 const resolve = (ua, headers) => resolvePlatform(reading(ua, headers));
@@ -134,6 +141,61 @@ describe('Chromium with Client Hints', () => {
         assert.deepEqual(p.device, { type: 'mobile', probable: false });
         assert.deepEqual(p.model, { value: 'Pixel 9' });
         assert.deepEqual(p.arch, { value: null, uaRow: null });
+    });
+});
+
+describe('Client Hints with fields missing', () => {
+    const brands = [GREASE, CHROMIUM, CHROME];
+    const without = (headers, ...names) => Object.fromEntries(Object.entries(headers).filter(([name]) => !names.includes(name)));
+
+    it('tells which hints were supplied', () => {
+        assert.deepEqual(suppliedClientHints({ platformVersion: '19.0.0', architecture: 'x86' }), { osVersion: true, architecture: true });
+        assert.deepEqual(suppliedClientHints({ platformVersion: '', architecture: 'x86' }), { osVersion: false, architecture: true });
+        assert.deepEqual(suppliedClientHints({ platformVersion: '19.0.0' }), { osVersion: true, architecture: false });
+        for (const none of [undefined, null, {}]) {
+            assert.deepEqual(suppliedClientHints(none), { osVersion: false, architecture: false });
+        }
+    });
+
+    it('withholds both frozen values when neither is supplied, empty or absent', () => {
+        for (const headers of [
+            hints({ brands, platform: 'Windows' }),
+            without(CHROME_WIN11, 'sec-ch-ua-platform-version', 'sec-ch-ua-arch'),
+        ]) {
+            const p = resolve(UA.chromeWin, headers);
+            assert.deepEqual(p.os, {
+                primary: { name: 'Windows', version: null, probableIpad: false },
+                uaRow: 'Windows NT 10.0',
+                uaFrozen: true,
+            });
+            assert.deepEqual(p.arch, { value: null, uaRow: 'x86-64' });
+            assert.deepEqual(p.browser.primary, { name: 'Chrome', version: '138.0.7204.101' });
+        }
+    });
+
+    it('shows only the one supplied', () => {
+        const versionOnly = resolve(UA.chromeWin, hints({ brands, platform: 'Windows', platformVersion: '19.0.0' }));
+        assert.equal(versionOnly.os.primary.version, '11');
+        assert.deepEqual(versionOnly.arch, { value: null, uaRow: 'x86-64' });
+
+        const archOnly = resolve(UA.chromeWin, hints({ brands, platform: 'Windows', arch: 'x86', bitness: '64' }));
+        assert.equal(archOnly.os.primary.version, null);
+        assert.equal(archOnly.os.uaRow, 'Windows NT 10.0');
+        assert.deepEqual(archOnly.arch, { value: 'x86-64', uaRow: null });
+    });
+
+    it('shows a UA version that is not frozen', () => {
+        const ua = UA.chromeWin.replace('NT 10.0', 'NT 6.1');
+        assert.deepEqual(resolve(ua, hints({ brands, platform: 'Windows' })).os, {
+            primary: { name: 'Windows', version: '7', probableIpad: false }, uaRow: null, uaFrozen: false,
+        });
+    });
+
+    it('never lends the UA version to another OS, and notes the UA reading', () => {
+        const ua = UA.chromeWin.replace('NT 10.0', 'NT 6.1');
+        assert.deepEqual(resolve(ua, hints({ brands, platform: 'Linux' })).os, {
+            primary: { name: 'Linux', version: null, probableIpad: false }, uaRow: 'Windows NT 6.1', uaFrozen: false,
+        });
     });
 });
 

@@ -1,9 +1,10 @@
 // Browser / OS / engine / architecture / device for Browser Information,
 // from two ua-parser-js readings: the UA string alone (`uaResult`) and the
 // one with Client Hints and feature checks merged in (`chResult`;
-// `clientHints` says whether hints were read). The second is shown; a UA
-// value a browser freezes is never shown as the real one — it becomes
-// "not provided", and the UA string's reading appears as a note.
+// `clientHints` = `{ osVersion, architecture }`, whether the hints supplied
+// each). The second is shown; a UA value a browser freezes is never shown as
+// the real one — it becomes "not provided", and the UA string's reading
+// appears as a note.
 
 // Chromium's reduced UA keeps only the major version: "138.0.0.0".
 const REDUCED_VERSION_RE = /^(\d+)\.0\.0\.0$/;
@@ -59,8 +60,10 @@ const uaOsText = (uaResult) => {
  * reading where it differs from the shown one (OS: or is frozen); an iPad
  * asking for desktop sites (a Mac UA, caught by the feature check) reads as
  * a probable iPad; `model` is undefined for a desktop (no row).
+ * `clientHints` ({ osVersion, architecture } booleans) says which fields
+ * Client Hints supplied; absent = none.
  */
-export const resolvePlatform = ({ uaResult, chResult, clientHints = false }) => {
+export const resolvePlatform = ({ uaResult, chResult, clientHints = {} }) => {
     const ipad = chResult?.device?.model === 'iPad' && uaResult?.os?.name === 'macOS';
     const blink = chResult?.engine?.name === 'Blink';
     const unreduce = (version) => (blink && version?.match(REDUCED_VERSION_RE)?.[1]) || version;
@@ -70,19 +73,22 @@ export const resolvePlatform = ({ uaResult, chResult, clientHints = false }) => 
     const browserDiffers = uaBrowser && shownBrowser
         && (uaBrowser.name !== shownBrowser.name || uaBrowser.version !== shownBrowser.version);
 
-    // Without Client Hints, a frozen OS version is all there is: left out.
+    // Without a Client Hints version the UA string's is all there is: left out
+    // when frozen, or when it belongs to another OS than the one shown.
     const uaText = uaOsText(uaResult);
     const uaFrozen = isFrozenUaOs(uaResult);
     const osName = ipad ? 'iPadOS' : str(chResult?.os?.name);
-    const osVersion = ipad || (!clientHints && uaFrozen) ? null : str(chResult?.os?.version);
+    const sameOs = str(uaResult?.os?.name) === osName;
+    const uaVersion = uaFrozen || !sameOs ? null : str(uaResult?.os?.version);
+    const osVersion = clientHints.osVersion && !ipad ? str(chResult?.os?.version) : uaVersion;
     const osShown = joined(osName, osVersion);
-    const osUaRow = ipad || (clientHints ? uaText !== osShown : uaFrozen) ? uaText : null;
+    const osUaRow = ipad || (clientHints.osVersion ? uaText !== osShown : uaFrozen || !sameOs) ? uaText : null;
 
     const engineName = str(chResult?.engine?.name);
     const engineVersion = unreduce(str(chResult?.engine?.version));
 
     // Architecture from Client Hints only: UA strings freeze it.
-    const arch = clientHints ? archOf(chResult) : null;
+    const arch = clientHints.architecture ? archOf(chResult) : null;
     const uaArch = archOf(uaResult);
 
     const type = str(chResult?.device?.type) ?? 'desktop';

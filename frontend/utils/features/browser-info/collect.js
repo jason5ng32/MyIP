@@ -67,9 +67,21 @@ const collectRendering = async () => {
     }
 };
 
+const supplied = (value) => typeof value === 'string' && value.trim() !== '';
+
+/**
+ * Which Client Hints a high-entropy reading actually carries: browsers may
+ * leave a field out or empty, where ua-parser-js keeps the UA string's value.
+ */
+export const suppliedClientHints = (values) => ({
+    osVersion: supplied(values?.platformVersion),
+    architecture: supplied(values?.architecture),
+});
+
 // ua-parser-js' two readings (platform.js): the UA string alone, and with
 // Client Hints (Chromium; the UA reading alone when they fail) and its
-// feature checks (Brave, iPad) merged in. Plain objects: results carry methods.
+// feature checks (Brave, iPad) merged in, plus the hints supplied. Plain
+// objects: results carry methods.
 const parseUa = async (ua) => {
     const { UAParser } = await import('ua-parser-js');
     const parser = new UAParser(ua);
@@ -77,9 +89,10 @@ const parseUa = async (ua) => {
     const uaResult = plain(parser.getResult());
     try {
         const withHints = await parser.getResult().withClientHints();
-        return { uaResult, chResult: plain(withHints.withFeatureCheck()), clientHints: Boolean(navigator.userAgentData) };
+        const values = await navigator.userAgentData?.getHighEntropyValues(['platformVersion', 'architecture']);
+        return { uaResult, chResult: plain(withHints.withFeatureCheck()), clientHints: suppliedClientHints(values) };
     } catch {
-        return { uaResult, chResult: plain(parser.getResult().withFeatureCheck()), clientHints: false };
+        return { uaResult, chResult: plain(parser.getResult().withFeatureCheck()), clientHints: suppliedClientHints() };
     }
 };
 

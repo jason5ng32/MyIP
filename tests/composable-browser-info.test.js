@@ -15,7 +15,7 @@ const SNAPSHOT = {
     ua: UA,
     uaResult: JSON.parse(JSON.stringify(new UAParser(UA).getResult())),
     chResult: JSON.parse(JSON.stringify(new UAParser(UA).getResult().withClientHints())),
-    clientHints: false,
+    clientHints: { osVersion: false, architecture: false },
     maxTouchPoints: 0,
     languages: ['en-US'],
     timeZone: 'UTC',

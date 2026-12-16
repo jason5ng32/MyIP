@@ -11,6 +11,7 @@ import { UAParser } from 'ua-parser-js';
 import {
     buildBrowserInfo, withFeatureValues, PARAMETER_GROUPS, HASHED_GROUPS, RENDERING_COMPONENTS,
 } from '../frontend/utils/features/browser-info/groups.js';
+import { suppliedClientHints } from '../frontend/utils/features/browser-info/collect.js';
 import { SUPPORT_FEATURES, checkSupportFeatures } from '../frontend/utils/features/browser-info/support-features.js';
 import { flattenValue } from '../frontend/utils/features/browser-info/raw-rows.js';
 import { REPORT_EVENT_BUILDERS } from '../frontend/utils/report/report-builders.js';
@@ -25,6 +26,12 @@ const CHROME_HINTS = {
     'sec-ch-ua-arch': '"arm"', 'sec-ch-ua-bitness': '"64"', 'sec-ch-ua-model': '""', 'sec-ch-ua-mobile': '?0',
 };
 
+// The high-entropy values the same headers stand for (undefined = no hints).
+const highEntropyOf = (headers) => headers && {
+    platformVersion: headers['sec-ch-ua-platform-version']?.replaceAll('"', ''),
+    architecture: headers['sec-ch-ua-arch']?.replaceAll('"', ''),
+};
+
 // collect.js' ua-parser fields for a UA string and its Client Hints headers.
 const parsed = (ua, headers) => {
     const parser = new UAParser(ua, headers);
@@ -32,7 +39,7 @@ const parsed = (ua, headers) => {
         ua,
         uaResult: JSON.parse(JSON.stringify(parser.getResult())),
         chResult: JSON.parse(JSON.stringify(parser.getResult().withClientHints())),
-        clientHints: Boolean(headers),
+        clientHints: suppliedClientHints(highEntropyOf(headers)),
     };
 };
 
