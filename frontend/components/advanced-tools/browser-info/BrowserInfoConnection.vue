@@ -1,3 +1,5 @@
+<!-- Browser Information's encrypted-connection card: the connection between
+     this browser and a public test endpoint, shown only when its trace answered. -->
 <template>
     <Card>
         <CardContent class="p-4 md:p-6 space-y-3">
@@ -17,8 +19,6 @@
 </template>
 
 <script setup>
-// Browser Information's encrypted-connection card: the connection between
-// this browser and a public test endpoint, shown only when its trace answered.
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Lock } from '@lucide/vue';

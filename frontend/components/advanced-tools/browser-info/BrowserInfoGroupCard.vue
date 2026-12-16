@@ -1,3 +1,5 @@
+<!-- One Browser Information parameter group: icon + title and a compact
+     label — value list. -->
 <template>
     <Card>
         <CardContent class="p-4 md:p-6 space-y-2">
@@ -24,8 +26,6 @@
 </template>
 
 <script setup>
-// One Browser Information parameter group: icon + title and a compact
-// label — value list.
 import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import BrowserInfoCardHeader from './BrowserInfoCardHeader.vue';

@@ -1,3 +1,5 @@
+<!-- Browser Information's feature support card: supported features first,
+     each side in registry order. -->
 <template>
     <Card>
         <CardContent class="p-4 md:p-6 space-y-3">
@@ -20,8 +22,6 @@
 </template>
 
 <script setup>
-// Browser Information's feature support card: supported features first,
-// each side in registry order.
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Puzzle } from '@lucide/vue';

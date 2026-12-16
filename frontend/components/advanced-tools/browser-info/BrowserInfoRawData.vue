@@ -1,3 +1,4 @@
+<!-- The rendering components' raw readings and digests, collapsed by default. -->
 <template>
     <Collapsible v-model:open="open">
         <CollapsibleTrigger>
@@ -27,7 +28,6 @@
 </template>
 
 <script setup>
-// The rendering components' raw readings and digests, collapsed by default.
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronDown } from '@lucide/vue';

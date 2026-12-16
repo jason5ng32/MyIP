@@ -1,3 +1,5 @@
+<!-- Browser Information's hero card: the browser and its major version, the
+     full version and engine, five fact tiles and the UA string. -->
 <template>
     <Card>
         <CardContent class="p-4 md:p-6 space-y-4">
@@ -34,8 +36,6 @@
 </template>
 
 <script setup>
-// Browser Information's hero card: the browser and its major version, the
-// full version and engine, five fact tiles and the UA string.
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';

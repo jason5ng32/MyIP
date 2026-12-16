@@ -1,3 +1,5 @@
+<!-- Browser Information's fingerprint card: the overall value, what it is,
+     each group's part and the rendering components' raw readings. -->
 <template>
     <Card>
         <CardContent class="p-4 md:p-6 space-y-3">
@@ -30,8 +32,6 @@
 </template>
 
 <script setup>
-// Browser Information's fingerprint card: the overall value, what it is,
-// each group's part and the rendering components' raw readings.
 import { useI18n } from 'vue-i18n';
 import { Fingerprint } from '@lucide/vue';
 import { Card, CardContent } from '@/components/ui/card';

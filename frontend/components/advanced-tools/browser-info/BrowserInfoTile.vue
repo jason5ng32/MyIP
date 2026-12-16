@@ -1,5 +1,6 @@
+<!-- A Browser Information fact tile (hero and connection cards): muted label,
+     the value (empty reads "Not provided"), an optional second line. -->
 <template>
-    <!-- One fact tile: muted label, the value, an optional second line -->
     <div class="min-w-0 rounded-md bg-muted px-3 py-2.5 space-y-0.5">
         <p class="text-xs text-muted-foreground">{{ label }}</p>
         <p v-if="value" class="text-xl font-semibold leading-tight tracking-tight wrap-break-word"
@@ -10,8 +11,6 @@
 </template>
 
 <script setup>
-// A Browser Information fact tile (hero and connection cards); an empty
-// value reads "Not provided".
 import { useI18n } from 'vue-i18n';
 
 defineProps({
