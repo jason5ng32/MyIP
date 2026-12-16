@@ -104,8 +104,8 @@ describe('useNavTarget()', () => {
         observer.cb();
         assert.deepEqual(log.at(-1), ['scrollTo', { top: 1600 - SECTION_SCROLL_OFFSET, behavior: 'smooth' }]);
 
-        window.listeners.get('wheel')();
+        globalThis.window.listeners.get('wheel')();
         assert.equal(observer.on, false, 'stops on the first user scroll');
-        assert.equal(window.listeners.size, 0, 'and drops its listeners');
+        assert.equal(globalThis.window.listeners.size, 0, 'and drops its listeners');
     });
 });

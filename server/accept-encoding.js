@@ -27,8 +27,9 @@ export const parseAcceptEncoding = (header) => {
 };
 
 // The accepted coding with the highest q among `available` (in the server's
-// order of preference, which breaks ties); null for none. `*` covers codings
-// the header does not name; a missing header accepts none.
+// order of preference, which breaks ties); null for none, or when the header
+// names `identity` with a higher q. `*` covers codings the header does not
+// name; a missing header accepts none.
 export const pickEncoding = (header, available) => {
     const accepted = parseAcceptEncoding(header);
     let best = null;
@@ -40,5 +41,5 @@ export const pickEncoding = (header, available) => {
             bestQ = q;
         }
     }
-    return best;
+    return accepted.get('identity') > bestQ ? null : best;
 };

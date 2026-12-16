@@ -23,9 +23,9 @@ export const ensureDigAvailable = async (exec = execFileAsync) => {
         await exec('dig', ['-v'], { timeout: 5000, maxBuffer: 64 * 1024 });
     } catch (error) {
         if (error?.code === 'ENOENT') {
-            throw new Error('The `dig` executable is required for DNS resolver checks; install dnsutils (Debian/Ubuntu) or bind (macOS).');
+            throw new Error('The `dig` executable is required for DNS resolver checks; install dnsutils (Debian/Ubuntu) or bind (macOS).', { cause: error });
         }
-        throw new Error(`Unable to run 'dig': ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(`Unable to run 'dig': ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
 };
 

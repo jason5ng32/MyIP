@@ -292,6 +292,11 @@ fingerprinted on its first argument — name the failure there; `utils/getips/`
 failures stay `console.warn`. Replay shows page text unmasked by design (input
 masked; in the privacy policy). Extension noise is dropped (`utils/extension-noise.js`:
 extension-scheme `denyUrls` + unhandled rejections through an extension frame).
+An error whose stack has no frame of ours is sent with the tag
+`third_party_code: true` (`utils/third-party-errors.js`), never by a list of
+names: `vite.config.js` stamps a key into every chunk, only in builds that
+upload source maps, and the tagging is compiled in only there. `index.html`'s
+inline scripts carry no key (tagged); an event without frames gets no tag.
 No backend 5xx capture; envelopes: `/api/monitoring`.
 
 ## UI system

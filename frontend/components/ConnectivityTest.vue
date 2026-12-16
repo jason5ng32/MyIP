@@ -447,7 +447,7 @@ const grid = createGridPublisher({
 // verdict lands (success, failure or timeout), then reported.
 const checkConnectivityHandler = async (test, onTestComplete = () => { }, isManualRun) => {
   grid.requestStarted();
-  let isSuccess = false;
+  let isSuccess;
   try {
     isSuccess = await probeTarget(test, isManualRun);
   } finally {

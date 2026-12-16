@@ -22,6 +22,8 @@ import { useActiveValue, useRouteActive } from './use-route-active.js';
 
 const STEP_MIN_BEAT_MS = 220;
 
+const DEFAULT_PROBERS = { observeBrowser, probeTrace, runCyberAtlasProbes, probeCosmeticAdblock };
+
 const waitBeat = () => new Promise((resolve) => setTimeout(resolve, STEP_MIN_BEAT_MS));
 
 export const normalizeArchetypeCode = (raw) => findArchetype(raw)?.code ?? '';
@@ -54,11 +56,15 @@ export const singleFlight = ({ cached, run }) => {
     };
 };
 
-export const useCyberAtlas = ({ store }) => {
-    const route = useRoute();
-    const router = useRouter();
+export const useCyberAtlas = ({
+    store,
+    route = useRoute(),
+    router = useRouter(),
+    homeTests = useHomeTests({ slug: 'cyberatlas', store }),
+    probers = DEFAULT_PROBERS,
+}) => {
     const { snapshots, missingSources } = usePersonaSnapshots();
-    const { runMissingHomeTests } = useHomeTests({ slug: 'cyberatlas', store });
+    const { runMissingHomeTests } = homeTests;
     // The report collector's IP section carries each card's anonymity code,
     // which the persona snapshot does not.
     const { sections: reportSections } = useCollectedReport();
@@ -79,7 +85,7 @@ export const useCyberAtlas = ({ store }) => {
 
     const ensureBrowser = () => {
         if (!browserResult.value) {
-            browserResult.value = observeBrowser();
+            browserResult.value = probers.observeBrowser();
         }
         return browserResult.value;
     };
@@ -87,7 +93,7 @@ export const useCyberAtlas = ({ store }) => {
     // Trace: one attempt only — a failure is final too.
     const ensureTrace = singleFlight({
         cached: () => (traceAttempted.value ? { value: traceResult.value } : null),
-        run: () => probeTrace()
+        run: () => probers.probeTrace()
             .then((result) => {
                 traceResult.value = result;
                 traceAttempted.value = true;
@@ -102,7 +108,7 @@ export const useCyberAtlas = ({ store }) => {
     // Local probes: cached once they resolve; a failure is retried next call.
     const ensureLocalProbes = singleFlight({
         cached: () => (localProbes.value ? { value: localProbes.value } : null),
-        run: () => runCyberAtlasProbes()
+        run: () => probers.runCyberAtlasProbes()
             .then((result) => {
                 localProbes.value = result;
                 return result;
@@ -113,7 +119,7 @@ export const useCyberAtlas = ({ store }) => {
     // Cosmetic bait: cached once it resolves to a verdict.
     const ensureCosmetic = singleFlight({
         cached: () => (adblockHidden.value !== null ? { value: adblockHidden.value } : null),
-        run: () => probeCosmeticAdblock().then((hidden) => {
+        run: () => probers.probeCosmeticAdblock().then((hidden) => {
             adblockHidden.value = hidden;
             return hidden;
         }),
