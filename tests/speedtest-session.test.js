@@ -111,6 +111,24 @@ test('a preview that lost its pings still hands over to the formal run', () => {
   assert.equal(engines[1].plays, 1);
 });
 
+test('a failed run names the last error of its own phase only', () => {
+  for (const [formalError, expected] of [
+    [null, 'no latency / download / upload samples'],
+    ['transfer refused', 'no latency / download / upload samples; last error: transfer refused'],
+  ]) {
+    const { session, engines } = fixture();
+    const finishes = [];
+    session.onFinish = (results, failure) => finishes.push(failure);
+    session.play();
+    engines[0].onError('ping lost');
+    engines[0].finish();
+    engines[1].results.raw = {};
+    if (formalError) engines[1].onError(formalError);
+    engines[1].finish();
+    assert.deepEqual(finishes, [expected]);
+  }
+});
+
 test('the verdict needs a sample of every type and no fatal engine error', () => {
   const full = { latency: latencySamples(1), download: samples(1), upload: samples(1) };
   assert.equal(getSpeedTestFailure(full), null);

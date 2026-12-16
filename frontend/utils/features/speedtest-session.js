@@ -303,6 +303,8 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
       probeTransferredBytes += sumSpeedTestTransferredBytes(results?.raw);
       detach();
       isProbe = false;
+      // A preview's failed request doesn't explain a formal run's failure.
+      lastError = null;
       prepare();
       if (running) engine.play();
     };
