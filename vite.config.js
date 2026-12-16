@@ -3,7 +3,6 @@ import { createRequire } from 'node:module';
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import { CodeInspectorPlugin } from 'code-inspector-plugin';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { PREFS_STORAGE_KEY } from './frontend/data/default-preferences.js';
 import { LOCALE_CODES, FULL_LOCALE_CODES } from './common/locale-registry.js';
@@ -154,7 +153,7 @@ const flagIconsPlugin = () => {
   };
 };
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode, command }) => {
   // Empty prefix: load every .env key for the config itself (the client still
   // only sees VITE_*); real environment variables win over .env.
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
@@ -174,6 +173,17 @@ export default defineConfig(({ mode }) => {
   const frontEndPort = parseInt(env.FRONTEND_PORT || 18966, 10);
   const firebaseAuthTarget = firebaseAuthProxyTarget(env.VITE_FIREBASE_PROJECT_ID);
 
+  // Dev-server only, so a build never loads it (its import reads localStorage,
+  // which makes Node print a warning).
+  const codeInspectorPlugin = command === 'serve'
+    && (await import('code-inspector-plugin')).CodeInspectorPlugin({
+      bundler: 'vite',
+      hideDomPathAttr: true,
+      behavior: {
+        copy: '{file}',
+      },
+    });
+
   return {
     define: {
       __SENTRY_APPLICATION_KEY__: JSON.stringify(sentryApplicationKey),
@@ -191,13 +201,7 @@ export default defineConfig(({ mode }) => {
       localeStripPlugin(),
       localePreloadPlugin(),
       flagIconsPlugin(),
-      CodeInspectorPlugin({
-        bundler: 'vite',
-        hideDomPathAttr: true,
-        behavior: {
-          copy: '{file}',
-        },
-      }),
+      codeInspectorPlugin,
       precompressPlugin(),
       // Must stay last so it sees the final emitted chunks. Release name
       // defaults to the current git commit SHA; the plugin injects the same
@@ -209,7 +213,7 @@ export default defineConfig(({ mode }) => {
         applicationKey: sentryApplicationKey,
         telemetry: false,
         sourcemaps: {
-          filesToDeleteAfterUpload: ['dist/**/*.map'],
+          delete: true,
         },
       }),
     ],
