@@ -95,8 +95,8 @@ describe('cyber-atlas locale format keys', () => {
         it(`${name} wraps {quote}, places {pct} and names the pager buttons`, () => {
             const { cyberatlas } = JSON.parse(fs.readFileSync(new URL(name, packsDir), 'utf8'));
             const { quoted, percent } = cyberatlas.format;
-            assert.match(quoted, /^\S+ ?\{quote\} ?\S+$/u);
-            assert.match(percent, /^\{pct\} ?%$/u);
+            assert.match(quoted, /^\S+\u202f?\{quote\}\u202f?\S+$/u);
+            assert.match(percent, /^\{pct\}\u202f?%$/u);
             assert.ok(cyberatlas.atlasDialog.prevArchetype);
             assert.ok(cyberatlas.atlasDialog.nextArchetype);
         });

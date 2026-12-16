@@ -1,11 +1,11 @@
-// Tests for the cosmetic ad bait helpers (frontend/utils/features/ad-bait.js)
+// Tests for the cosmetic ad bait helpers (frontend/utils/features/element-visibility.js)
 // over minimal fake DOM objects.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { COSMETIC_BAITS } from '../frontend/utils/features/adblock-test.js';
-import { placeBait, readBaitHidden } from '../frontend/utils/features/ad-bait.js';
+import { placeBait, readBaitHidden } from '../frontend/utils/features/element-visibility.js';
 
 const fakeHost = (styleOf = () => ({ display: 'block', visibility: 'visible' })) => {
     const doc = { defaultView: { getComputedStyle: (el) => styleOf(el) } };

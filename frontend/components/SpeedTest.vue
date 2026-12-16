@@ -189,7 +189,6 @@ const { t } = useI18n();
 const store = useMainStore();
 const lang = computed(() => store.lang);
 const isSimpleMode = computed(() => store.userPreferences.simpleMode);
-const isMobile = computed(() => store.isMobile);
 
 const {
   downloadChart, uploadChart, latencyChart, jitterChart,

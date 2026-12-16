@@ -4,6 +4,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import pinoHttp from 'pino-http';
 import logger from './server/logger.js';
+import { httpLogLevel } from './server/http-log-level.js';
 import { requireReferer, requirePublicIP, requireValidPrefix, requireValidASN, requireValidDomain, requireValidProviderId,
     requireValidRecordType, requireValidReportId, requireValidSyncCollection, normalizeAsnQuery, requireUser, optionalUser,
     requireUserStorage } from './server/guards.js';
@@ -22,7 +23,7 @@ import cfRadarHandler from './api/cf-radar.js';
 import { RADAR_VIEWS, isCompleteRadarAnswer, hasRadarApiKey, startOutagePolling } from './server/cf-radar.js';
 import asnHistoryHandler from './api/asn-history.js';
 import asnConnectivityHandler from './api/asn-connectivity.js';
-import ooniBlockingHandler from './api/ooni-blocking.js';
+import ooniBlockingHandler, { isCompleteOoniAnswer } from './api/ooni-blocking.js';
 import globalpingProbesHandler from './api/globalping-probes.js';
 import dnsResolver from './api/dns-resolver.js';
 import serviceStatusHandler, {
@@ -74,11 +75,7 @@ const backEndPort = parseInt(process.env.BACKEND_PORT || 11966, 10);
 if (process.env.LOG_HTTP === 'true') {
     app.use('/api', pinoHttp({
         logger,
-        customLogLevel: (req, res, err) => {
-            if (err || res.statusCode >= 500) return 'error';
-            if (res.statusCode >= 400) return 'warn';
-            return 'info';
-        },
+        customLogLevel: httpLogLevel,
         customSuccessMessage: (req, res) => `${req.method} ${req.url} → ${res.statusCode}`,
         customErrorMessage: (req, res, err) => `${req.method} ${req.url} → ${res.statusCode}: ${err.message}`,
         serializers: {
@@ -184,8 +181,9 @@ app.get('/api/github-stars', cacheable(ONE_DAY_CACHE), githubStarsHandler);
 app.get('/api/configs', cacheable(ONE_HOUR_CACHE), validateConfigs);
 // OONI aggregates cover a 30-day window aligned to UTC days — the payload
 // only drifts as new measurements land, so 1 day of edge cache keeps us polite
-// to OONI's free API without the view going meaningfully stale.
-app.get('/api/ooni-blocking', requireValidDomain(), cacheable(ONE_DAY_CACHE), ooniBlockingHandler);
+// to OONI's free API without the view going meaningfully stale. An answer
+// missing one hostname variant is served but not cached.
+app.get('/api/ooni-blocking', requireValidDomain(), cacheable(ONE_DAY_CACHE, { cacheIf: isCompleteOoniAnswer }), ooniBlockingHandler);
 // Which countries have online Globalping probes — coverage changes slowly,
 // and the pickers fail open anyway, so a week of edge cache is fine.
 app.get('/api/globalping-probes', cacheable(SEVEN_DAYS_CACHE), globalpingProbesHandler);

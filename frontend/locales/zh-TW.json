@@ -461,64 +461,168 @@
     "get6and4": "取得本機優先網路出口的 IP 位址"
   },
   "browserinfo": {
-    "Title": "瀏覽器資訊",
-    "Note": "本頁面展示兩類瀏覽器資訊：瀏覽器 User Agent 解析出來的基本資訊，以及透過多項資料計算出來的瀏覽器指紋。瀏覽器指紋就像手掌的掌紋，當瀏覽器的資訊暴露越多，你被網站識別的唯一性越高，也就是說，你越容易被網站追蹤到。有些時候，即使你切換到隱私模式，甚至更換瀏覽器，指紋可能也不會發生變化。",
-    "Note2": "瀏覽器指紋的計算的方法是多種多樣的，不同的技術方案演算法和結果不完全一致，我們在這裡採用一種相對簡單的方法進行計算。",
+    "Title": "瀏覽器資訊與指紋",
+    "Note": "本頁依主題顯示瀏覽器對自身及所在裝置回報的資訊。瀏覽器未提供的值會標示為未提供，不做推測。加密連線卡片顯示的是本瀏覽器與一個公共測試端點之間的連線，而非與本站的連線。瀏覽器指紋部分說明了這類穩定參數如何組合成一個識別碼。",
+    "calError": "瀏覽器資訊計算失敗，請重新整理重試。",
+    "hero": {
+      "ua": "User-Agent 字串",
+      "uaNote": "瀏覽器隨每個請求傳送的身分字串。其中部分內容（如系統版本）可能是固定值；上方資訊區塊顯示的是瀏覽器透過其他方式回報的值。",
+      "copyUa": "複製 User-Agent 字串",
+      "tiles": {
+        "system": "系統",
+        "device": "裝置",
+        "screen": "螢幕",
+        "language": "語言",
+        "timeZone": "時區"
+      }
+    },
+    "connection": {
+      "title": "加密連線",
+      "note": "金鑰交換是瀏覽器與伺服器協商連線加密金鑰的方式。",
+      "tiles": {
+        "kex": "金鑰交換",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "混合後量子",
+        "pqDraft": "混合後量子（草案）"
+      }
+    },
+    "groups": {
+      "system": "瀏覽器與系統",
+      "language": "語言與地區",
+      "screen": "螢幕與顯示",
+      "hardware": "硬體與輸入",
+      "privacy": "隱私與儲存"
+    },
+    "rows": {
+      "browser": "瀏覽器",
+      "engine": "引擎",
+      "os": "作業系統",
+      "architecture": "架構",
+      "model": "型號",
+      "deviceType": "裝置類型",
+      "languages": "語言偏好",
+      "intlLocale": "格式地區設定",
+      "timeZone": "時區",
+      "utcOffset": "UTC 偏移",
+      "dateSample": "日期格式",
+      "numberSample": "數字格式",
+      "screenSize": "螢幕（CSS 像素）",
+      "pixelRatio": "像素比",
+      "physicalSize": "螢幕（裝置像素）",
+      "availSize": "螢幕可用區域",
+      "windowSize": "視窗",
+      "colorDepth": "色彩深度",
+      "colorGamut": "色域",
+      "dynamicRange": "動態範圍",
+      "colorScheme": "配色偏好",
+      "reducedMotion": "減少動態效果偏好",
+      "contrast": "對比偏好",
+      "forcedColors": "強制色彩",
+      "cores": "邏輯處理器",
+      "deviceMemory": "裝置記憶體",
+      "gpu": "GPU",
+      "touchPoints": "觸控點數",
+      "pointer": "指標",
+      "hover": "懸停",
+      "cookies": "Cookie",
+      "gpc": "全球隱私控制（GPC）",
+      "dnt": "請勿追蹤",
+      "localStorage": "本機儲存空間",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "內建 PDF 閱讀器"
+    },
+    "note": {
+      "uaSays": "UA 字串顯示為 {value}",
+      "uaFrozen": "UA 字串顯示為 {value}（固定值）",
+      "versionNotProvided": "此瀏覽器未提供版本",
+      "probablyIpad": "可能是 iPad；UA 字串顯示為 Mac",
+      "estimated": "根據觸控支援推斷",
+      "zoom": "隨頁面縮放變化",
+      "computed": "螢幕尺寸 × 像素比",
+      "capped": "依瀏覽器回報；部分瀏覽器設有上限"
+    },
+    "value": {
+      "notProvided": "未提供",
+      "bits": "{n} 位元",
+      "memory": "{n} GB",
+      "bool": {
+        "enabled": {
+          "yes": "已啟用",
+          "no": "已停用"
+        },
+        "onOff": {
+          "yes": "開",
+          "no": "關"
+        },
+        "available": {
+          "yes": "可用",
+          "no": "不可用"
+        },
+        "supported": {
+          "yes": "支援",
+          "no": "不支援"
+        },
+        "yesNo": {
+          "yes": "是",
+          "no": "否"
+        }
+      },
+      "deviceType": {
+        "desktop": "桌上型裝置",
+        "mobile": "手機",
+        "tablet": "平板",
+        "smarttv": "智慧電視",
+        "console": "遊戲主機",
+        "wearable": "穿戴式裝置",
+        "xr": "XR 頭戴裝置",
+        "embedded": "嵌入式裝置"
+      },
+      "dnt": {
+        "on": "開",
+        "off": "關",
+        "unset": "未設定"
+      }
+    },
+    "features": {
+      "title": "功能支援",
+      "count": "{n} / {total}",
+      "notSupported": "不支援"
+    },
+    "fingerprint": {
+      "title": "瀏覽器指紋",
+      "explain": "網站可以把上面這些穩定參數，與瀏覽器繪製畫布、處理音訊和繪製字型的方式結合起來，產生一個不需 Cookie 也能再次辨識同一瀏覽器的識別碼。這個值就是本頁以同樣方式計算出來的。",
+      "compare": "每個片段是對應分組在該值中的部分。在另一個瀏覽器或私密視窗中開啟本頁，可以比較哪些部分有所變化。",
+      "unavailable": "計算這個值需要 HTTPS 頁面。",
+      "rawData": "繪製原始資料",
+      "parts": {
+        "system": "系統",
+        "language": "地區",
+        "screen": "螢幕",
+        "hardware": "硬體",
+        "privacy": "隱私",
+        "features": "功能",
+        "rendering": "繪製"
+      },
+      "components": {
+        "canvas": "畫布",
+        "webgl": "WebGL",
+        "audio": "音訊",
+        "fonts": "字型",
+        "math": "運算",
+        "speech": "語音合成"
+      }
+    },
     "browser": {
-      "Infos": "瀏覽器資訊",
       "browserName": "瀏覽器名稱",
       "engineName": "引擎",
       "osName": "系統",
-      "deviceVendor": "製造商",
-      "cpuArchitecture": "CPU 架構",
-      "gpu": "GPU",
-      "cpuCores": "CPU 核心數",
-      "languages": "語言偏好",
       "timezone": "時區",
+      "languages": "語言偏好",
       "display": "顯示規格",
-      "connection": "網路連線",
-      "touchPoints": "觸控點數",
-      "doNotTrack": "請勿追蹤",
-      "doNotTrackOn": "已開啟",
-      "doNotTrackOff": "已關閉",
-      "doNotTrackUnset": "未設定",
-      "pdfViewer": "PDF 閱讀器",
-      "pdfViewerYes": "支援",
-      "pdfViewerNo": "不支援",
-      "cookieEnabled": "是否啟用 Cookie",
-      "cookieEnabledTrue": "是",
-      "cookieEnabledFalse": "否"
-    },
-    "fingerprint": {
-      "Infos": "指紋資訊",
-      "fingerprint": "指紋編碼",
-      "changeOption": "你可以嘗試變更用於計算瀏覽器指紋的資料，觀察指紋的變化（記得開啟隱私模式對照檢視）。",
-      "browserTips": "有些瀏覽器（比如 Safari）為了保護使用者不被追蹤，即使勾選相同的資料，每次計算都可能會得到不同的指紋值。"
-    },
-    "options": {
-      "audio": "音訊",
-      "canvas": "畫布",
-      "fonts": "字型",
-      "hardware": "硬體",
-      "locales": "語言",
-      "permissions": "權限",
-      "plugins": "外掛",
-      "screen": "螢幕",
-      "system": "瀏覽器版本",
-      "webgl": "WebGL",
-      "math": "運算",
-      "intl": "國際化格式",
-      "mediaDevices": "媒體裝置",
-      "speech": "語音合成",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "指紋元件明細",
-      "note": "下方每一項都參與了上方雜湊的計算。在上方 Fingerprint 區域裡關掉對應開關即可將其從指紋中排除。"
-    },
-    "calError": "瀏覽器資訊計算失敗，請重新整理重試。",
-    "calculating": "計算中..."
+      "connection": "網路連線"
+    }
   },
   "censorshipcheck": {
     "Title": "封鎖測試",
@@ -1161,7 +1265,7 @@
     "IpCalculator": "任意 IP、前綴或範圍的子網路計算、進位轉換與 IPv6 解讀",
     "BulkLookup": "批次查詢 IP，可直接貼上日誌",
     "Snapshots": "查看與比較多次測試結果之間的差異",
-    "BrowserInfo": "檢閱瀏覽器資訊和指紋",
+    "BrowserInfo": "檢視瀏覽器對自身及裝置回報的資訊",
     "AdblockTest": "檢查你的廣告阻擋器、DNS 過濾或 VPN 實際擋下了什麼",
     "SecurityChecklist": "全面的數位生活安全檢查清單",
     "PersonaCheck": "把網站看到的你，和你想扮成的本地人做對照",
@@ -1751,7 +1855,7 @@
   },
   "dnsresolver": {
     "Title": "DNS 解析",
-    "Note": "同時向全球知名的公共 DNS 服務商解析同一個網域名稱，覆蓋傳統 DNS 與 DNS over HTTPS 兩種方式，並對比各家回傳的結果。不同服務商或不同地區的結果出現差異，通常意味著 CDN 在做就近排程、某處的快取尚未更新，或者這條記錄在鏈路上被過濾或重新導向了。使用時先選擇記錄型別，再填入網域名稱或網址並執行：每一行都會標註該解析伺服器所在的國家，表格也可以按地區篩選。",
+    "Note": "同時向全球知名的公共 DNS 解析伺服器查詢同一個網域名稱，涵蓋傳統 DNS 與 DNS over HTTPS 兩種方式，看看總共回傳了幾種不同的結果。回傳相同記錄的解析伺服器會歸為一組；結果是 IP 位址時，還會標出每個 IP 的註冊國家與所屬網路。結果出現差異通常有幾種常見原因：CDN 會為不同的解析伺服器分配就近的節點，快取在 TTL 到期前可能仍保留先前的結果，解析伺服器也可能對這筆記錄做了過濾或重新導向。切換到「按解析伺服器」檢視，可以逐一查看每台伺服器的結果，並按地區篩選。",
     "Note2": "請輸入 URL 或網域名稱，開始進行解析：",
     "Placeholder": "URL 或網域名稱",
     "invalidURL": "無效的 URL 或網域名稱",
@@ -1760,6 +1864,20 @@
     "Result": "解析結果",
     "Record": "記錄",
     "AllRegions": "全部地區",
+    "ResolvedBy": "由 {count} 個解析伺服器回傳",
+    "NoAnswer": "未回傳結果",
+    "View": {
+      "Label": "結果檢視",
+      "ByAnswer": "按結果",
+      "ByResolver": "按解析伺服器"
+    },
+    "Column": {
+      "Country": "國家",
+      "Asn": "ASN",
+      "Org": "組織",
+      "Ttl": "TTL",
+      "Reason": "原因"
+    },
     "HintWithCode": "{hint}（{code}）",
     "Failure": {
       "nodata": {
@@ -1795,12 +1913,41 @@
   "ruletest": {
     "Title": "分流測試",
     "Name": "檢測",
-    "Note": "分流測試用於判斷代理軟體基於網域名稱的規則設定是否正確。在進行測試之前，你需要先參考下方的卡片，在你的代理軟體裡對 IPCheck.ing 的 {n} 個不同的 URL 設定不同的網域名稱分流規則。通常，設定規則可能會使用類似於：DOMAIN, ptest-3.ipcheck.ing, POLICY 這樣的寫法，具體寫法不同的代理軟體可能會有所不同。",
+    "Note": "分流測試會顯示 {n} 個測試網域各自實際從哪個出口離開。下方 {n} 個項目對應 {n} 個不同的網域。為了得到最佳的測試效果，建議先在你的軟體裡用網域規則替它們指定不同的路線，然後開始檢測。設定說明裡有可直接複製的規則。",
     "StatusWait": "待檢測",
     "StatusTesting": "檢測中…",
     "StatusError": "檢測出錯",
     "Country": "代理地區",
-    "RefreshAll": "重新整理所有"
+    "Run": "開始檢測",
+    "RunAgain": "重新檢測",
+    "GuideToggle": "查看設定說明",
+    "Progress": "已回傳 {done} / {total} 個項目，其餘 {pending} 個正在檢測。",
+    "Guide": {
+      "Formats": {
+        "rules": "規則行",
+        "yaml": "YAML 清單",
+        "json": "JSON",
+        "hosts": "網域清單"
+      },
+      "Hints": {
+        "rules": "每行一條規則，適用於讀取文字規則清單的軟體。",
+        "yaml": "同樣的規則寫成 YAML 清單，適用於以 YAML 檔設定的軟體。",
+        "json": "同樣的規則寫成 JSON 陣列，適用於以 JSON 檔設定的軟體；欄位名稱可能有所不同。",
+        "hosts": "每行一個網域，適用於在設定介面中設定的軟體：將每個網域分別新增為網域規則。"
+      },
+      "Note": "將 {placeholder} 換成你自己的路線或策略名稱，並替不同的網域指定不同的路線。實際寫法取決於你使用的軟體。",
+      "Copy": "複製"
+    },
+    "Summary": {
+      "Entries": "已檢測項目",
+      "Answered": "已回傳項目",
+      "Exits": "不同出口",
+      "Regions": "不同地區",
+      "Networks": "不同網路",
+      "IPv4": "IPv4 項目",
+      "IPv6": "IPv6 項目",
+      "SameExit": "所有回傳結果的項目都從同一個出口離開：可能沒有任何網域規則生效，也可能所有規則都指向同一條路線。"
+    }
   },
   "Tooltips": {
     "RefreshIPCard": "重新整理 IP 資訊",
@@ -2440,7 +2587,7 @@
     "MacChecker": "開啟實體位址查詢面板",
     "IpCalculator": "開啟 IP 計算器面板",
     "BulkLookup": "開啟 IP 批次查詢面板",
-    "BrowserInfo": "開啟瀏覽器資訊面板",
+    "BrowserInfo": "開啟瀏覽器資訊與指紋",
     "AdblockTest": "開啟廣告與追蹤封鎖檢測面板",
     "SecurityChecklist": "開啟安全檢查清單",
     "PersonaCheck": "開啟深度畫像檢測面板",

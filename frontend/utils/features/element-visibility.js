@@ -1,5 +1,7 @@
 // Cosmetic ad bait DOM helpers: place one bait element from a COSMETIC_BAITS
 // spec (utils/features/adblock-test.js) and read whether a filter hid it.
+// The file name reaches the build's chunk name: keep ad-like words out of it,
+// or the filters under test may block the chunk itself.
 
 import { isBaitHidden } from './adblock-test.js';
 

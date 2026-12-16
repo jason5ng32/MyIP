@@ -21,7 +21,7 @@ and may not appear in the agent's automatically supplied skill list.
 
 **MyIP** (IPCheck.ing) is an open-source IP toolbox: IP lookup, connectivity
 tests, WebRTC / DNS-leak detection, speed test, MTR, Whois, ASN profile,
-security checklist, browser fingerprint, anonymity checks, persona check, IP
+security checklist, browser information, anonymity checks, persona check, IP
 calculator, snapshot history, and more. Single repo, two halves: a Vue 3 SPA
 front-end and an Express 5 back-end API.
 
@@ -52,7 +52,8 @@ Licensed under AGPL-3.0-only (`LICENSE`).
 | `pnpm preview` | Vite preview of the build output |
 | `pnpm start` | Built front-end + backend |
 | `pnpm test` | Run all `tests/*.test.js` specs |
-| `pnpm check` | `test` + `build` — the pre-commit self-check |
+| `pnpm lint` | ESLint over JS and Vue (`eslint.config.js`): mistakes only, no formatting or TypeScript rules |
+| `pnpm check` | `lint` + `test` + `build` — the pre-commit self-check |
 | `pnpm run deploy` | Production deploy (`scripts/deploy.js`): pull, install, build, restart via pm2, wait for both servers to answer, then the optional local edge-cache purge script (bare `pnpm deploy` is pnpm's own command); one run at a time per checkout; `--if-changed` makes it a no-op unless upstream has a commit not yet deployed here (for a scheduler) |
 
 **pnpm only** (pinned via `packageManager`); `pnpm-lock.yaml` is committed and
@@ -63,7 +64,7 @@ use npm / yarn — they'd produce a competing lockfile.
 
 ```
 .
-├── AGENTS.md / CLAUDE.md        ← this file + Claude pointer to it
+├── AGENTS.md                    ← this file
 ├── frontend/                    ← Vue 3 SPA (see frontend/AGENTS.md)
 ├── api/                         ← Express handlers (see api/AGENTS.md)
 ├── server/                      ← backend-only code (logger / guards / …;

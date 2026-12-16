@@ -1,7 +1,7 @@
 {
   "name": "myip",
   "private": true,
-  "version": "8.4.0",
+  "version": "8.5.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
@@ -12,7 +12,8 @@
     "dev": "concurrently \"vite\" \"nodemon --env-file-if-exists=.env --import ./sentry-instrument.js backend-server.js\"",
     "build": "vite build",
     "test": "node --import ./tests/setup.js --test tests/*.test.js",
-    "check": "pnpm run test && pnpm run build",
+    "lint": "eslint .",
+    "check": "pnpm run lint && pnpm run test && pnpm run build",
     "preview": "vite preview",
     "start-backend": "node --env-file-if-exists=.env --import ./sentry-instrument.js backend-server.js",
     "start-frontend": "node --env-file-if-exists=.env frontend-server.js",
@@ -75,10 +76,14 @@
     "write-file-atomic": "^8.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@sentry/vite-plugin": "^11.27.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.1.1",
     "code-inspector-plugin": "^2.0.9",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "nodemon": "^3.1.14",
     "tailwindcss": "^4.3.5",
     "vconsole": "^3.15.1",
