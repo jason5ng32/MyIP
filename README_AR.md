@@ -187,10 +187,13 @@ MyIP مجاني ومفتوح المصدر، لكنه يعمل على خوادم 
 
 **الرعاة**
 
-<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
+<a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
+↳ **<a href="https://neon.com">Neon</a>** — واجهة خلفية بلا خوادم تدعم التفرّع، مخصّصة للتطبيقات والوكلاء، ومبنية على Lakebase Postgres مع Auth و Object Storage و Realtime و Functions و AI Gateway.
+
+<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_sps.png" alt="Proxy-Seller" height="50" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — تقدّم خوادم وكيلة خاصة بعناوين IPv4/IPv6 من الأنواع السكنية والمحمولة (4G/5G/LTE) و ISP ومراكز البيانات مع دعم HTTP(S) و SOCKS5، وأكثر من 47 مليون عنوان IP سكني في أكثر من 220 موقعًا، واستهدافًا دقيقًا بحسب الدولة والمدينة ومزوّد خدمة الإنترنت، ونسبة توافر 99.7%، ودعمًا على مدار الساعة طوال أيام الأسبوع. يمكن لمستخدمي MyIP استخدام رمز الخصم `CHECKINGIP15` للحصول على خصم 15%.
 
-<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — خوادم KVM افتراضية عالية الأداء بمواقع عالمية واتصال سريع، مع عناوين IPv4 و IPv6 مشمولة.
 
 ----
