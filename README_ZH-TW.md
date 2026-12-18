@@ -187,10 +187,13 @@ MyIP 免費且開源，但它的運作離不開真實的伺服器、資料來源
 
 **贊助商**
 
-<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_logo.png" alt="Proxy-Seller" height="60" /></a><br />
+<a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
+↳ **<a href="https://neon.com">Neon</a>** — Neon 是為應用程式與 AI 代理打造的 Serverless 可分支後端，以 Lakebase Postgres 為基礎，提供 Auth、Object Storage、Realtime、Functions 與 AI Gateway。
+
+<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_sps.png" alt="Proxy-Seller" height="50" /></a><br />
 ↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>** — 提供私有住宅、行動（4G/5G/LTE）、靜態 ISP 以及資料中心 IPv4/IPv6 代理，支援 HTTP(S) 與 SOCKS5 協定，擁有 4700 萬+ 住宅 IP，涵蓋全球 220+ 地區，可精準定位國家、城市及電信業者，具備 99.7% 可用性與 24/7 技術支援。MyIP 使用者使用優惠碼 `CHECKINGIP15` 即可享 15% 折扣。
 
-<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_logo.png" alt="V.PS" height="60" /></a><br />
+<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — High-performance KVM VPS with global locations, fast connectivity, and IPv4 & IPv6 included.
 
 ----
