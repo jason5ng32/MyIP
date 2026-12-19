@@ -42,6 +42,7 @@ export const ACKNOWLEDGEMENT_GROUPS = [
         items: [
             { name: 'Neon', link: 'https://neon.com/' },
             { name: 'V.PS', link: 'https://vps.hosting/?affid=2795' },
+            { name: 'ProxyLane', link: 'https://proxylane.dev/go/myip' },
         ],
     },
     {
