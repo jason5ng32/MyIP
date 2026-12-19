@@ -187,8 +187,15 @@ MyIP مجاني ومفتوح المصدر، لكنه يعمل على خوادم 
 
 **الرعاة**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — بروكسيات سكنية ومحمولة وبروكسيات ISP ثابتة. 98.7% من عناوين IP مصنّفة منخفضة المخاطر لدى Scamalytics. الرمز MYIP30: خصم 30%.
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — واجهة خلفية بلا خوادم تدعم التفرّع، مخصّصة للتطبيقات والوكلاء، ومبنية على Lakebase Postgres مع Auth و Object Storage و Realtime و Functions و AI Gateway.
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — خوادم KVM افتراضية عالية الأداء بمواقع عالمية واتصال سريع، مع عناوين IPv4 و IPv6 مشمولة.

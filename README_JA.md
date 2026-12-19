@@ -187,8 +187,15 @@ MyIPは無料のオープンソースソフトウェアですが、実際のサ�
 
 **スポンサー**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — 住宅・モバイル・静的ISPプロキシ。IPの98.7%がScamalyticsで低リスクと評価。コードMYIP30で30%オフ。
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — Neonは、アプリとエージェントのためのサーバーレスでブランチ可能なバックエンド。Lakebase Postgresを基盤に、Auth、Object Storage、Realtime、Functions、AI Gatewayを備えています。
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — 世界各地のロケーション、高速回線、IPv4 & IPv6を備えた高性能KVM VPS。

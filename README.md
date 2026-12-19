@@ -184,8 +184,15 @@ MyIP is free and open source, but it runs on real servers, data sources and serv
 
 **Sponsors**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — Residential, mobile and static ISP proxies. 98.7% of IPs rated low risk by Scamalytics. Code MYIP30: 30% off.
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — Neon is a serverless, branchable backend for apps and agents, built on Lakebase Postgres with Auth, Object Storage, Realtime, Functions, and an AI Gateway.
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — High-performance KVM VPS with global locations, fast connectivity, and IPv4 & IPv6 included.

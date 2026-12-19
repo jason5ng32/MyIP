@@ -187,8 +187,15 @@ MyIP 免费且开源，但它的运行离不开真实的服务器、数据源和
 
 **赞助商**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — 住宅、移动和静态 ISP 代理，98.7% 的 IP 被 Scamalytics 评为低风险。优惠码 MYIP30 享 7 折。
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — Neon 是面向应用与智能体的 Serverless 可分支后端，基于 Lakebase Postgres 构建，提供 Auth、Object Storage、Realtime、Functions 与 AI Gateway。
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — 高性能 KVM VPS，覆盖全球多个地区。日本与新加坡线路更有三网优化，提供极高速网络连接。支持 IPv4 与 IPv6。

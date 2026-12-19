@@ -187,8 +187,15 @@ MyIP ücretsiz ve açık kaynaklıdır, ancak gerçek sunucular, veri kaynaklar�
 
 **Sponsorlar**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>**: Konut, mobil ve statik ISP proxy'leri. IP'lerin %98,7'si Scamalytics tarafından düşük riskli olarak değerlendiriliyor. MYIP30 koduyla %30 indirim.
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>**: Uygulamalar ve ajanlar için dallanabilen, sunucusuz bir arka uç; Lakebase Postgres üzerine kuruludur ve Auth, Object Storage, Realtime, Functions ile AI Gateway sunar.
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>**: Küresel konumlar, hızlı bağlantı ve dahil IPv4 ile IPv6 sunan yüksek performanslı KVM VPS.

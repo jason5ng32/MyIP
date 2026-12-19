@@ -187,11 +187,18 @@ MyIP бесплатный и с открытым исходным кодом, н
 
 **Спонсоры**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — Резидентные, мобильные и статические ISP-прокси. 98,7% IP оценены Scamalytics как низкорисковые. Код MYIP30: скидка 30%.
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — бессерверный бэкенд с ветвлением для приложений и агентов, построенный на Lakebase Postgres, с Auth, Object Storage, Realtime, Functions и AI Gateway.
 
+&nbsp;
+
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
-↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — High-performance KVM VPS with global locations, fast connectivity, and IPv4 & IPv6 included.
+↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — Высокопроизводительные KVM VPS с локациями по всему миру, быстрым подключением, IPv4 и IPv6 в комплекте.
 
 ----
 

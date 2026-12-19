@@ -187,8 +187,15 @@ MyIP ফ্রি আর ওপেন সোর্স, কিন্তু এট
 
 **স্পনসর**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>**: রেসিডেনশিয়াল, মোবাইল আর স্ট্যাটিক ISP প্রক্সি। Scamalytics-এর মূল্যায়নে ৯৮.৭% IP কম ঝুঁকির। কোড MYIP30 দিলে ৩০% ছাড়।
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>**: Neon হলো অ্যাপ আর এজেন্টের জন্য একটা সার্ভারলেস, ব্রাঞ্চ করা যায় এমন ব্যাকএন্ড, যা Lakebase Postgres-এর ওপর তৈরি, সাথে আছে Auth, Object Storage, Realtime, Functions আর একটা AI Gateway।
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>**: দুনিয়ার নানা লোকেশনে দ্রুত কানেক্টিভিটির হাই-পারফরম্যান্স KVM VPS, IPv4 আর IPv6 দুটোই সাথে।
