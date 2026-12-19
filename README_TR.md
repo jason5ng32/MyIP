@@ -190,9 +190,6 @@ MyIP ücretsiz ve açık kaynaklıdır, ancak gerçek sunucular, veri kaynaklar�
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>**: Uygulamalar ve ajanlar için dallanabilen, sunucusuz bir arka uç; Lakebase Postgres üzerine kuruludur ve Auth, Object Storage, Realtime, Functions ile AI Gateway sunar.
 
-<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_sps.png" alt="Proxy-Seller" height="50" /></a><br />
-↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>**: HTTP(S) ve SOCKS5 destekli özel konut, mobil (4G/5G/LTE), ISP ve veri merkezi IPv4/IPv6 proxy'leri sunar; 220'den fazla konumda 47 milyondan fazla konut IP'si, ülke/şehir/ISP bazında hassas hedefleme, %99,7 çalışma süresi ve 7/24 destek sağlar. MyIP kullanıcıları %15 indirim için `CHECKINGIP15` promosyon kodunu kullanabilir.
-
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>**: Küresel konumlar, hızlı bağlantı ve dahil IPv4 ile IPv6 sunan yüksek performanslı KVM VPS.
 
