@@ -190,9 +190,6 @@ MyIP ফ্রি আর ওপেন সোর্স, কিন্তু এট
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>**: Neon হলো অ্যাপ আর এজেন্টের জন্য একটা সার্ভারলেস, ব্রাঞ্চ করা যায় এমন ব্যাকএন্ড, যা Lakebase Postgres-এর ওপর তৈরি, সাথে আছে Auth, Object Storage, Realtime, Functions আর একটা AI Gateway।
 
-<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4"><img src="https://res.ipcheck.ing/img/proxyseller_sps.png" alt="Proxy-Seller" height="50" /></a><br />
-↳ **<a href="https://proxy-seller.com/?partner=4FEC1644D12240F4">Proxy-Seller</a>**: HTTP(S) আর SOCKS5 সাপোর্টসহ প্রাইভেট রেসিডেনশিয়াল, মোবাইল (4G/5G/LTE), ISP আর ডেটাসেন্টার IPv4/IPv6 প্রক্সি দেয়; ২২০টার বেশি লোকেশনে ৪ কোটি ৭০ লাখের বেশি রেসিডেনশিয়াল IP, দেশ/শহর/ISP ধরে নিখুঁত টার্গেটিং, ৯৯.৭% আপটাইম আর ২৪/৭ সাপোর্ট। MyIP ব্যবহারকারীরা প্রোমো কোড `CHECKINGIP15` দিয়ে ১৫% ছাড় পাবেন।
-
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>**: দুনিয়ার নানা লোকেশনে দ্রুত কানেক্টিভিটির হাই-পারফরম্যান্স KVM VPS, IPv4 আর IPv6 দুটোই সাথে।
 
