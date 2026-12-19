@@ -187,11 +187,18 @@ MyIP मुफ़्त और ओपन सोर्स है, लेकिन
 
 **स्पॉन्सर**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — रेज़िडेंशियल, मोबाइल और स्टैटिक ISP प्रॉक्सी। Scamalytics के अनुसार 98.7% IP कम जोखिम वाले हैं। कोड MYIP30 से 30% छूट।
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — ऐप्स और एजेंट्स के लिए सर्वरलेस, ब्रांच करने योग्य बैकएंड, जो Lakebase Postgres पर बना है और Auth, Object Storage, Realtime, Functions व AI Gateway के साथ आता है।
 
+&nbsp;
+
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
-↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — High-performance KVM VPS with global locations, fast connectivity, and IPv4 & IPv6 included.
+↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — दुनिया भर की लोकेशन्स, तेज़ कनेक्टिविटी और IPv4 व IPv6 के साथ हाई-परफ़ॉर्मेंस KVM VPS।
 
 ----
 

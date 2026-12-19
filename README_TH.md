@@ -187,8 +187,15 @@ MyIP ใช้งานฟรีและเป็นโอเพนซอร์
 
 **Sponsors**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — พร็อกซีแบบ Residential, Mobile และ Static ISP โดย 98.7% ของ IP ได้รับการประเมินว่ามีความเสี่ยงต่ำจาก Scamalytics ใช้โค้ด MYIP30 ลด 30%
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — แบ็กเอนด์แบบ serverless ที่แตกสาขาได้ สำหรับแอปและเอเจนต์ สร้างบน Lakebase Postgres พร้อม Auth, Object Storage, Realtime, Functions และ AI Gateway
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — VPS แบบ KVM ประสิทธิภาพสูง มีหลายพื้นที่ทั่วโลก เชื่อมต่อเร็ว ให้ทั้ง IPv4 และ IPv6

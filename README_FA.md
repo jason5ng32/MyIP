@@ -187,8 +187,15 @@ MyIP رایگان و متن‌باز است، اما برای اجرا به سر
 
 **حامیان مالی**
 
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — پروکسی‌های مسکونی، موبایل و ISP ثابت. ۹۸٫۷٪ از IPها در Scamalytics کم‌خطر ارزیابی شده‌اند. کد MYIP30: ۳۰٪ تخفیف.
+
+&nbsp;
+
 <a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
 ↳ **<a href="https://neon.com">Neon</a>** — بک‌اند بدون سرور با قابلیت شاخه‌سازی برای اپلیکیشن‌ها و ایجنت‌ها، ساخته‌شده بر پایه Lakebase Postgres، همراه با Auth، Object Storage، Realtime، Functions و AI Gateway.
+
+&nbsp;
 
 <a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
 ↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — سرور مجازی KVM با عملکرد بالا، موقعیت‌های جهانی، اتصال سریع و IPv4 و IPv6.
