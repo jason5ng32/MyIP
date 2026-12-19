@@ -3,7 +3,7 @@
      keeps its own completion gate and animation; visible pairs use two columns. -->
 <template>
   <div :class="[shownCount > 0 ? 'grid mt-3 gap-3' : 'contents', { 'md:grid-cols-2': paired }]">
-    <Transition v-for="({ banner, text, pricing, icon, theme, shown }, index) in banners" :key="banner.id"
+    <Transition v-for="({ banner, text, pricing, coupon, icon, theme, shown }, index) in banners" :key="banner.id"
       :name="banner.transition === false ? 'jn-none' : 'fade-slide'">
       <div v-if="shown" :ref="(element) => { slots[index].element.value = element; }" :style="theme"
         :class="{ 'jn-banner-sweep': banner.sweep === true && slots[index].visible.value, 'md:flex-row md:items-center': !paired }"
@@ -16,11 +16,17 @@
           <p class="text-sm text-muted-foreground leading-relaxed m-0">
             {{ text.note }}
           </p>
+          <!-- A lone card's coupon sits under the note; a paired card's joins
+               the bottom row. Either way it takes the place of a price. -->
+          <BannerCoupon v-if="coupon && !paired" inline :offer="coupon.offer" :code="coupon.code"
+            class="pt-1.5" @copied="trackCoupon(banner)" />
         </div>
         <!-- Keep the offer next to its action, at the bottom of paired cards. -->
         <div class="w-full flex flex-col justify-center items-center gap-2"
           :class="paired ? 'mt-auto md:flex-row md:justify-between md:gap-3' : 'md:w-auto md:max-w-[45%] md:flex-row md:gap-4'">
-          <p v-if="pricing" class="jn-banner-price m-0 min-w-0 max-w-full flex flex-wrap items-baseline justify-center gap-x-1 text-center break-words"
+          <BannerCoupon v-if="coupon && paired" :offer="coupon.offer" :code="coupon.code"
+            class="justify-center md:flex-1 md:justify-start" @copied="trackCoupon(banner)" />
+          <p v-else-if="pricing && !coupon" class="jn-banner-price m-0 min-w-0 max-w-full flex flex-wrap items-baseline justify-center gap-x-1 text-center break-words"
             :class="{ 'md:flex-1 md:justify-start md:text-left': paired }">
             <span v-if="pricing.text" class="text-sm font-medium">{{ pricing.text }}</span>
             <template v-else>
@@ -30,7 +36,7 @@
             </template>
           </p>
           <Button variant="action" size="sm" @click="openBanner(banner)"
-            :class="{ 'jn-banner-cta': banner.color, 'md:ml-auto': paired, 'md:max-w-[55%]': pricing }"
+            :class="{ 'jn-banner-cta': banner.color, 'md:ml-auto': paired, 'md:max-w-[55%]': coupon ? paired : pricing }"
             class="w-full md:w-auto h-auto min-h-11 md:min-h-9 px-4 py-2 text-sm leading-5 whitespace-normal shrink-0 cursor-pointer">
             <span>{{ text.cta }}</span>
             <ArrowRight class="size-4 ml-1" />
@@ -47,9 +53,10 @@ import { useElementVisibility } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useMainStore } from '@/store';
 import { Button } from '@/components/ui/button';
+import BannerCoupon from '@/components/widgets/BannerCoupon.vue';
 import { ArrowRight, Globe, Megaphone, Server, Shield, Sparkles, Zap, ShieldCheck } from '@lucide/vue';
 import { trackEvent } from '@/utils/analytics';
-import { bannerCopy, bannerLink, bannerPricing, bannerShown, bannerTheme, pickBanners } from '@/utils/banners';
+import { bannerCopy, bannerCoupon, bannerLink, bannerPricing, bannerShown, bannerTheme, pickBanners } from '@/utils/banners';
 
 const props = defineProps({
   section: { type: String, required: true },
@@ -66,6 +73,7 @@ const banners = computed(() => pickBanners(modules, props.section).map((banner) 
   banner,
   text: bannerCopy(banner, lang.value),
   pricing: bannerPricing(bannerCopy(banner, lang.value).pricing),
+  coupon: bannerCoupon(bannerCopy(banner, lang.value).coupon),
   icon: ICONS[banner.icon] ?? Megaphone,
   theme: bannerTheme(banner),
   shown: bannerShown(banner, props.settled),
@@ -79,6 +87,8 @@ const slots = Array.from({ length: 2 }, () => {
   const visible = useElementVisibility(element, { threshold: 0.5 });
   return { element, visible };
 });
+
+const trackCoupon = (banner) => trackEvent('Section', `BannerCoupon_${props.section}`, banner.track);
 
 const openBanner = (banner) => {
   // Section in the event name, campaign id as label for GA4 attribution.

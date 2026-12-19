@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BANNER_COLORS, bannerCopy, bannerLink, bannerPricing, bannerShown, bannerTheme, pickBanners } from '../frontend/utils/banners.js';
+import { BANNER_COLORS, bannerCopy, bannerCoupon, bannerLink, bannerPricing, bannerShown, bannerTheme, pickBanners } from '../frontend/utils/banners.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BANNERS_DIR = path.join(repoRoot, 'frontend', 'data', 'banners');
@@ -80,6 +80,28 @@ describe('bannerPricing', () => {
         const banner = { copy: { en: { pricing: en }, zh: { pricing: zh } } };
         assert.deepEqual(bannerPricing(bannerCopy(banner, 'zh').pricing), zh);
         assert.deepEqual(bannerPricing(bannerCopy(banner, 'fr').pricing), en);
+    });
+});
+
+describe('bannerCoupon', () => {
+    it('returns a trimmed code with an optional offer line', () => {
+        assert.deepEqual(bannerCoupon({ offer: '30% off', code: ' MYIP30 ' }), { offer: '30% off', code: 'MYIP30' });
+        assert.deepEqual(bannerCoupon({ code: 'MYIP30' }), { offer: '', code: 'MYIP30' });
+    });
+
+    it('hides a coupon without a usable code or with a malformed offer', () => {
+        for (const coupon of [undefined, null, '', 'MYIP30', {}, { offer: '30% off' }, { code: '' },
+            { code: '  ' }, { code: 30 }, { code: 'MYIP30', offer: 30 }]) {
+            assert.equal(bannerCoupon(coupon), null);
+        }
+    });
+
+    it('resolves through the campaign locale fallback', () => {
+        const en = { offer: '30% off', code: 'MYIP30' };
+        const zh = { offer: '首单 7 折', code: 'MYIP30' };
+        const banner = { copy: { en: { coupon: en }, zh: { coupon: zh } } };
+        assert.deepEqual(bannerCoupon(bannerCopy(banner, 'zh').coupon), zh);
+        assert.deepEqual(bannerCoupon(bannerCopy(banner, 'fr').coupon), en);
     });
 });
 
@@ -226,6 +248,9 @@ describe('banner data files', () => {
                     if (copy.pricing !== undefined) {
                         assert.ok(typeof copy.pricing === 'string' || bannerPricing(copy.pricing)?.amount,
                             `${file}: copy.${lang}.pricing must be a string or a structured price with a non-empty amount`);
+                    }
+                    if (copy.coupon !== undefined) {
+                        assert.ok(bannerCoupon(copy.coupon), `${file}: copy.${lang}.coupon needs a non-empty code and a string offer`);
                     }
                 }
                 ids.push(banner.id);

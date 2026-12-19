@@ -14,12 +14,15 @@
 //                                  // unknown/absent falls back to Megaphone
 //     track: 'IPInfoVPS',          // campaign id — the label on the
 //                                  // BannerClick_<section> analytics event
-//     copy: { en: { title, note, cta, pricing }, zh: { … }, … }, // wording: en
-//                                  // required, other langs optional,
-//                                  // fallback is en; pricing is optional,
-//                                  // e.g. 'Starting from $2.99', or
+//     copy: { en: { title, note, cta, pricing, coupon }, zh: { … }, … },
+//                                  // wording: en required, other langs
+//                                  // optional, fallback is en; pricing is
+//                                  // optional, e.g. 'Starting from $2.99', or
 //                                  // { prefix: 'From', amount: '$2.99',
-//                                  //   suffix: '/ month' } for price hierarchy
+//                                  //   suffix: '/ month' } for price hierarchy;
+//                                  // coupon is optional, { offer: '30% off',
+//                                  //   code: 'MYIP30' } (offer optional), a
+//                                  // click-to-copy code shown instead of pricing
 //     color: 'info',              // optional theme token: info, action,
 //                                  // success, warning, primary, destructive
 //                                  // themes border, background, icon, sweep,
@@ -72,6 +75,14 @@ export const bannerPricing = (pricing) => {
     if (!pricing || typeof pricing.amount !== 'string' || !pricing.amount.trim()) return null;
     if (['prefix', 'suffix'].some((key) => pricing[key] !== undefined && typeof pricing[key] !== 'string')) return null;
     return { prefix: pricing.prefix ?? '', amount: pricing.amount, suffix: pricing.suffix ?? '' };
+};
+
+// A coupon needs a code; the offer line beside it is optional. Anything else
+// hides the coupon rather than rendering a half-filled chip.
+export const bannerCoupon = (coupon) => {
+    if (!coupon || typeof coupon.code !== 'string' || !coupon.code.trim()) return null;
+    if (coupon.offer !== undefined && typeof coupon.offer !== 'string') return null;
+    return { offer: coupon.offer?.trim() ?? '', code: coupon.code.trim() };
 };
 
 // External landing URL. With `utm`, each key gains the utm_ prefix and
