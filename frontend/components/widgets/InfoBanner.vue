@@ -8,6 +8,12 @@
       <div v-if="shown" :ref="(element) => { slots[index].element.value = element; }" :style="theme"
         :class="{ 'jn-banner-sweep': banner.sweep === true && slots[index].visible.value, 'md:flex-row md:items-center': !paired }"
         class="jn-banner min-w-0 flex flex-col items-start gap-3 rounded-lg border p-4 md:p-5">
+        <!-- External campaigns carry a corner tag, kept inside the top padding
+             so it never moves or covers the content. -->
+        <span v-if="banner.url"
+          class="absolute top-1.5 right-1.5 text-[10px] leading-3 text-muted-foreground/70 select-none">
+          {{ t('banner.Sponsored') }}
+        </span>
         <div class="flex-1 min-w-0 space-y-1.5">
           <h3 class="text-sm font-semibold m-0 flex items-center gap-2 mb-2">
             <component :is="icon" class="jn-banner-icon size-4 shrink-0" />
@@ -51,6 +57,7 @@
 import { computed, ref } from 'vue';
 import { useElementVisibility } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useMainStore } from '@/store';
 import { Button } from '@/components/ui/button';
 import BannerCoupon from '@/components/widgets/BannerCoupon.vue';
@@ -68,6 +75,7 @@ const ICONS = { Globe, Megaphone, Server, Shield, Sparkles, Zap, ShieldCheck };
 const modules = import.meta.glob('../../data/banners/*.js', { eager: true });
 const store = useMainStore();
 const router = useRouter();
+const { t } = useI18n();
 const lang = computed(() => store.lang);
 const banners = computed(() => pickBanners(modules, props.section).map((banner) => ({
   banner,

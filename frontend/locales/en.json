@@ -2690,5 +2690,8 @@
   },
   "cyberatlas": {
     "Title": "Cyber Archetype Atlas"
+  },
+  "banner": {
+    "Sponsored": "Sponsored"
   }
 }
