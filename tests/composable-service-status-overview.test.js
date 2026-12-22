@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setImmediate as flush } from 'node:timers/promises';
-import { effectScope, ref } from 'vue';
-import { useServiceStatusOverview } from '../frontend/composables/use-service-status-overview.js';
+import { effectScope, reactive, ref } from 'vue';
+import { useServiceStatusDetail, useServiceStatusOverview } from '../frontend/composables/use-service-status-overview.js';
 
 const snapshot = { providers: [{ id: 'github', indicator: 'none' }] };
 const ready = () => Response.json(snapshot);
@@ -11,11 +11,11 @@ const starting = (delay = '30', status = 503) => new Response(null, {
     status, headers: delay === null ? {} : { 'Retry-After': delay },
 });
 
-const setup = (t, respond) => {
+const setup = (t, respond, path = '/api/service-status') => {
     t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
     const calls = [];
     t.mock.method(globalThis, 'fetch', (url, { signal }) => {
-        assert.equal(url, '/api/service-status');
+        assert.equal(url, path);
         calls.push(Date.now());
         return respond(calls.length, signal);
     });
@@ -43,6 +43,66 @@ test('concurrent reads share the startup wait and honor each Retry-After', async
     await tick(1);
     assert.deepEqual(await first, snapshot);
     assert.deepEqual(calls, [0, 30_000, 32_000]);
+});
+
+test('a stalled overview body releases the shared read at the request deadline', async (t) => {
+    const { read, tick } = setup(t, (n, signal) => n > 1 ? ready() : new Response(new ReadableStream({
+        start(controller) {
+            signal.addEventListener('abort', () => controller.error(signal.reason), { once: true });
+        },
+    })));
+    const first = read();
+    const failed = assert.rejects(first, { name: 'AbortError' });
+    await flush();
+    await tick(9999);
+    assert.equal(read(), first);
+    await tick(1);
+    await failed;
+    assert.deepEqual(await read(), snapshot);
+});
+
+test('only a recognized startup failure should also block detail', async (t) => {
+    const responses = [starting('30', 502), starting(null), starting('301')];
+    const { read } = setup(t, () => responses.shift());
+    await assert.rejects(read(), { startup: false });
+    await assert.rejects(read(), { startup: false });
+    await assert.rejects(read(), { startup: true });
+});
+
+test('an uncached detail honors its own Retry-After and waits for reactivation', async (t) => {
+    const data = { components: [{ name: 'API' }], incidents: [] };
+    const { scope, active, tick, calls } = setup(t, (n) => n === 1 ? starting() : Response.json(data),
+        '/api/service-status/detail?id=github');
+    const open = reactive({ github: true });
+    const detail = scope.run(() => useServiceStatusDetail(open, active));
+    const result = detail('github');
+    await flush();
+    await tick(29_999);
+    active.value = false;
+    await tick(5000);
+    assert.deepEqual(calls, [0]);
+    active.value = true;
+    await tick(0);
+    assert.deepEqual(await result, data);
+    assert.deepEqual(calls, [0, 34_999]);
+});
+
+test('closing a card or disposing its page stops pending detail retries', async (t) => {
+    const { scope, active, tick, calls } = setup(t, () => starting(), '/api/service-status/detail?id=github');
+    const open = reactive({ github: true });
+    const detail = scope.run(() => useServiceStatusDetail(open, active));
+    const first = assert.rejects(detail('github'), { name: 'AbortError' });
+    await flush();
+    open.github = false;
+    await first;
+    await tick(30_000);
+    open.github = true;
+    const second = assert.rejects(detail('github'), { name: 'AbortError' });
+    await flush();
+    scope.stop();
+    await second;
+    await tick(30_000);
+    assert.deepEqual(calls, [0, 30_000]);
 });
 
 test('a cached page waits only for the remaining delay and does no background reads', async (t) => {

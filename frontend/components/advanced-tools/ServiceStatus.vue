@@ -173,12 +173,11 @@
 // Not wired into the homepage's global-refresh orchestrator: it loads on
 // mount, again when shown after a backend refresh cycle (the page is kept
 // alive), and on the bottom Refresh button.
-import { ref, reactive, computed, onMounted, onActivated } from 'vue';
+import { ref, reactive, computed, onMounted, onActivated, onScopeDispose } from 'vue';
 import { useMainStore } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/analytics';
-import { fetchWithTimeout } from '@/utils/fetch-with-timeout.js';
-import { useServiceStatusOverview } from '@/composables/use-service-status-overview.js';
+import { useServiceStatusDetail, useServiceStatusOverview } from '@/composables/use-service-status-overview.js';
 import { useStatusTone } from '@/composables/use-status-tone.js';
 import { unixToDateTime } from '@/utils/time-utils.js';
 import {
@@ -377,27 +376,29 @@ const floorDelay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // an error leaves `loaded` false so re-expanding retries. An answer from
 // before a reload is dropped: stored, a reopened card would skip its fetch.
 let detailEpoch = 0;
+onScopeDispose(() => { detailEpoch += 1; });
+const readDetail = useServiceStatusDetail(openState);
 const loadDetail = async (id) => {
   if (detailState[id]?.loading || detailState[id]?.loaded) return;
   const epoch = detailEpoch;
   detailState[id] = { loading: true, error: false, loaded: false, components: [], incidents: [] };
   try {
-    // Both endpoints share the boot gate. Join any pending overview retry
-    // so opening a card while the snapshot loads cannot cache a startup error.
+    // Join an ongoing startup wait. An unrelated overview error says
+    // nothing about the independently cached detail URL.
     if (loading.value) {
-      await readOverview();
+      try {
+        await readOverview();
+      } catch (error) {
+        if (error?.startup) throw error;
+      }
       if (epoch !== detailEpoch) return;
       if (!openState[id]) {
         delete detailState[id];
         return;
       }
     }
-    const [res] = await Promise.all([
-      fetchWithTimeout(`/api/service-status/detail?id=${id}`, { timeoutMs: 10000 }),
-      floorDelay(MIN_SKELETON_MS),
-    ]);
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const json = await res.json();
+    const floor = floorDelay(MIN_SKELETON_MS);
+    const json = await readDetail(id).finally(() => openState[id] ? floor : undefined);
     if (epoch !== detailEpoch) return;
     detailState[id] = {
       loading: false, error: false, loaded: true,
@@ -406,6 +407,10 @@ const loadDetail = async (id) => {
     };
   } catch {
     if (epoch !== detailEpoch) return;
+    if (!openState[id]) {
+      delete detailState[id];
+      return;
+    }
     detailState[id] = { loading: false, error: true, loaded: false, components: [], incidents: [] };
   }
 };
