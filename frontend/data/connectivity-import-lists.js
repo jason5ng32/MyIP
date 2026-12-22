@@ -145,6 +145,7 @@ export const IMPORT_LISTS = [
             { id: 'nykaa', name: 'Nykaa', url: 'https://www.nykaa.com/favicon.ico' },
             { id: 'bigbasket', name: 'BigBasket', url: 'https://www.bigbasket.com/favicon.ico' },
             { id: 'zomato', name: 'Zomato', url: 'https://www.zomato.com/favicon.ico' },
+            { id: 'swiggy', name: 'Swiggy', url: 'https://www.swiggy.com/favicon.ico' },
             { id: 'paytm', name: 'Paytm', url: 'https://paytm.com/favicon.ico' },
             { id: 'phonepe', name: 'PhonePe', url: 'https://www.phonepe.com/favicon.ico' },
             { id: 'icicibank', name: 'ICICI Bank', url: 'https://www.icici.bank.in/favicon.ico' },
