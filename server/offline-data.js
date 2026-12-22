@@ -1,6 +1,6 @@
-// Boot-time readiness of the offline datasets (server/datasets/datasets.js) and
-// the primed service-status snapshot. The backend listens before any of them
-// is downloaded; runOfflineBootstrap marks that window, and requireOfflineData
+// Boot-time readiness of the offline datasets (server/datasets/datasets.js).
+// The backend listens before any missing dataset is downloaded.
+// runOfflineBootstrap marks that window, and requireOfflineData
 // answers 503 on a route whose data is still missing inside it. Outside the
 // window a missing dataset is a failed download, served degraded as before.
 // A response assembled from independent parts (the ASN Profile) instead asks
@@ -30,13 +30,15 @@ export const isOfflineBootstrapping = () => booting;
 // on its way, as opposed to a download that already failed.
 export const isStillLoading = (...checks) => booting && checks.some((isReady) => !isReady());
 
-// `checks` are the route's `() => boolean` readiness probes (isMaxMindReady,
-// isAsRelLoaded, …). 503 is never edge-cached (cacheable only stamps < 400),
-// so nothing degraded is pinned.
-export const requireOfflineData = (checks) => (req, res, next) => {
-    if (isStillLoading(...checks)) {
+// A route can depend on its own first snapshot even after dataset boot ends.
+// The 503 keeps the API's no-store default.
+export const requireDataReady = (isReady) => (req, res, next) => {
+    if (!isReady()) {
         res.setHeader('Retry-After', '30');
         return res.status(503).json({ error: 'Offline data is loading' });
     }
     next();
 };
+
+// Dataset routes can serve their fallback once downloads have settled.
+export const requireOfflineData = (checks) => requireDataReady(() => !isStillLoading(...checks));

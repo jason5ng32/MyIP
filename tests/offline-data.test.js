@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { runOfflineBootstrap, requireOfflineData, isStillLoading, isOfflineBootstrapping } from '../server/offline-data.js';
+import {
+    runOfflineBootstrap, requireOfflineData, requireDataReady, isStillLoading, isOfflineBootstrapping,
+} from '../server/offline-data.js';
 
 const makeRes = () => ({
     statusCode: null,
@@ -37,6 +39,25 @@ const duringBoot = async (fn) => {
 
 const ready = () => true;
 const missing = () => false;
+
+describe('requireDataReady', () => {
+    it('can serve a snapshot while datasets load and keep waiting after dataset fallback starts', async () => {
+        const dataset = requireOfflineData([missing]);
+        const snapshot = requireDataReady(ready);
+        const pending = requireDataReady(missing);
+        await duringBoot(() => {
+            assert.equal(passes(dataset).passed, false);
+            assert.equal(passes(snapshot).passed, true);
+            assert.equal(passes(pending).res.statusCode, 503);
+        });
+        assert.equal(passes(dataset).passed, true);
+        const { passed, res } = passes(pending);
+        assert.equal(passed, false);
+        assert.equal(res.statusCode, 503);
+        assert.equal(res.headers['Retry-After'], '30');
+        assert.deepEqual(res.body, { error: 'Offline data is loading' });
+    });
+});
 
 describe('requireOfflineData', () => {
     it('passes everything outside the boot window, missing data included', () => {

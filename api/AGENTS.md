@@ -217,11 +217,10 @@ coordinates keep the zone consistent with the city beside it; only the name
 ships — the frontend renders the offset, as a 24h-cached offset breaks at every
 DST switch. `backend-server.js` adds it to every `api/ip-sources.js` row.
 
-### Offline data gates boot, not the listener
+### Dataset and Service Status readiness
 
-The backend listens before any missing offline dataset or the service-status
-snapshot is fetched; snapshots already on disk load first, so only a first
-boot waits on downloads. During that window `requireOfflineData([...probes])`
+The backend loads snapshots already on disk before listening. It downloads
+missing datasets behind the listener. During that window `requireOfflineData([...probes])`
 (`server/offline-data.js`) answers 503 on a route whose data is still missing
 — never edge-cached — and is a no-op after boot, when a missing dataset means
 a failed download served degraded. A route reading local data declares its
@@ -231,6 +230,13 @@ loading (`isStillLoading`) answers `error`, leaving the others to answer.
 The Radar outage poll stays out of that window (it would stretch the ASN
 Profile's no-degraded-caching span); a request that finds it empty fills it
 on demand.
+
+Service Status starts its first refresh and five-minute timer together,
+outside dataset boot. Both status routes use `requireDataReady(isServiceStatusPrimed)`
+and return an uncached 503 with `Retry-After: 30` until the first snapshot,
+including a degraded one. Both cache only the whole seconds left in that
+snapshot's five-minute lifetime. An older snapshot remains readable with
+`no-store` while a refresh is pending.
 
 ### IPCheck.ing API requests go through one helper with a header list
 

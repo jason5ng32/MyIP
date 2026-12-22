@@ -6,8 +6,8 @@
 // snapshot — upstream load is constant (2 endpoints per provider / 5 min,
 // +1 per incident.io page) no matter how much traffic the site gets.
 //
-// Mirrors the bootstrap-at-boot + start-scheduler shape of the MaxMind / CAIDA
-// updaters, but kept deliberately lean: memory only, no files, no locks.
+// Each process starts its own timer and first fill independently of the
+// offline datasets. The snapshot lives only in memory.
 
 import { fetchUpstream } from '../common/fetch-with-timeout.js';
 import logger from './logger.js';
@@ -103,6 +103,15 @@ export function getProviderDetail(id) {
 // Whether a refresh has completed — false until the boot fill lands.
 export const isServiceStatusPrimed = () => snapshot.updatedAt !== null;
 
+// Overview and detail share a publication time. A late read must not give
+// the same snapshot another full interval in a browser or edge cache.
+export const serviceStatusMaxAge = () => {
+    if (!isServiceStatusPrimed()) return 0;
+    const age = Date.now() - Date.parse(snapshot.updatedAt);
+    if (age < 0 || age >= REFRESH_INTERVAL_MS) return 0;
+    return Math.floor((REFRESH_INTERVAL_MS - age) / 1000);
+};
+
 // Populate the cache once at boot. Non-fatal: a failure leaves an empty
 // snapshot that the next scheduled tick will fill.
 export async function bootstrapServiceStatus() {
@@ -114,14 +123,16 @@ export async function bootstrapServiceStatus() {
     }
 }
 
-// Start the 5-minute refresh loop. Idempotent; timer is unref'd so it never
-// keeps the process alive on its own.
+// Anchor the interval to startup. A slow first fill skips any tick it spans
+// without moving the next one or blocking unrelated dataset downloads.
 export function startServiceStatusPolling() {
     if (schedulerStarted) return;
     schedulerStarted = true;
+    let priming = true;
     // withCronMonitor reports ok/error check-ins to Sentry Crons (no-op
     // without a backend DSN) so a dead poller surfaces as a missed check-in.
     const tick = () => {
+        if (priming) return;
         withCronMonitor('service-status-refresh', refreshServiceStatus, {
             schedule: { type: 'interval', value: REFRESH_INTERVAL_MS / (60 * 1000), unit: 'minute' },
             checkinMargin: 5,
@@ -131,5 +142,6 @@ export function startServiceStatusPolling() {
         });
     };
     setInterval(tick, REFRESH_INTERVAL_MS).unref?.();
+    bootstrapServiceStatus().finally(() => { priming = false; });
     logger.info(`🗓️  Service status auto refresh every ${REFRESH_INTERVAL_MS / 60000} minutes (${STATUS_PROVIDERS.length} providers)`);
 }

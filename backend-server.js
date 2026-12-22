@@ -54,12 +54,14 @@ import { reloadMaxMindDatabases, isMaxMindReady, getMaxMindDbPaths } from './ser
 import { bootstrapDatasets, startDatasetScheduler, watchDatasets } from './server/datasets/dataset-updater.js';
 import { datasets } from './server/datasets/datasets.js';
 import {
-    bootstrapServiceStatus, startServiceStatusPolling, isServiceStatusPrimed,
+    startServiceStatusPolling, isServiceStatusPrimed, serviceStatusMaxAge,
 } from './server/service-status-store.js';
 import { isAsRelLoaded } from './server/datasets/as-rel-db.js';
 import { isAsOrgLoaded } from './server/datasets/as-org-db.js';
 import { isOuiLoaded } from './server/datasets/oui-db.js';
-import { runOfflineBootstrap, requireOfflineData, isOfflineBootstrapping } from './server/offline-data.js';
+import {
+    runOfflineBootstrap, requireOfflineData, requireDataReady, isOfflineBootstrapping,
+} from './server/offline-data.js';
 import { userStorage, accountSetupGap } from './server/db/user-storage.js';
 import { cacheable } from './server/cache-control.js';
 import { initUpstreamUserAgent } from './server/upstream-ua.js';
@@ -137,12 +139,12 @@ if (removedSecurityVars.length) {
     logger.warn(`⚠️  These variables no longer have any effect (built-in rate limiting was removed; enforce limits at your reverse proxy or WAF): ${removedSecurityVars.join(', ')}`);
 }
 
-// Readiness gates for routes reading local data (server/offline-data.js):
-// 503 while that data is still downloading at boot, a no-op afterwards.
+// Dataset routes can fall back after boot. Both status routes need at least
+// one published snapshot, even if the first refresh failed.
 const needsMaxMind = requireOfflineData([isMaxMindReady]);
 const needsAsGraph = requireOfflineData([isAsRelLoaded, isAsOrgLoaded]);
 const needsOui = requireOfflineData([isOuiLoaded]);
-const needsServiceStatus = requireOfflineData([isServiceStatusPrimed]);
+const needsServiceStatus = requireDataReady(isServiceStatusPrimed);
 
 // Daily ceiling per IP source (IP_SOURCE_DAILY_LIMITS): on each geo route
 // (mounted below from api/ip-sources.js) after its validation and readiness
@@ -150,7 +152,6 @@ const needsServiceStatus = requireOfflineData([isServiceStatusPrimed]);
 // chain, so a 429 is never cached.
 initSourceDailyLimits(IP_SOURCE_KEYS);
 
-const FIVE_MIN_CACHE = 5 * 60;
 const ONE_HOUR_CACHE = 60 * 60;
 const ONE_DAY_CACHE = 24 * 60 * 60;
 const SEVEN_DAYS_CACHE = 7 * 24 * 60 * 60;
@@ -158,9 +159,9 @@ const THIRTY_DAYS_CACHE = 30 * 24 * 60 * 60;
 const ONE_YEAR_CACHE = 365 * 24 * 60 * 60;
 
 // Cacheable routes — TTLs picked against each upstream's natural refresh cadence.
-// Short Cache
-app.get('/api/service-status', needsServiceStatus, cacheable(FIVE_MIN_CACHE), serviceStatusHandler);
-app.get('/api/service-status/detail', requireValidProviderId(), needsServiceStatus, cacheable(FIVE_MIN_CACHE), serviceStatusDetailHandler);
+// Service Status shares one cache deadline across overview and detail.
+app.get('/api/service-status', needsServiceStatus, cacheable(serviceStatusMaxAge), serviceStatusHandler);
+app.get('/api/service-status/detail', requireValidProviderId(), needsServiceStatus, cacheable(serviceStatusMaxAge), serviceStatusDetailHandler);
 // IP-geolocation sources, one route per api/ip-sources.js row; edge-cached
 // for the row's cacheSeconds, no-store without it.
 for (const source of IP_SOURCES) {
@@ -305,6 +306,9 @@ const bootBackend = async () => {
     }
     userStorage.bootCheck();
 
+    // The status routes wait for their own snapshot. Dataset fallbacks and
+    // the ASN Profile's degraded cache policy depend only on dataset boot.
+    startServiceStatusPolling();
     await runOfflineBootstrap([
         async () => {
             await bootstrapDatasets(datasets);
@@ -314,11 +318,9 @@ const bootBackend = async () => {
                     + 'MAXMIND_LICENSE_KEY, or drop GeoLite2-City.mmdb + GeoLite2-ASN.mmdb into common/maxmind-db/');
             });
         },
-        bootstrapServiceStatus,
     ]);
 
     startDatasetScheduler(datasets);
-    startServiceStatusPolling();
 };
 
 bootBackend();
