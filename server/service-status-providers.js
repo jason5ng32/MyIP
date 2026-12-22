@@ -98,6 +98,7 @@ export const STATUS_PROVIDERS = [
     // Jira's own product page (the status.atlassian.com hub carries no components);
     // twelve flat top-level rows — default selector fits.
     { id: 'jira', name: 'Jira', api: 'https://jira-software.status.atlassian.com', page: 'https://jira-software.status.atlassian.com' },
+    { id: 'twilio', name: 'Twilio', api: 'https://status.twilio.com', page: 'https://status.twilio.com' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
