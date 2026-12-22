@@ -16,18 +16,65 @@ import { STATUS_PROVIDERS } from './service-status-providers.js';
 import { assembleProvider, overviewEntry } from './service-status-transform.js';
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+const START_SPACING_MS = 250;
+const MAX_IN_FLIGHT = 4;
+const RESPONSE_DEADLINE_MS = 10_000;
 
 // Latest snapshot served to clients. `updatedAt` stays null until the first
 // successful-or-degraded refresh lands.
 let snapshot = { updatedAt: null, providers: [] };
 let schedulerStarted = false;
+let refreshInFlight;
 
-// Fetch + parse one JSON endpoint; throws on non-2xx so the caller can degrade.
-async function fetchJson(url) {
-    const res = await fetchUpstream(url);
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
-    return res.json();
-}
+// fetchUpstream's 8s timeout ends at headers. Bound body reads too so a
+// stalled stream cannot hold a slot forever. Queue time is outside both.
+const readJson = async (url) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), RESPONSE_DEADLINE_MS);
+    try {
+        const res = await fetchUpstream(url, { signal: controller.signal });
+        if (!res.ok) {
+            controller.abort();
+            throw new Error(`upstream ${res.status}`);
+        }
+        return await res.json();
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
+// All endpoints share one FIFO, including incident.io structure requests.
+// Recheck the monotonic clock on wake and space from the actual dispatch,
+// so a delayed timer can never release a burst of overdue requests.
+const queue = [];
+let active = 0;
+let nextStart = 0;
+let wake;
+const dispatch = () => {
+    if (wake || active >= MAX_IN_FLIGHT || !queue.length) return;
+    const wait = nextStart - performance.now();
+    if (wait > 0) {
+        wake = setTimeout(() => {
+            wake = undefined;
+            dispatch();
+        }, Math.ceil(wait));
+        return;
+    }
+
+    const { url, resolve, reject } = queue.shift();
+    active++;
+    readJson(url).then(resolve, reject).finally(() => {
+        active--;
+        dispatch();
+    });
+    nextStart = performance.now() + START_SPACING_MS;
+    dispatch();
+};
+
+const fetchJson = (url) => new Promise((resolve, reject) => {
+    queue.push({ url, resolve, reject });
+    dispatch();
+});
 
 // Refresh a single provider. Never throws.
 //
@@ -73,15 +120,27 @@ async function refreshProvider(provider, previous) {
     return entry;
 }
 
-// Refresh every provider in parallel and publish a new snapshot.
-export async function refreshServiceStatus() {
+// Drain the entire round before publishing or propagating an unexpected
+// provider error. A retry must never enqueue work behind a failed round.
+const refreshOnce = async () => {
     const prevById = new Map(snapshot.providers.map((p) => [p.id, p]));
-    const providers = await Promise.all(
+    const results = await Promise.allSettled(
         STATUS_PROVIDERS.map((p) => refreshProvider(p, prevById.get(p.id))),
     );
+    const failure = results.find((result) => result.status === 'rejected');
+    if (failure) throw failure.reason;
+    const providers = results.map((result) => result.value);
     snapshot = { updatedAt: new Date().toISOString(), providers };
     return snapshot;
-}
+};
+
+// Boot, scheduled ticks and direct callers join the same in-progress round.
+export const refreshServiceStatus = () => {
+    refreshInFlight ??= Promise.resolve().then(refreshOnce).finally(() => {
+        refreshInFlight = undefined;
+    });
+    return refreshInFlight;
+};
 
 // Lightweight overview: every provider's status light and latest open
 // incident start, without the heavier components / incidents arrays. Served
