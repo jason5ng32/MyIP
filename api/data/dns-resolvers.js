@@ -55,4 +55,5 @@ export const DNS_RESOLVERS = [
     { id: 'giga', name: 'GIGA', country: 'TW', udp: '203.133.1.6' },
     { id: 'kt', name: 'KT', country: 'KR', udp: '168.126.63.1' },
     { id: 'thains', name: 'ThaiNS', country: 'TH', udp: '203.159.77.77' },
+    { id: 'dns-watch', name: 'DNS.WATCH', country: 'DE', udp: '84.200.69.80' },
 ];
