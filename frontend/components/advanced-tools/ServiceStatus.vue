@@ -178,6 +178,7 @@ import { useMainStore } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/analytics';
 import { fetchWithTimeout } from '@/utils/fetch-with-timeout.js';
+import { useServiceStatusOverview } from '@/composables/use-service-status-overview.js';
 import { useStatusTone } from '@/composables/use-status-tone.js';
 import { unixToDateTime } from '@/utils/time-utils.js';
 import {
@@ -340,12 +341,11 @@ const formatDate = (iso) => unixToDateTime(Date.parse(iso ?? ''), locale.value);
 // ── Data loading ────────────────────────────────────────────────────────────
 // Overview is a cheap snapshot read — the backend timer owns the upstream
 // refresh, so this never triggers upstream traffic.
+const readOverview = useServiceStatusOverview();
 const loadOverview = async () => {
   loading.value = true;
   try {
-    const res = await fetchWithTimeout('/api/service-status', { timeoutMs: 10000 });
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const json = await res.json();
+    const json = await readOverview();
     const list = Array.isArray(json.providers) ? json.providers : [];
     for (const item of list) {
       statusById[item.id] = {
@@ -382,6 +382,16 @@ const loadDetail = async (id) => {
   const epoch = detailEpoch;
   detailState[id] = { loading: true, error: false, loaded: false, components: [], incidents: [] };
   try {
+    // Both endpoints share the boot gate. Join any pending overview retry
+    // so opening a card while the snapshot loads cannot cache a startup error.
+    if (loading.value) {
+      await readOverview();
+      if (epoch !== detailEpoch) return;
+      if (!openState[id]) {
+        delete detailState[id];
+        return;
+      }
+    }
     const [res] = await Promise.all([
       fetchWithTimeout(`/api/service-status/detail?id=${id}`, { timeoutMs: 10000 }),
       floorDelay(MIN_SKELETON_MS),
@@ -428,10 +438,11 @@ onMounted(() => {
 });
 
 // The backend republishes its snapshot every 5 minutes; a cached page shown
-// again after that long is as stale as a fresh mount would be. The first
-// activation follows the mount, when no pull has completed yet.
+// again after that long is as stale as a fresh mount would be. A failed
+// attempt updates the displayed time but cannot make the snapshot fresh.
 const SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
 onActivated(() => {
-  if (lastRefreshedAt.value && Date.now() - lastRefreshedAt.value >= SNAPSHOT_INTERVAL_MS) reload();
+  if (loading.value) return;
+  if (fetchFailed.value || Date.now() - lastRefreshedAt.value >= SNAPSHOT_INTERVAL_MS) reload();
 });
 </script>

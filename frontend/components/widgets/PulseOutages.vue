@@ -136,6 +136,7 @@ import { RouterLink } from 'vue-router';
 import { useMainStore } from '@/store';
 import { trackEvent } from '@/utils/analytics';
 import { fetchWithTimeout } from '@/utils/fetch-with-timeout.js';
+import { useServiceStatusOverview } from '@/composables/use-service-status-overview.js';
 import { isPlainClick } from '@/utils/nav-target.js';
 import { summarizeServiceStatus } from '@/utils/features/service-status-summary.js';
 import { asLabel } from '@/utils/features/pulse-hijack.js';
@@ -236,12 +237,11 @@ const loadEvents = async () => {
     }
 };
 
+const readOverview = useServiceStatusOverview();
 const loadSummary = async () => {
     if (cachedSummary.loaded && Date.now() - cachedSummary.at < SUMMARY_TTL_MS) return;
     try {
-        const res = await fetchWithTimeout('/api/service-status', { timeoutMs: 10000 });
-        if (!res.ok) return;
-        const next = summarizeServiceStatus(await res.json());
+        const next = summarizeServiceStatus(await readOverview());
         cachedSummary.value = next;
         cachedSummary.at = Date.now();
         cachedSummary.loaded = true;
