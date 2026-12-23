@@ -20,7 +20,7 @@
             <component :is="icon" class="jn-banner-icon size-4 mt-0.5 shrink-0" />
             {{ text.title }}
           </h3>
-          <p class="text-xs leading-normal text-muted-foreground m-0">
+          <p class="text-[13px] leading-normal text-muted-foreground m-0">
             {{ text.note }}
           </p>
           <!-- A lone card's coupon sits under the note; in a shared row it
