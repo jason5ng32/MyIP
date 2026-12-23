@@ -363,6 +363,25 @@ export const IMPORT_LISTS = [
         ],
     },
     {
+        id: 'usa',
+        emoji: '🇺🇸',
+        members: [
+            { id: 'amazon-us', name: 'Amazon', url: 'https://www.amazon.com/favicon.ico' },
+            { id: 'walmart-us', name: 'Walmart', url: 'https://www.walmart.com/favicon.ico' },
+            { id: 'target', name: 'Target', url: 'https://www.target.com/favicon.ico' },
+            { id: 'doordash', name: 'DoorDash', url: 'https://www.doordash.com/favicon.ico' },
+            { id: 'att', name: 'AT&T', url: 'https://www.att.com/favicon.ico' },
+            { id: 'verizon', name: 'Verizon', url: 'https://www.verizon.com/favicon.ico' },
+            { id: 'venmo', name: 'Venmo', url: 'https://venmo.com/favicon.ico' },
+            { id: 'chase', name: 'Chase', url: 'https://www.chase.com/favicon.ico' },
+            { id: 'espn-us', name: 'ESPN', url: 'https://www.espn.com/favicon.ico' },
+            { id: 'usps', name: 'USPS', url: 'https://www.usps.com/favicon.ico' },
+            { id: 'irs', name: 'IRS', url: 'https://www.irs.gov/favicon.ico' },
+            { id: 'zillow', name: 'Zillow', url: 'https://www.zillow.com/favicon.ico' },
+            { id: 'delta', name: 'Delta Air Lines', url: 'https://www.delta.com/favicon.ico' },
+        ],
+    },
+    {
         id: 'ai',
         emoji: '🤖',
         members: [
