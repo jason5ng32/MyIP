@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BANNER_COLORS, bannerCopy, bannerCoupon, bannerLink, bannerPricing, bannerShown, bannerTheme, pickBanners } from '../frontend/utils/banners.js';
+import { BANNER_COLORS, bannerCopy, bannerCoupon, bannerLink, bannerPricing, bannerShown, bannerTheme, MAX_BANNERS, pickBanners } from '../frontend/utils/banners.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BANNERS_DIR = path.join(repoRoot, 'frontend', 'data', 'banners');
@@ -149,10 +149,11 @@ describe('pickBanners', () => {
 });
 
 describe('banner arrays and presentation options', () => {
-    it('keeps array order and limits display to two without mutating the data', () => {
-        const campaigns = [external, internal, { ...internal, id: 'third' }];
-        assert.deepEqual(pickBanners({ './ipinfo.js': { default: campaigns } }, 'ipinfo'), [external, internal]);
-        assert.equal(campaigns.length, 3);
+    it('keeps array order and limits display to four without mutating the data', () => {
+        const campaigns = [external, internal, ...['third', 'fourth', 'fifth'].map((id) => ({ ...internal, id }))];
+        assert.equal(MAX_BANNERS, 4);
+        assert.deepEqual(pickBanners({ './ipinfo.js': { default: campaigns } }, 'ipinfo'), campaigns.slice(0, 4));
+        assert.equal(campaigns.length, 5);
         assert.deepEqual(pickBanners({ './ipinfo.js': { default: [] } }, 'ipinfo'), []);
         assert.deepEqual(pickBanners({ './ipinfo.js': { default: [external] } }, 'ipinfo'), [external]);
     });
@@ -212,7 +213,7 @@ describe('banner data files', () => {
             const data = mod.default;
             if (data === null) continue; // explicitly disabled slot — valid
             const banners = Array.isArray(data) ? data : [data];
-            assert.ok(banners.length <= 2, `${file}: at most two banners per section`);
+            assert.ok(banners.length <= MAX_BANNERS, `${file}: at most ${MAX_BANNERS} banners per section`);
             for (const banner of banners) {
                 assert.ok(banner && typeof banner === 'object' && !Array.isArray(banner),
                     `${file}: each banner must be an object`);

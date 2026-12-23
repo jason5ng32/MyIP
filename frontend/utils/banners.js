@@ -2,7 +2,8 @@
 // InfoBanner.vue). Every homepage section owns one fixed slot, served by
 // one data file: frontend/data/banners/<section>.js (e.g. ipinfo.js serves
 // <InfoBanner section="ipinfo" />). The file default-exports either `null`
-// (slot explicitly off), one plain object, or an array of up to TWO objects.
+// (slot explicitly off), one plain object, or an array of up to FOUR objects
+// (MAX_BANNERS).
 // No imports, so the plain Node test runner can load it:
 //
 //   {
@@ -49,6 +50,9 @@
 //   }
 //
 // Campaign wording lives in `copy`, independent of locale packs.
+
+// Campaigns one slot can hold; on desktop they share a single row.
+export const MAX_BANNERS = 4;
 
 export const BANNER_COLORS = ['info', 'action', 'success', 'warning', 'primary', 'destructive'];
 
@@ -104,14 +108,14 @@ export const bannerLink = (banner, lang) => {
 // ({ path: module }): the file NAMED after the section is its slot —
 // data/banners/ipinfo.js serves section "ipinfo". A missing file and a file
 // default-exporting null/undefined both mean "no banner" (returns []). Older
-// single-object files remain valid; extra entries never render beyond two.
+// single-object files remain valid; entries past MAX_BANNERS never render.
 export const pickBanners = (modules, section) => {
     for (const key of Object.keys(modules ?? {})) {
         const name = key.split('/').pop().replace(/\.js$/, '');
         if (name === section) {
             const data = modules[key]?.default;
             if (data == null) return [];
-            return Array.isArray(data) ? data.slice(0, 2) : [data];
+            return Array.isArray(data) ? data.slice(0, MAX_BANNERS) : [data];
         }
     }
     return [];
