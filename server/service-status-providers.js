@@ -98,6 +98,8 @@ export const STATUS_PROVIDERS = [
     // Jira's own product page (the status.atlassian.com hub carries no components);
     // twelve flat top-level rows — default selector fits.
     { id: 'jira', name: 'Jira', api: 'https://jira-software.status.atlassian.com', page: 'https://jira-software.status.atlassian.com' },
+    // Two top-level region groups (US, Europe) — default selector fits.
+    { id: 'postman', name: 'Postman', api: 'https://status.postman.com', page: 'https://status.postman.com' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
