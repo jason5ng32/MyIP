@@ -344,7 +344,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
 ### Canonical patterns — copy the named exemplar, don't re-invent
 
 - **Trigger button** — `variant="action"` + `<Spinner v-if />` + `:disabled` (QueryIP, Whois).
-- **Input + icon trigger** — flex row, compact icon Button, no text label (QueryIP).
+- **Input + icon trigger** — flex row, compact icon Button, no text label,
+  named by `:aria-label` (QueryIP).
 - **AutoFill-proof inputs** — all six on every free-form Input: `autocomplete`
   / `autocorrect` / `autocapitalize="off"`, `spellcheck="false"`,
   `data-1p-ignore`, `data-lpignore="true"`; placeholders avoid "address / 地址

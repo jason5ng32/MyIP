@@ -12,7 +12,7 @@
                     :disabled="whoisCheckStatus === 'running'" :placeholder="t('whois.Placeholder')"
                     v-model="queryURLorIP" @keyup.enter="onSubmit" :aria-invalid="errorMsg !== ''" />
                 <Button variant="action" :disabled="whoisCheckStatus === 'running' || !queryURLorIP" @click="onSubmit"
-                    class="cursor-pointer">
+                    class="cursor-pointer" :aria-label="t('whois.Lookup')">
                     <Spinner v-if="whoisCheckStatus === 'running'" />
                     <template v-else>
                         <Search class="size-4 shrink-0" />

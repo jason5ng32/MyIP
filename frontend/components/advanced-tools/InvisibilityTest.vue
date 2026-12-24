@@ -18,7 +18,7 @@
                         v-model="isAgreed" :disabled="!store.user" data-page-focus />
                     <span>{{ t('invisibilitytest.agreement') }}</span>
                 </label>
-                <Button variant="action" class="rounded-l-none cursor-pointer"
+                <Button variant="action" class="rounded-l-none cursor-pointer" :aria-label="t('invisibilitytest.Run')"
                     :disabled="checkingStatus === 'running' || !isAgreed || !store.user" @click="onSubmit">
                     <Spinner v-if="checkingStatus === 'running'" />
                     <template v-else>

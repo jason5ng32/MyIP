@@ -19,7 +19,7 @@
                     v-model="queryMAC" @keyup.enter="onSubmit" :aria-invalid="errorMsg !== ''" />
                 <Button variant="action"
                     :disabled="macCheckStatus === 'running' || !queryMAC.trim()"
-                    @click="onSubmit" class="cursor-pointer">
+                    @click="onSubmit" class="cursor-pointer" :aria-label="t('macchecker.Lookup')">
                     <Spinner v-if="macCheckStatus === 'running'" />
                     <template v-else>
                         <Search class="size-4 shrink-0" />

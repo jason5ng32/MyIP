@@ -41,7 +41,7 @@
                     :aria-invalid="targetState === 'invalid' || targetState === 'unreachable'" autocomplete="off"
                     autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
                     @keyup.enter="startPingCheck" />
-                <Button variant="action" :disabled="!canRun"
+                <Button variant="action" :disabled="!canRun" :aria-label="t('pingtest.Run')"
                     :title="overLimit ? t('globalping.GroupFull', { max: GLOBALPING_MAX_COUNTRIES }) : ''"
                     @click="startPingCheck" class="cursor-pointer">
                     <Spinner v-if="pingCheckStatus === 'running'" />

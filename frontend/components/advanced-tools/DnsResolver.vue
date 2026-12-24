@@ -37,7 +37,7 @@
                 </ButtonGroup>
                 <ButtonGroup>
                     <Button variant="action" :disabled="dnsCheckStatus === 'running' || !queryURL" @click="onSubmit"
-                        class="cursor-pointer">
+                        class="cursor-pointer" :aria-label="t('dnsresolver.Lookup')">
                         <Spinner v-if="dnsCheckStatus === 'running'" />
                         <template v-else>
                             <Play class="size-4 shrink-0" />

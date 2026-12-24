@@ -12,7 +12,7 @@
                         data-lpignore="true" class="font-mono" />
                     <Button id="sumitQueryButton" type="button" variant="action"
                         :disabled="!isValidIP(inputIP) || isChecking === 'running'" @click="submitQuery"
-                        class="cursor-pointer">
+                        class="cursor-pointer" :aria-label="t('Tooltips.QueryIP')">
                         <Spinner v-if="isChecking === 'running'" />
                         <template v-else>
                             <Search class="size-4 shrink-0" />

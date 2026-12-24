@@ -42,7 +42,7 @@
                     autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
                     @keyup.enter="startmtrCheck" />
                 <Button variant="action"
-                    :disabled="!canRun"
+                    :disabled="!canRun" :aria-label="t('mtrtest.Run')"
                     :title="overLimit ? t('globalping.GroupFull', { max: GLOBALPING_MAX_COUNTRIES }) : ''"
                     @click="startmtrCheck" class="cursor-pointer">
                     <Spinner v-if="mtrCheckStatus === 'running'" />

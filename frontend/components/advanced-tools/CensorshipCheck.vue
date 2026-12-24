@@ -11,7 +11,8 @@
                     autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" :disabled="isBusy"
                     :placeholder="t('censorshipcheck.Placeholder')" v-model="queryURL" @keyup.enter="onSubmit"
                     :aria-invalid="errorMsg !== ''" />
-                <Button variant="action" class="cursor-pointer" :disabled="isBusy || !queryURL" @click="onSubmit">
+                <Button variant="action" class="cursor-pointer" :disabled="isBusy || !queryURL"
+                    :aria-label="t('censorshipcheck.Lookup')" @click="onSubmit">
                     <Spinner v-if="ooniStatus === 'running'" />
                     <template v-else>
                         <Play class="size-4 shrink-0" />
