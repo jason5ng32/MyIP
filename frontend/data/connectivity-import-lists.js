@@ -369,7 +369,6 @@ export const IMPORT_LISTS = [
             { id: 'prothomalo', name: 'Prothom Alo', url: 'https://www.prothomalo.com/favicon.ico' },
             { id: 'bdnews24', name: 'bdnews24', url: 'https://bdnews24.com/favicon.ico' },
             { id: 'somoynews', name: 'Somoy News', url: 'https://somoynews.com.bd/favicon.ico' },
-            { id: 'bkash', name: 'bKash', url: 'https://bkash.com/favicon.ico' },
             { id: 'nagad', name: 'Nagad', url: 'https://nagad.com.bd/favicon.png' },
             { id: 'brac-bank', name: 'BRAC Bank', url: 'https://www.bracbank.com/favicon.ico' },
             { id: 'daraz-bd', name: 'Daraz', url: 'https://www.daraz.com.bd/robots.txt' },
