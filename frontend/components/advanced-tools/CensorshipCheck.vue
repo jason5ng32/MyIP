@@ -19,7 +19,7 @@
                     </template>
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
         </div>
 
         <!-- Module 1: OONI history -->

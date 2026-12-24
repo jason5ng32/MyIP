@@ -45,7 +45,7 @@
                     <Play v-else class="size-4 shrink-0" />
                 </Button>
             </div>
-            <p v-if="inputInvalid" class="text-sm text-destructive">{{ t('ipblocklist.InvalidIP') }}</p>
+            <p v-if="inputInvalid" role="alert" class="text-sm text-destructive">{{ t('ipblocklist.InvalidIP') }}</p>
 
             <!-- Login hint -->
             <div v-if="!store.user"
@@ -59,7 +59,7 @@
                 <Spinner class="size-4" />{{ t('ipblocklist.Checking') }}
             </p>
 
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
 
             <!-- Monthly quota exhausted: not an error — explain + usage / sponsor path -->
             <div v-if="quotaExceeded"

@@ -45,7 +45,7 @@
                     </Button>
                 </ButtonGroup>
             </ButtonGroup>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
         </div>
 
         <!-- Results: view switch, then answers grouped or the per-resolver table -->

@@ -30,7 +30,7 @@
                     <Search v-else class="size-4 shrink-0" />
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
         </div>
 
         <!-- ============ Loading: one placeholder for the whole page ============ -->
@@ -52,7 +52,7 @@
         </div>
 
         <!-- The request itself failed (network, or every source down) -->
-        <p v-else-if="state === 'error'" class="rounded-lg border bg-card p-4 text-sm text-destructive">
+        <p v-else-if="state === 'error'" role="alert" class="rounded-lg border bg-card p-4 text-sm text-destructive">
             {{ t('asnprofile.loadError') }}</p>
 
         <div v-else-if="state === 'done'" class="space-y-4">

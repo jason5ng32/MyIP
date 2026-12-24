@@ -34,7 +34,7 @@
                 <span>{{ t('user.SignInToUse') }}</span>
             </div>
 
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
 
             <!-- Monthly quota exhausted: not an error — explain + sponsor path. -->
             <div v-if="quotaExceeded"

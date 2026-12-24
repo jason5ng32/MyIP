@@ -21,7 +21,7 @@
                 </div>
 
                 <!-- Error message -->
-                <p v-if="modalQueryError" class="text-sm text-destructive">{{ modalQueryError }}</p>
+                <p v-if="modalQueryError" role="alert" class="text-sm text-destructive">{{ modalQueryError }}</p>
 
                 <!-- Query result: Hero IP (no Copy / Map) + shared IpDetailPanel -->
                 <div v-if="modalQueryResult" class="rounded-lg border bg-card overflow-hidden">

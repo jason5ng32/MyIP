@@ -25,7 +25,7 @@
                     <Calculator class="size-4 shrink-0" />
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
 
             <!-- Example inputs: one per accepted syntax, tap to run. Collapsed by
                  default; the chevron turns from › to ⌄ via data-state. -->
