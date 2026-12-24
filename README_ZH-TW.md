@@ -151,36 +151,6 @@ docker run -d -p 18966:18966 \
 * 🌐 [TRANSLATING.md](TRANSLATING.md) —— 把 UI 帶到你的語言：一個語言包加上一行註冊表，而且 **部分翻譯也是歡迎的首次 PR**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) —— 環境架設、開發約定與 PR 流程（請將 PR 提交到 `dev` 分支）
 
-## 👩🏻‍💻 進階用法
-
-<details>
-<summary>同時查詢真實 IP 與代理 IP 的代理規則</summary>
-
-如果你在透過代理上網，可以考慮在你的代理設定裡加入下面的規則（請根據你使用的用戶端進行修改）。這樣設定後，就可以同時查詢真實 IP 和使用代理時的 IP：
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 贊助商與支持者
 
 MyIP 免費且開源，但它的運作離不開真實的伺服器、資料來源與各項服務。正是這些公司讓它得以持續運作，而且它們的產品都很出色。

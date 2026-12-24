@@ -151,36 +151,6 @@ Kontributet janë të mirëpritura! Mbajmë një grup të kuruar detyrash të p�
 * 🌐 [TRANSLATING.md](TRANSLATING.md) — sillni ndërfaqen në gjuhën tuaj: një paketë lokalizimi plus një rresht në regjistër, dhe **një përkthim i pjesshëm është një PR i parë i mirëpritur**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — konfigurimi, konventat dhe si rrjedhin PR-të (synoni degën `dev`)
 
-## 👩🏻‍💻 Përdorimi i avancuar
-
-<details>
-<summary>Rregulla proxy për të kontrolluar njëkohësisht IP-në tuaj të vërtetë dhe IP-në e proxy-t</summary>
-
-Nëse përdorni një proxy për t'u lidhur me internetin, mendoni të shtoni këtë rregull në konfigurimin e proxy-t tuaj (përshtateni sipas klientit tuaj). Ky konfigurim ju lejon të kontrolloni si IP-në tuaj të vërtetë, ashtu edhe IP-në kur përdorni proxy-n:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 Sponsorët dhe mbështetësit
 
 MyIP është falas dhe me kod të hapur, por funksionon mbi serverë, burime të dhënash dhe shërbime reale. Këto kompani ndihmojnë që të mbetet i tillë dhe të gjitha bëjnë produkte të mira.

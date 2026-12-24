@@ -151,36 +151,6 @@ docker run -d -p 18966:18966 \
 * 🌐 [TRANSLATING.md](TRANSLATING.md) — แปลหน้าเว็บเป็นภาษาของคุณ ใช้ไฟล์ภาษาหนึ่งชุดกับการลงทะเบียนหนึ่งบรรทัด และ**แปลแค่บางส่วนก็ส่งเป็น PR แรกได้**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — การเตรียมเครื่อง ข้อตกลงต่าง ๆ และขั้นตอนของ PR (ส่งเข้า branch `dev`)
 
-## 👩🏻‍💻 การใช้งานขั้นสูง
-
-<details>
-<summary>กฎพร็อกซีสำหรับดู IP จริงกับ IP ของพร็อกซีพร้อมกัน</summary>
-
-ถ้าคุณใช้พร็อกซีในการเข้าอินเทอร์เน็ต ลองเพิ่มกฎนี้ในการตั้งค่าพร็อกซี (ปรับตามโปรแกรมที่คุณใช้) จะช่วยให้ดูได้ทั้ง IP จริงและ IP ตอนใช้พร็อกซี:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 ผู้สนับสนุน
 
 MyIP ใช้งานฟรีและเป็นโอเพนซอร์ส แต่ทำงานอยู่บนเซิร์ฟเวอร์ แหล่งข้อมูล และบริการจริง บริษัทเหล่านี้ช่วยให้ MyIP เป็นแบบนี้ต่อไปได้ และทุกบริษัทล้วนทำผลิตภัณฑ์ที่ดี

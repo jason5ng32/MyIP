@@ -151,36 +151,6 @@ docker run -d -p 18966:18966 \
 * 🌐 [TRANSLATING.md](TRANSLATING.md) — اجعل الواجهة بلغتك: حزمة ترجمة وسطر واحد في السجل، و**الترجمة الجزئية طلب دمج أول مرحَّب به**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — الإعداد والأعراف وكيف تسير طلبات الدمج (استهدف الفرع `dev`)
 
-## 👩🏻‍💻 الاستخدام المتقدم
-
-<details>
-<summary>قواعد الوكيل للتحقق من عنوان IP الحقيقي وعنوان IP الوكيل في وقت واحد</summary>
-
-إذا كنت تستخدم وكيلًا للوصول إلى الإنترنت، ففكّر في إضافة هذه القاعدة إلى إعدادات الوكيل لديك (وعدّلها بحسب العميل الذي تستخدمه). يتيح لك هذا الإعداد فحص عنوان IP الحقيقي وعنوان IP عند استخدام الوكيل:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 الرعاة والداعمون
 
 MyIP مجاني ومفتوح المصدر، لكنه يعمل على خوادم ومصادر بيانات وخدمات حقيقية. وهذه الشركات تساعد على إبقائه كذلك، وكلها تقدّم منتجات جيدة.

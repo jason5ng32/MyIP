@@ -151,36 +151,6 @@ docker run -d -p 18966:18966 \
 * 🌐 [TRANSLATING.md](TRANSLATING.md): UI আপনার ভাষায় আনুন: একটা লোকেল প্যাক আর রেজিস্ট্রিতে এক লাইন, আর **আংশিক অনুবাদও প্রথম PR হিসেবে স্বাগত**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md): সেটআপ, নিয়মকানুন আর PR কীভাবে এগোয় (`dev` ব্রাঞ্চে PR দিন)
 
-## 👩🏻‍💻 অ্যাডভান্সড ব্যবহার
-
-<details>
-<summary>একসাথে আপনার আসল IP আর প্রক্সি IP চেক করার জন্য প্রক্সি রুল</summary>
-
-ইন্টারনেট চালাতে প্রক্সি ব্যবহার করলে, আপনার প্রক্সি কনফিগারেশনে এই রুলটা যোগ করে নিতে পারেন (নিজের ক্লায়েন্ট অনুযায়ী বদলে নিন)। এতে আপনার আসল IP আর প্রক্সি চালু থাকা অবস্থার IP, দুটোই চেক করতে পারবেন:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 স্পনসর ও সাপোর্টার
 
 MyIP ফ্রি আর ওপেন সোর্স, কিন্তু এটা চলে আসল সার্ভার, ডেটা সোর্স আর সার্ভিসের ওপর। এই কোম্পানিগুলো এটাকে এভাবেই রাখতে সাহায্য করে, আর এদের সবার প্রোডাক্টই ভালো।

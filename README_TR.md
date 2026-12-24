@@ -151,36 +151,6 @@ Katkılar memnuniyetle karşılanır! Başlangıç dostu görevlerden oluşan ö
 * 🌐 [TRANSLATING.md](TRANSLATING.md): arayüzü kendi dilinize getirin; bir dil paketi ve bir kayıt satırı yeterli, **kısmi çeviri de memnuniyetle karşılanan bir ilk PR'dır**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md): kurulum, kurallar ve PR'ların nasıl ilerlediği (`dev` dalını hedefleyin)
 
-## 👩🏻‍💻 Gelişmiş Kullanım
-
-<details>
-<summary>Gerçek IP'nizi ve proxy IP'nizi aynı anda kontrol etmek için proxy kuralları</summary>
-
-İnternete proxy ile bağlanıyorsanız, proxy yapılandırmanıza şu kuralı eklemeyi düşünün (istemcinize göre değiştirin). Bu düzenleme, hem gerçek IP'nizi hem de proxy kullanırkenki IP'nizi kontrol etmenizi sağlar:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 Sponsorlar ve Destekçiler
 
 MyIP ücretsiz ve açık kaynaklıdır, ancak gerçek sunucular, veri kaynakları ve hizmetler üzerinde çalışır. Bu şirketler onun böyle kalmasına yardımcı oluyor ve hepsi iyi ürünler geliştiriyor.

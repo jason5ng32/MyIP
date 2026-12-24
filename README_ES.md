@@ -151,36 +151,6 @@ Las guías completas están en el Centro de Documentación de MyIP: **[docs.ipch
 * 🌐 [TRANSLATING.md](TRANSLATING.md) — lleva la interfaz a tu idioma: un paquete de idioma y una línea en el registro, y **una traducción parcial es una primera PR bienvenida**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — configuración, convenciones y cómo fluyen las PR (dirigidas a la rama `dev`)
 
-## 👩🏻‍💻 Uso avanzado
-
-<details>
-<summary>Reglas de proxy para comprobar tu IP real y la IP de tu proxy al mismo tiempo</summary>
-
-Si usas un proxy para acceder a internet, plantéate añadir esta regla a la configuración de tu proxy (modifícala según tu cliente). Esta configuración te permite comprobar tanto tu IP real como la IP que tienes cuando usas el proxy:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
-
 ## 💖 Patrocinadores y colaboradores
 
 MyIP es gratuito y de código abierto, pero funciona sobre servidores, fuentes de datos y servicios reales. Estas empresas ayudan a que siga siendo así, y todas hacen buenos productos.
