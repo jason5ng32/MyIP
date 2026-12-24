@@ -8,36 +8,43 @@ import {
     collectContributors, renderAvatars, replaceBlock, END_MARKER, START_MARKER,
 } from '../scripts/readme-contributors.js';
 
-const pull = (number, login, id, merged_at, type = 'User') => ({ number, merged_at, user: { login, id, type } });
+const user = (login, id, type = 'User') => ({
+    login, id, type, html_url: `https://github.com/${login}`, avatar_url: `https://avatars.githubusercontent.com/u/${id}?v=4`,
+});
+const pull = (number, login, id, merged_at, type) => ({ number, merged_at, user: user(login, id, type) });
+const logins = (pulls, committers = []) => collectContributors(pulls, committers).map((u) => u.login);
+const AI = ['claude', 'codex', 'google-antigravity', 'cursoragent'];
+const AT = '2026-01-01T00:00:00Z';
 
 describe('collectContributors', () => {
     it('lists each person once, by first merge', () => {
-        const people = collectContributors([
+        assert.deepEqual(logins([
             pull(3, 'late', 30, '2026-03-01T00:00:00Z'),
             pull(1, 'early', 10, '2026-02-01T00:00:00Z'),
             pull(4, 'early', 10, '2026-04-01T00:00:00Z'),
             pull(2, 'first', 20, '2026-01-01T00:00:00Z'),
-        ]);
-        assert.deepEqual(people.map((p) => p.login), ['first', 'early', 'late']);
+        ]), ['first', 'early', 'late', ...AI]);
     });
 
-    it('leaves out unmerged pulls, bots, the owner, AI and deleted accounts', () => {
-        const at = '2026-01-01T00:00:00Z';
-        assert.deepEqual(collectContributors([
-            pull(1, 'closed', 1, null),
-            pull(2, 'sentry[bot]', 2, at, 'Bot'),
-            pull(3, 'jason5ng32', 3, at),
-            pull(4, 'Claude', 4, at),
-            { number: 5, merged_at: at, user: null },
-        ]), []);
+    it('puts the owner first, and AI accounts and bots last, each once', () => {
+        const committers = [user('jason5ng32', 1), user('claude', 81847), user('person', 3), user('sentry[bot]', 4, 'Bot')];
+        assert.deepEqual(logins([
+            pull(1, 'sentry[bot]', 4, '2025-01-01T00:00:00Z', 'Bot'),
+            pull(2, 'person', 3, AT),
+            pull(3, 'jason5ng32', 1, AT),
+        ], committers), ['jason5ng32', 'person', ...AI, 'sentry[bot]']);
+    });
+
+    it('leaves out unmerged pulls and deleted accounts', () => {
+        assert.deepEqual(logins([pull(1, 'closed', 1, null), { number: 2, merged_at: AT, user: null }]), AI);
     });
 });
 
 describe('README block', () => {
     it('links the profile and loads the avatar by id', () => {
-        const html = renderAvatars([{ id: 42, login: 'octo-cat' }]);
+        const html = renderAvatars([user('octo-cat', 42)]);
         assert.match(html, /href="https:\/\/github\.com\/octo-cat"/);
-        assert.match(html, /avatars\.githubusercontent\.com\/u\/42\?s=96/);
+        assert.match(html, /src="https:\/\/avatars\.githubusercontent\.com\/u\/42\?s=96"/);
         assert.match(html, /alt="octo-cat"/);
     });
 
