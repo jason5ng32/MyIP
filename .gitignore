@@ -55,6 +55,7 @@ scripts/*
 !scripts/i18n-scaffold.js
 !scripts/check-dns-resolvers.js
 !scripts/deploy.js
+!scripts/readme-contributors.js
 
 # Section banners — deploy-time data (ads and campaign promos stay out of git)
 frontend/data/banners/*

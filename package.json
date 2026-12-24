@@ -22,6 +22,7 @@
     "purge-index": "node --env-file-if-exists=.env scripts/purge-index-cache.js",
     "dns-check": "node scripts/check-dns-resolvers.js",
     "fetch-favicons": "node scripts/fetch-favicons.js",
+    "readme-contributors": "node --use-env-proxy scripts/readme-contributors.js",
     "i18n-status": "node scripts/i18n-status.js",
     "i18n-new": "node scripts/i18n-scaffold.js new",
     "i18n-sync": "node scripts/i18n-scaffold.js sync"
