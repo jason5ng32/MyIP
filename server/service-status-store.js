@@ -16,11 +16,16 @@ import { STATUS_PROVIDERS } from './service-status-providers.js';
 import { assembleProvider, overviewEntry } from './service-status-transform.js';
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+// Scheduled rounds start one provider per step, which keeps their DNS queries
+// under the per-second limits some resolvers apply.
+const PROVIDER_SPACING_MS = 500;
 
 // Latest snapshot served to clients. `updatedAt` stays null until the first
 // successful-or-degraded refresh lands.
 let snapshot = { updatedAt: null, providers: [] };
 let schedulerStarted = false;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Fetch + parse one JSON endpoint; throws on non-2xx so the caller can degrade.
 async function fetchJson(url) {
@@ -73,11 +78,15 @@ async function refreshProvider(provider, previous) {
     return entry;
 }
 
-// Refresh every provider in parallel and publish a new snapshot.
-export async function refreshServiceStatus() {
+// Refresh every provider and publish a new snapshot once all have settled.
+// `spacingMs` staggers the providers' starts; 0 starts them all at once.
+export async function refreshServiceStatus({ spacingMs = 0 } = {}) {
     const prevById = new Map(snapshot.providers.map((p) => [p.id, p]));
     const providers = await Promise.all(
-        STATUS_PROVIDERS.map((p) => refreshProvider(p, prevById.get(p.id))),
+        STATUS_PROVIDERS.map(async (p, index) => {
+            if (spacingMs) await sleep(index * spacingMs);
+            return refreshProvider(p, prevById.get(p.id));
+        }),
     );
     snapshot = { updatedAt: new Date().toISOString(), providers };
     return snapshot;
@@ -103,8 +112,8 @@ export function getProviderDetail(id) {
 // Whether a refresh has completed — false until the boot fill lands.
 export const isServiceStatusPrimed = () => snapshot.updatedAt !== null;
 
-// Populate the cache once at boot. Non-fatal: a failure leaves an empty
-// snapshot that the next scheduled tick will fill.
+// Populate the cache once at boot, starting every provider at once. Non-fatal:
+// a failure leaves an empty snapshot that the next scheduled tick will fill.
 export async function bootstrapServiceStatus() {
     try {
         await refreshServiceStatus();
@@ -122,7 +131,8 @@ export function startServiceStatusPolling() {
     // withCronMonitor reports ok/error check-ins to Sentry Crons (no-op
     // without a backend DSN) so a dead poller surfaces as a missed check-in.
     const tick = () => {
-        withCronMonitor('service-status-refresh', refreshServiceStatus, {
+        const refresh = () => refreshServiceStatus({ spacingMs: PROVIDER_SPACING_MS });
+        withCronMonitor('service-status-refresh', refresh, {
             schedule: { type: 'interval', value: REFRESH_INTERVAL_MS / (60 * 1000), unit: 'minute' },
             checkinMargin: 5,
             maxRuntime: 5,
