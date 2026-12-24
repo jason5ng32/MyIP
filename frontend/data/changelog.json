@@ -2662,6 +2662,17 @@
         }
       },
       {
+        "type": "improve",
+        "change": {
+          "en": "Improved accessibility",
+          "zh": "提升无障碍使用的体验",
+          "zh-TW": "提升無障礙使用的體驗",
+          "fr": "Accessibilité améliorée",
+          "ru": "Улучшена доступность интерфейса",
+          "pt-BR": "Acessibilidade aprimorada"
+        }
+      },
+      {
         "type": "fix",
         "change": {
           "en": "Fixed some issues",
