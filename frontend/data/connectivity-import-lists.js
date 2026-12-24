@@ -363,6 +363,28 @@ export const IMPORT_LISTS = [
         ],
     },
     {
+        id: 'bangladesh',
+        emoji: '🇧🇩',
+        members: [
+            { id: 'prothomalo', name: 'Prothom Alo', url: 'https://www.prothomalo.com/favicon.ico' },
+            { id: 'bdnews24', name: 'bdnews24', url: 'https://bdnews24.com/favicon.ico' },
+            { id: 'somoynews', name: 'Somoy News', url: 'https://somoynews.com.bd/favicon.ico' },
+            { id: 'bkash', name: 'bKash', url: 'https://bkash.com/favicon.ico' },
+            { id: 'nagad', name: 'Nagad', url: 'https://nagad.com.bd/favicon.png' },
+            { id: 'brac-bank', name: 'BRAC Bank', url: 'https://www.bracbank.com/favicon.ico' },
+            { id: 'daraz-bd', name: 'Daraz', url: 'https://www.daraz.com.bd/robots.txt' },
+            { id: 'chaldal', name: 'Chaldal', url: 'https://chaldal.com/favicon.ico' },
+            { id: 'grameenphone', name: 'Grameenphone', url: 'https://www.grameenphone.com/favicon.ico' },
+            { id: 'robi', name: 'Robi', url: 'https://www.robi.com.bd/favicon.ico' },
+            { id: 'banglalink', name: 'Banglalink', url: 'https://www.banglalink.net/favicon.ico' },
+            { id: 'ekpay', name: 'ekPay', url: 'https://ekpay.gov.bd/robots.txt' },
+            { id: 'bd-railway', name: 'Bangladesh Railway', url: 'https://eticket.railway.gov.bd/favicon.ico' },
+            { id: 'bdjobs', name: 'Bdjobs', url: 'https://www.bdjobs.com/favicon.ico' },
+            { id: 'google-bd', name: 'Google Bangladesh', url: 'https://www.google.com.bd/favicon.ico' },
+            { id: 'toffee', name: 'Toffee', url: 'https://toffeelive.com/favicon.ico' },
+        ],
+    },
+    {
         id: 'ai',
         emoji: '🤖',
         members: [
