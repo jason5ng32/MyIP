@@ -21,7 +21,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <Select v-if="!manualMode" v-model="selectedIP" :disabled="isRunning">
-                    <SelectTrigger id="blocklistIP" aria-label="Select IP to check" data-page-focus class="flex-1 min-w-0">
+                    <SelectTrigger id="blocklistIP" :aria-label="t('ipblocklist.SelectIP')" data-page-focus class="flex-1 min-w-0">
                         <SelectValue :placeholder="t('ipblocklist.SelectIP')" class="truncate font-mono" />
                     </SelectTrigger>
                     <SelectContent>
@@ -40,7 +40,7 @@
                     autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
                     @keyup.enter="runCheck" />
                 <Button variant="action" class="cursor-pointer" :disabled="!canRun" @click="runCheck"
-                    aria-label="Run blocklist check">
+                    :aria-label="t('ipblocklist.Run')">
                     <Spinner v-if="isRunning" />
                     <Play v-else class="size-4 shrink-0" />
                 </Button>

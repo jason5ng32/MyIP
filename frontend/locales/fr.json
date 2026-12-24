@@ -4,6 +4,7 @@
     "SignInWithGoogle": "Connexion avec Google",
     "SignInWithGithub": "Connexion avec GitHub",
     "SignOut": "Déconnexion",
+    "Menu": "Menu utilisateur",
     "SignInToView": "Connectez-vous pour voir",
     "SignInToUse": "Connectez-vous pour utiliser",
     "InvalidUserToken": "Token utilisateur non valide",
@@ -202,6 +203,7 @@
   "nav": {
     "id": "nav",
     "Navigation": "Navigation",
+    "Breadcrumb": "Fil d'Ariane",
     "Home": "Accueil",
     "IPInfo": "Infos IP",
     "Connectivity": "Connectivité",
@@ -1045,6 +1047,7 @@
   },
   "ipblocklist": {
     "Title": "Vérification des listes noires IP",
+    "Run": "Vérifier les listes noires",
     "Note": "Vérifie une IP auprès d’environ 80 listes noires publiques, réparties en deux groupes. Les listes noires en temps réel (DNSBL) sont interrogées en direct par les serveurs de messagerie, les forums et les services en ligne pour décider d’accepter ou non une connexion ou un message ; les listes de renseignement sur les menaces sont des flux publics d’adresses abusives, de proxys ouverts, de serveurs VPN et de sorties Tor, chargés par les pare-feu et les services de sécurité. Figurer sur ces listes explique souvent des e-mails refusés, des inscriptions bloquées ou des CAPTCHA à répétition.",
     "Note2": "Chaque inscription relève de l’un de trois types. Abus signifie qu’une liste a enregistré du spam, des attaques ou un appareil compromis à cette adresse. Anonymat signifie que l’adresse est connue comme proxy, VPN, relais ou sortie Tor, ce qui est normal si vous en utilisez un et ne constitue pas un mauvais antécédent en soi. Les indications visent le réseau plus large, comme une plage dynamique ou un fournisseur entier, plutôt que cette adresse. Les adresses partagées, cloud et VPN apparaissent souvent quelque part : voyez une inscription comme un signal plutôt qu’un verdict ; lorsqu’une liste propose une page de retrait, le lien figure à côté de l’inscription.",
     "SelectIPLabel": "Choisissez une IP à vérifier",
@@ -1972,6 +1975,7 @@
     "Snapshots": "Voir l'historique des instantanés",
     "ShareReport": "Créer un rapport de diagnostic",
     "QueryIP": "Interroger l'adresse IP",
+    "MoreActions": "Plus d'actions",
     "GithubLink": "Voir le code source sur GitHub"
   },
   "report": {
@@ -2047,6 +2051,7 @@
   },
   "ipInfos": {
     "Title": "Infos IP",
+    "LocationMap": "Carte de localisation",
     "Notes": "Le programme vérifie d'abord votre adresse IP à partir de plusieurs sondes différentes (y compris IPv4 et IPv6), puis interroge les données géographiques correspondantes auprès de la source de données de localisation IP que vous avez sélectionnée. Si vous n'avez qu'une seule pile IP active, les sources de données non disponibles seront affichées comme vides.",
     "Source": "Sonde IP",
     "Country": "Région",

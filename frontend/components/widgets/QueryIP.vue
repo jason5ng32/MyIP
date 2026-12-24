@@ -1,7 +1,7 @@
 <template>
     <!-- Floating query button (bottom right fixed) -->
     <JnTooltip :text="t('Tooltips.QueryIP')" side="left">
-        <Button size="icon" variant="action" type="button" aria-label="IP Check"
+        <Button size="icon" variant="action" type="button" :aria-label="t('Tooltips.QueryIP')"
             class="rounded-full shadow-lg cursor-pointer" @click="openQueryIP">
             <Search class="size-4" />
         </Button>

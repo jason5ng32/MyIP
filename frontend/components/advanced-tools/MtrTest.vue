@@ -23,7 +23,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <Select v-if="!manualMode" v-model="selectedIP" :disabled="mtrCheckStatus === 'running'">
-                    <SelectTrigger id="mtrIP" aria-label="Select IP to MTR" data-page-focus class="flex-1 min-w-0">
+                    <SelectTrigger id="mtrIP" :aria-label="t('mtrtest.SelectIP')" data-page-focus class="flex-1 min-w-0">
                         <SelectValue :placeholder="t('mtrtest.SelectIP')" class="truncate font-mono" />
                     </SelectTrigger>
                     <SelectContent>

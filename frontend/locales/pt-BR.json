@@ -4,6 +4,7 @@
     "SignInWithGoogle": "Entrar com Google",
     "SignInWithGithub": "Entrar com GitHub",
     "SignOut": "Sair",
+    "Menu": "Menu do usuário",
     "SignInToView": "Entrar para visualizar",
     "SignInToUse": "Faça login para usar",
     "InvalidUserToken": "Token de usuário inválido",
@@ -202,6 +203,7 @@
   "nav": {
     "id": "nav",
     "Navigation": "Navegação",
+    "Breadcrumb": "Trilha de navegação",
     "Home": "Início",
     "IPInfo": "Dados de IP",
     "Connectivity": "Conectividade",
@@ -1045,6 +1047,7 @@
   },
   "ipblocklist": {
     "Title": "Verificação de listas negras de IP",
+    "Run": "Verificar listas negras",
     "Note": "Verifica um IP em cerca de 80 listas negras públicas, divididas em dois grupos. As listas negras em tempo real (DNSBLs) são consultadas ao vivo por servidores de e-mail, fóruns e serviços online para decidir se aceitam uma conexão ou mensagem; as listas de inteligência de ameaças são feeds públicos de endereços abusivos, proxies abertos, servidores VPN e saídas Tor, carregados por firewalls e serviços de segurança. Estar nessas listas costuma explicar e-mails recusados, cadastros bloqueados ou CAPTCHAs sem fim.",
     "Note2": "Cada ocorrência se encaixa em um de três tipos. Abuso significa que uma lista registrou spam, ataques ou um dispositivo comprometido neste endereço. Anonimato significa que o endereço é conhecido como proxy, VPN, relay ou saída Tor, o que é esperado se você usa um e não é, por si só, um registro ruim. Avisos apontam para a rede mais ampla, como uma faixa dinâmica ou uma operadora inteira, e não para este endereço. Endereços compartilhados, de nuvem e de VPN costumam aparecer em alguma lista, então trate uma ocorrência como um sinal, não como um veredito; quando a lista oferece uma página de remoção, o link aparece ao lado da ocorrência.",
     "SelectIPLabel": "Escolha um IP para verificar",
@@ -1972,6 +1975,7 @@
     "Snapshots": "Ver histórico de instantâneos",
     "ShareReport": "Criar relatório diagnóstico",
     "QueryIP": "Consultar IP",
+    "MoreActions": "Mais ações",
     "GithubLink": "Ver código-fonte no GitHub"
   },
   "report": {
@@ -2047,6 +2051,7 @@
   },
   "ipInfos": {
     "Title": "Informações de IP",
+    "LocationMap": "Mapa de localização",
     "Notes": "O programa verificará primeiro seu IP em várias sondas diferentes (incluindo IPv4 e IPv6) e depois consultará os dados geográficos correspondentes na fonte de dados de IP selecionada. Se houver apenas 1 pilha de IP, a fonte sem dados será exibida como vazia.",
     "Source": "Sonda de IP",
     "Country": "Região",

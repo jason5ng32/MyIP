@@ -14,7 +14,7 @@
                     class="flex items-center gap-2 px-3 border border-input border-r-0 bg-background rounded-l-md text-sm cursor-pointer select-none"
                     :class="{ 'opacity-50 cursor-not-allowed': !store.user }">
                     <input type="checkbox" id="collectingDatas" name="collectingDatas"
-                        class="size-4 cursor-pointer accent-action" aria-label="Checkbox for Collecting datas"
+                        class="size-4 cursor-pointer accent-action"
                         v-model="isAgreed" :disabled="!store.user" data-page-focus />
                     <span>{{ t('invisibilitytest.agreement') }}</span>
                 </label>

@@ -4,6 +4,7 @@
     "SignInWithGoogle": "Sign In with Google",
     "SignInWithGithub": "Sign In with GitHub",
     "SignOut": "Sign Out",
+    "Menu": "User menu",
     "SignInToView": "Sign In to View",
     "SignInToUse": "Please sign in to use",
     "InvalidUserToken": "Invalid User Token",
@@ -202,6 +203,7 @@
   "nav": {
     "id": "nav",
     "Navigation": "Navigation",
+    "Breadcrumb": "Breadcrumb",
     "Home": "Home",
     "IPInfo": "IP Infos",
     "Connectivity": "Connectivity",
@@ -1045,6 +1047,7 @@
   },
   "ipblocklist": {
     "Title": "IP Blocklist Check",
+    "Run": "Check blocklists",
     "Note": "Checks an IP against about 80 public blocklists in two groups. Real-time blocklists (DNSBLs) are queried live by mail servers, forums and online services to decide whether to accept a connection or a message; threat intelligence lists are published feeds of abusive addresses, open proxies, VPN servers and Tor exits that firewalls and security services load. Being listed is often why emails get rejected, sign-ups get blocked or a site keeps asking for CAPTCHAs.",
     "Note2": "Each listing falls into one of three kinds. Abuse means a list has recorded spam, attacks or a compromised device at this address. Anonymity means the address is known as a proxy, VPN, relay or Tor exit, which is expected when you use one and isn't a bad record by itself. Advisory entries flag the wider network, such as a dynamic range or a whole provider, rather than this address. Shared, cloud and VPN addresses often turn up somewhere, so treat a listing as a signal rather than a verdict; where a list offers a removal page, it's linked next to the listing.",
     "SelectIPLabel": "Pick an IP to check",
@@ -1972,6 +1975,7 @@
     "Snapshots": "View Snapshot History",
     "ShareReport": "Create Diagnostic Report",
     "QueryIP": "Query IP Address",
+    "MoreActions": "More actions",
     "GithubLink": "View Source Code on GitHub"
   },
   "report": {
@@ -2047,6 +2051,7 @@
   },
   "ipInfos": {
     "Title": "IP Infos",
+    "LocationMap": "Location map",
     "Notes": "The program will first check your IP address from several different probes (including IPv4 and IPv6), and then query the corresponding geographical data from the IP lookup data source you selected. If there is only 1 IP stack, the source without data will be displayed as empty.",
     "Source": "IP Probe",
     "Country": "Region",

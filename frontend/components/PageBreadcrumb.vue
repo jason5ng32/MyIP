@@ -1,7 +1,7 @@
 <template>
   <!-- Breadcrumb above the <h1> of every page but Home: ← Home / … / current page.
        Markup and classes follow shadcn-vue's Breadcrumb (ui/ has no copy-in). -->
-  <nav aria-label="breadcrumb" class="mb-3">
+  <nav :aria-label="t('nav.Breadcrumb')" class="mb-3">
     <ol class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5">
       <!-- Home: back in history when Home is the previous entry, so it returns as left -->
       <li class="inline-flex items-center gap-1.5">

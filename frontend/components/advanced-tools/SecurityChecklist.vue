@@ -24,7 +24,7 @@
                         </h3>
                         <JnTooltip :text="t('securitychecklist.Reset')" side="left">
                             <Button size="icon" variant="outline" @click="resetAllslugs()"
-                                aria-label="Reset Security Checklist">
+                                :aria-label="t('securitychecklist.Reset')">
                                 <RotateCw />
                             </Button>
                         </JnTooltip>

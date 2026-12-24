@@ -36,7 +36,7 @@
               <Select :model-value="String(state.config.package.download.bytes)"
                 @update:model-value="(v) => v && store.updatePreference('speedtestDownloadBytes', Number(v))"
                 :disabled="isRunning || isPaused">
-                <SelectTrigger aria-label="Download size"
+                <SelectTrigger :aria-label="t('speedtest.Download')"
                   class="rounded-none border-l-0 shadow-none gap-1.5 flex-1 min-w-0 md:flex-none md:w-auto md:min-w-[100px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -52,7 +52,7 @@
               <Select :model-value="String(state.config.package.upload.bytes)"
                 @update:model-value="(v) => v && store.updatePreference('speedtestUploadBytes', Number(v))"
                 :disabled="isRunning || isPaused">
-                <SelectTrigger aria-label="Upload size"
+                <SelectTrigger :aria-label="t('speedtest.Upload')"
                   class="rounded-none border-l-0 shadow-none gap-1.5 flex-1 min-w-0 md:flex-none md:w-auto md:min-w-[100px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -64,7 +64,7 @@
               </Select>
               <JnTooltip :text="t('Tooltips.SpeedTestButton')" side="top">
                 <Button size="icon" variant="outline" class="rounded-l-none border-l-0 shadow-none cursor-pointer"
-                  @click="speedTestController" aria-label="Start/Pause Speed Test">
+                  @click="speedTestController" :aria-label="t('Tooltips.SpeedTestButton')">
                   <component :is="ctaIcon" />
                 </Button>
               </JnTooltip>

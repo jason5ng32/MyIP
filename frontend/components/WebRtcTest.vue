@@ -9,7 +9,7 @@
         </h2>
         <JnTooltip :text="t('Tooltips.RefreshWebRTC')" side="left">
           <Button size="icon" variant="outline" class="shrink-0 cursor-pointer" @click="checkAllWebRTC(true)"
-            aria-label="Refresh WebRTC Test">
+            :aria-label="t('Tooltips.RefreshWebRTC')">
             <component :is="isStarted ? RotateCw : Play" />
           </Button>
         </JnTooltip>

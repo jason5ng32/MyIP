@@ -7,7 +7,7 @@
             type="button"
             :variant="infoMaskLevel === 0 ? 'default' : 'success'"
             class="rounded-full shadow-lg cursor-pointer"
-            aria-label="Toggle Info Mask"
+            :aria-label="t('shortcutKeys.ToggleInfoMask')"
             @click="toggleInfoMask">
             <component :is="infoMaskLevel === 0 ? Eye : EyeOff" :size="16" />
         </Button>

@@ -14,7 +14,7 @@
        muted box instead of a broken image. -->
   <span>
     <img v-if="mapSrc" :src="mapSrc"
-      class="w-full rounded-md border bg-muted aspect-2/1 object-cover" alt="Map">
+      class="w-full rounded-md border bg-muted aspect-2/1 object-cover" :alt="t('ipInfos.LocationMap')">
     <span v-else class="block w-full rounded-md border bg-muted aspect-2/1" aria-hidden="true"></span>
   </span>
 </template>
