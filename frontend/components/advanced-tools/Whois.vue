@@ -167,7 +167,7 @@ const getWhoisResults = async (query) => {
 const getProviders = (data) => {
     if (type.value === 'domain') {
         for (const [key] of Object.entries(data)) {
-            if (key.match(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i)) {
+            if (isValidDomain(key)) {
                 if (data[key].__raw) providers.value.push(key);
             }
         }

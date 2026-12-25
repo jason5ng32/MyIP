@@ -2664,6 +2664,17 @@
       {
         "type": "improve",
         "change": {
+          "en": "Whois Search, DNS Resolution and Censorship Check support internationalized domain names",
+          "zh": "Whois 查询、DNS 解析和封锁测试支持国际化域名",
+          "zh-TW": "Whois 查詢、DNS 解析和封鎖測試支援國際化網域名稱",
+          "fr": "Recherche Whois, Résolution DNS et Test de censure prennent en charge les noms de domaine internationalisés",
+          "ru": "«Поиск Whois», «Разрешение DNS» и «Проверка цензуры» поддерживают интернационализированные доменные имена",
+          "pt-BR": "Pesquisa Whois, Resolução DNS e Verificação de censura aceitam nomes de domínio internacionalizados"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
           "en": "Speed Test no longer fails because of a single lost request",
           "zh": "网速测试不再因为单个请求失败而整体失败",
           "zh-TW": "網速測試不再因為單一請求失敗而整體失敗",
