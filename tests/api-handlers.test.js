@@ -13,6 +13,7 @@ import { Writable } from 'node:stream';
 import fs from 'node:fs';
 import { Resolver } from 'node:dns/promises';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import whoiser from 'whoiser';
 
 import configsHandler from '../api/configs.js';
 import googleMapHandler from '../api/google-map.js';
@@ -433,6 +434,30 @@ describe('get-whois handler', () => {
         assert.equal(res.statusCode, 400);
         assert.deepEqual(res.body, { error: 'Invalid IP or address' });
     });
+
+    // Internationalized names arrive in punycode, as `new URL().hostname` gives them.
+    for (const domain of ['xn--bcher-kva.de', 'xn--d1abbgf6aiiy.xn--p1ai', 'my--shop.com']) {
+        it(`looks up the domain ${domain}`, async (t) => {
+            const answer = { 'whois.example.net': { __raw: 'domain: found' } };
+            const lookup = t.mock.method(whoiser, 'domain', async () => answer);
+            const res = createResponse();
+            await getWhoisHandler(createRequest({ query: { q: domain } }), res);
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body, answer);
+            assert.deepEqual(lookup.mock.calls.map((call) => call.arguments[0]), [domain]);
+        });
+    }
+
+    for (const domain of ['-example.com', 'example-.com', 'example.xn--']) {
+        it(`rejects the malformed domain ${domain} before calling whoiser`, async (t) => {
+            const lookup = t.mock.method(whoiser, 'domain', async () => ({}));
+            const res = createResponse();
+            await getWhoisHandler(createRequest({ query: { q: domain } }), res);
+            assert.equal(res.statusCode, 400);
+            assert.deepEqual(res.body, { error: 'Invalid IP or address' });
+            assert.equal(lookup.mock.callCount(), 0);
+        });
+    }
 
     for (const ip of ['10.92.24.150', '192.168.1.1', '198.18.0.2', 'fd00::1', '::1']) {
         it(`rejects the non-public address ${ip} before any lookup`, async () => {

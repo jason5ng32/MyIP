@@ -170,7 +170,8 @@ resolver list behind `dns-resolver` (gated by
   reaches a geo source. `isUsablePublicIP` (`common/valid-ip.js`) is the one
   definition, shared with the front-end IP forms.
 - `requireValidDomain()` — `?domain=`, lowercased in place (one cache key); a
-  leading `_` is allowed below the TLD (RFC 8552 `_dmarc.…`).
+  leading `_` is allowed below the TLD (RFC 8552 `_dmarc.…`), and an
+  internationalized TLD passes in punycode (`xn--p1ai`).
 - `requireValidPrefix()` — `?prefix=` (CIDR); the frontend quantizes to the BGP
   DFZ floor (/24 v4, /48 v6) for edge-cache reuse.
 - `requireValidASN()` — `?asn=` in AS1…AS4294967295, rewritten as bare digits.
