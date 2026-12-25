@@ -41,7 +41,8 @@ const isValidIPv6 = (ip) => isValidIP(ip) && isIPv6(ip);
 
 // Validate if a string is a syntactically plausible domain name.
 // Matches the hostname pattern used by DnsResolver / Whois / CensorshipCheck:
-// labels of [a-z0-9-], at least one dot, and a TLD of 2+ letters. Any label
+// labels of [a-z0-9-], at least one dot, and a TLD of 2+ letters or an
+// internationalized one in punycode (`xn--p1ai`, i.e. .рф). Any label
 // but the TLD may also carry a leading underscore, which is how RFC 8552
 // names service records — `_dmarc.example.com`, `_xmpp-server._tcp.example.com`
 // — so a DNS lookup can reach them. This is intentionally a surface-level
@@ -49,7 +50,7 @@ const isValidIPv6 = (ip) => isValidIP(ip) && isIPv6(ip);
 // because every caller also routes through `new URL()` parsing first.
 function isValidDomain(domain) {
     if (typeof domain !== 'string') return false;
-    return /^_?[a-z0-9-]+(\._?[a-z0-9-]+)*\.[a-z]{2,}$/i.test(domain);
+    return /^_?[a-z0-9-]+(\._?[a-z0-9-]+)*\.(?:[a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/i.test(domain);
 }
 
 // IPv4 blocks outside publicly routable space: the RFC 1918 private ranges

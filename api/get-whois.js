@@ -7,8 +7,10 @@ import { isValidIP, isUsablePublicIP } from '../common/valid-ip.js';
 import { rdapDomain, rdapIp, rdapAutnum, isAutnumMissing } from '../server/rdap.js';
 import logger from '../server/logger.js';
 
+// Labels neither open nor close on a hyphen, but may hold a run of them:
+// internationalized names arrive in punycode (`xn--bcher-kva.de`), TLD included.
 function isValidDomain(domain) {
-    const domainPattern = /^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/i;
+    const domainPattern = /^([a-z0-9]+(-+[a-z0-9]+)*\.)+([a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/i;
     return domainPattern.test(domain);
 }
 
