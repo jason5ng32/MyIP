@@ -7,7 +7,8 @@ import { describe, it } from 'node:test';
 import { buildTopology, buildNeighbours } from '../api/asn-connectivity.js';
 
 // Build a rel API from plain objects; ASNs 101+ are the Tier 1 clique.
-const makeRel = ({ providers = {}, peers = {}, customers = {}, tier1s = [], customerCounts = {} }) => {
+// `aspas` (customer → declared providers) switches the ASPA data on.
+const makeRel = ({ providers = {}, peers = {}, customers = {}, tier1s = [], customerCounts = {}, aspas }) => {
     const t1 = new Set(tier1s);
     return {
         providersOf: (asn) => providers[asn] || [],
@@ -15,6 +16,7 @@ const makeRel = ({ providers = {}, peers = {}, customers = {}, tier1s = [], cust
         customersOf: (asn) => customers[asn] || [],
         isTier1: (asn) => t1.has(asn),
         customerCountOf: (asn) => customerCounts[asn] || 0,
+        ...(aspas && { declaredProvidersOf: (asn) => aspas[asn] ?? null }),
     };
 };
 
@@ -148,6 +150,28 @@ describe('buildTopology', () => {
     });
 });
 
+describe('buildTopology with ASPA declarations', () => {
+    it('draws the declared upstreams of a node CAIDA has none for, at any depth', () => {
+        const rel = makeRel({
+            providers: { 30: [101] },
+            aspas: { 10: [20], 20: [30] },
+            tier1s: [101],
+        });
+        assert.deepEqual(sortedEdges(buildTopology(10, rel)), [
+            '10->20:transit', '20->30:transit', '30->101:transit',
+        ]);
+    });
+
+    it('leaves out declared upstreams CAIDA doesn\'t show when it shows others', () => {
+        const rel = makeRel({
+            providers: { 10: [20], 20: [101], 30: [101] },
+            aspas: { 10: [20, 30] },
+            tier1s: [101],
+        });
+        assert.deepEqual(sortedEdges(buildTopology(10, rel)), ['10->20:transit', '20->101:transit']);
+    });
+});
+
 describe('buildNeighbours', () => {
     const names = { 20: 'Upstream One', 21: 'Upstream Two', 40: 'Peer Net' };
     const lookupName = (asn) => names[asn] || null;
@@ -199,6 +223,49 @@ describe('buildNeighbours', () => {
         assert.deepEqual(buildNeighbours(10, makeRel({}), lookupName), {
             counts: { providers: 0, peers: 0, customers: 0 },
             providers: [], peers: [], customers: [],
+        });
+    });
+
+    describe('aspa', () => {
+        const aspaOf = (fixture) => buildNeighbours(10, makeRel(fixture), lookupName).aspa;
+
+        it('is left out without ASPA data, null without a record', () => {
+            assert.equal('aspa' in buildNeighbours(10, makeRel({ providers: { 10: [20] } }), lookupName), false);
+            assert.equal(aspaOf({ providers: { 10: [20] }, aspas: {} }), null);
+        });
+
+        it('splits declared upstreams into observed and declared-only', () => {
+            const result = buildNeighbours(10, makeRel({
+                providers: { 10: [20, 21] }, customerCounts: { 23: 9 }, aspas: { 10: [20, 22, 23] },
+            }), lookupName);
+            assert.deepEqual(result.providers, [
+                { asn: 20, name: 'Upstream One', declared: true }, { asn: 21, name: 'Upstream Two' },
+            ]);
+            assert.deepEqual(result.aspa, {
+                count: 3, observed: 1,
+                only: [{ asn: 23, name: null }, { asn: 22, name: null }], onlyCount: 2,
+            });
+        });
+
+        it('a record naming no providers has count 0', () => {
+            assert.deepEqual(aspaOf({ aspas: { 10: [] } }), { count: 0, observed: 0, only: [], onlyCount: 0 });
+        });
+
+        it('stand-in upstreams are counted, and listed as declared but not observed', () => {
+            const result = buildNeighbours(10, makeRel({ aspas: { 10: [20] } }), lookupName);
+            assert.deepEqual(result.counts, { providers: 1, peers: 0, customers: 0 });
+            assert.deepEqual(result.providers, [{ asn: 20, name: 'Upstream One', declared: true }]);
+            assert.deepEqual(result.aspa, {
+                count: 1, observed: 0, only: [{ asn: 20, name: 'Upstream One' }], onlyCount: 1,
+            });
+        });
+
+        it('caps the declared-only list at 50 while its count stays complete', () => {
+            const { only, onlyCount } = aspaOf({
+                providers: { 10: [20] }, aspas: { 10: Array.from({ length: 60 }, (_, i) => 1000 + i) },
+            });
+            assert.equal(only.length, 50);
+            assert.equal(onlyCount, 60);
         });
     });
 });

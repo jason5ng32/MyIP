@@ -1,5 +1,5 @@
 // /api/asn-profile?asn=<n> — everything the ASN Profile page shows, in one
-// answer: Radar ASN summary + prefix list (server/cf-radar.js), CAIDA
+// answer: Radar ASN summary + prefix list (server/cf-radar.js), CAIDA + ASPA
 // topology and neighbours (./asn-connectivity.js), RDAP autnum
 // (server/rdap.js), ASRank (server/asrank.js), the local PeeringDB index
 // (server/datasets/peeringdb-db.js) and, when the IPCheck.ing API is configured,
@@ -14,6 +14,7 @@ import { requestAsnReputation } from '../server/asn-reputation.js';
 import { isPeeringdbLoaded, lookupPeeringdb } from '../server/datasets/peeringdb-db.js';
 import { isAsRelLoaded } from '../server/datasets/as-rel-db.js';
 import { isAsOrgLoaded } from '../server/datasets/as-org-db.js';
+import { isAspaReady } from '../server/datasets/aspa-db.js';
 import { isStillLoading } from '../server/offline-data.js';
 import {
     SOURCE_TIMEOUTS, buildSectionLoaders, composeAsnProfile, allSourcesFailed,
@@ -26,12 +27,14 @@ import { getAsnConnectivity } from './asn-connectivity.js';
 // cached for a week.
 
 // Connectivity needs the as-rel snapshot (without it every graph is empty);
-// as2org only names the nodes, RIPEstat covers a failed download, so it
-// counts only while still downloading. Exported for tests.
-export const connectivityReadiness = ({ relLoaded = isAsRelLoaded, orgLoaded = isAsOrgLoaded, fetch = getAsnConnectivity } = {}) =>
+// as2org only names the nodes (RIPEstat covers a failed download) and ASPA
+// only refines the upstreams, so they count only while still downloading.
+// Exported for tests.
+export const connectivityReadiness = ({ relLoaded = isAsRelLoaded, orgLoaded = isAsOrgLoaded, aspaReady = isAspaReady, fetch = getAsnConnectivity } = {}) =>
     (...args) => {
         if (!relLoaded()) throw new Error('CAIDA as-rel snapshot not loaded');
         if (isStillLoading(orgLoaded)) throw new Error('CAIDA as2org snapshot still loading');
+        if (isStillLoading(aspaReady)) throw new Error('ASPA snapshot still loading');
         return fetch(...args);
     };
 

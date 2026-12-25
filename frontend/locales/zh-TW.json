@@ -1748,12 +1748,20 @@
     },
     "connectivity": {
       "title": "互連",
-      "desc": "上游向此 AS 出售轉接，對等方與它直接交換流量，客戶向它購買轉接——數量來自 CAIDA 的 AS 關係資料，與下方拓撲圖採用同一套判定。客戶錐是經由其客戶可以到達的 AS 數量（CAIDA AS Rank）。拓撲圖只畫出通往 Tier 1 網路的主要路徑，因此上游數量可能多於圖中的節點。",
+      "desc": "上游向此 AS 出售轉接，對等方與它直接交換流量，客戶向它購買轉接——數量來自 CAIDA 的 AS 關係資料；CAIDA 沒有上游紀錄時，採用此 AS 自己的 ASPA 紀錄。下方拓撲圖採用同一套判定。客戶錐是經由其客戶可以到達的 AS 數量（CAIDA AS Rank）。拓撲圖只畫出通往 Tier 1 網路的主要路徑，因此上游數量可能多於圖中的節點。",
       "cone": "客戶錐（AS 數）",
       "providers": "上游",
       "peers": "對等",
       "customers": "客戶",
-      "none": "未觀察到"
+      "none": "未觀察到",
+      "aspa": {
+        "title": "已聲明的上游（ASPA）",
+        "declaredSummary": "此 AS 聲明了 {count} 個上游，其中 {observed} 個被觀察到。",
+        "noneSummary": "此 AS 聲明自己沒有上游。",
+        "unpublishedSummary": "此 AS 未發布 ASPA 紀錄。",
+        "only": "已聲明，但未觀察到",
+        "declared": "已在 ASPA 中聲明"
+      }
     },
     "peering": {
       "title": "對等與駐點",

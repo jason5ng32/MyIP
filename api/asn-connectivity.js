@@ -12,16 +12,18 @@
 // whole BFS is synchronous. We only hit RIPEstat for as-overview as a
 // rare fallback when as2org doesn't have an ASN's org name.
 //
+// Every node's upstreams come from upstreamsOf (server/as-relationships.js):
+// CAIDA, refined by the AS's own ASPA declaration.
+//
 // Alongside the graph, `neighbours` lists the origin's direct providers,
-// peers and customers from the same snapshot, counted by the walk's own
-// misinference rule (server/as-relationships.js) so the counts never show an
-// upstream the graph drops. List names come from as2org, gaps filled from the
-// graph's resolved names.
+// peers and customers, counted by the same rule so the counts never show an
+// upstream the graph drops; `neighbours.aspa` compares the upstreams the
+// origin declares with them. List names come from as2org, gaps filled from
+// the graph's resolved names.
 
 import { resolveAsnOrgName } from '../server/ripestat.js';
-import { providersOf, peersOf, customersOf, customerCountOf, isTier1 } from '../server/datasets/as-rel-db.js';
 import { lookupAsOrgName } from '../server/datasets/as-org-db.js';
-import { TIER1_PEERING_TRUSTED, TIER1_ADJACENCY_TRUSTED, countedRelationships } from '../server/as-relationships.js';
+import { asRelApi, upstreamsOf, countedRelationships } from '../server/as-relationships.js';
 import logger from '../server/logger.js';
 
 // How deep to recurse from the origin. 3 covers regional networks reaching
@@ -32,10 +34,6 @@ const MAX_DEPTH = 3;
 // customerCount as a proxy for "primary transit".
 const MAX_INTERMEDIATE_BRANCH = 3;
 
-// Past either bar (TIER1_PEERING_TRUSTED / TIER1_ADJACENCY_TRUSTED, defined
-// in server/as-relationships.js so the neighbour counts use the same ones), a
-// node's non-Tier-1 "providers" are treated as CAIDA misinference and dropped.
-
 // Two-tier org name resolver lives in server/ripestat.js. No onError hook
 // here — connectivity stays silent on as-overview fallback failures (a node
 // just keeps name=null); asn-history is the one that warns.
@@ -44,11 +42,8 @@ const resolveOrgName = (asn) => resolveAsnOrgName(asn);
 // Per-kind cap on the neighbour name lists; counts stay uncapped.
 const NEIGHBOUR_LIST_CAP = 50;
 
-// Default adjacency API for buildTopology / buildNeighbours; tests inject a
-// fixture instead.
-const asRelApi = { providersOf, peersOf, customersOf, isTier1, customerCountOf };
-
-// Pure synchronous topology walk — no org names, no I/O. Exported for tests.
+// Pure synchronous topology walk — no org names, no I/O. Exported for tests
+// (which inject `rel`).
 export const buildTopology = (origin, rel = asRelApi) => {
     const nodes = new Map();
     const edges = [];
@@ -75,7 +70,7 @@ export const buildTopology = (origin, rel = asRelApi) => {
         const nextLayer = [];
 
         for (const asn of currentLayer) {
-            const providers = rel.providersOf(asn);
+            const providers = upstreamsOf(asn, rel);
             const tier1Providers = providers.filter(p => rel.isTier1(p));
             const tier1Peers = rel.peersOf(asn).filter(p => rel.isTier1(p));
 
@@ -88,10 +83,6 @@ export const buildTopology = (origin, rel = asRelApi) => {
                 addEdge(asn, p, 'peering');
                 addNode(p, 'tier1');
             }
-
-            // Clique-adjacent node: non-Tier-1 providers are noise.
-            if (tier1Peers.length >= TIER1_PEERING_TRUSTED
-                || tier1Providers.length + tier1Peers.length >= TIER1_ADJACENCY_TRUSTED) continue;
 
             const intermediates = providers
                 .filter(p => !rel.isTier1(p))
@@ -152,23 +143,42 @@ function pruneLeafIntermediates(nodes, edges) {
     }
 }
 
-// Direct neighbours of `origin` as countedRelationships reads them (a
-// distrusted non-Tier-1 provider is not an upstream), each kind ranked by
-// customer count (bigger networks first, ASN as tie-break) and capped.
+// Direct neighbours of `origin` as countedRelationships reads them, each
+// kind ranked by customer count (bigger networks first, ASN as tie-break)
+// and capped. A provider the origin declares in ASPA carries `declared: true`.
+// `aspa` is left out when no ASPA data is loaded, null when the origin
+// published no record, else:
+//   count      upstreams it declares (0 = it declares having none)
+//   observed   how many of them CAIDA lists as upstreams
+//   only       the declared ones CAIDA doesn't list; onlyCount uncapped
 // Exported for tests.
 export const buildNeighbours = (origin, rel = asRelApi, lookupName = lookupAsOrgName) => {
     const { providers, peers, customers } = countedRelationships(origin, rel);
+    const declared = rel.declaredProvidersOf?.(origin);
 
     const toList = (asns) => [...asns]
         .sort((a, b) => rel.customerCountOf(b) - rel.customerCountOf(a) || a - b)
         .slice(0, NEIGHBOUR_LIST_CAP)
         .map((asn) => ({ asn, name: lookupName(asn) || null }));
 
-    return {
+    const neighbours = {
         counts: { providers: providers.length, peers: peers.length, customers: customers.length },
-        providers: toList(providers),
+        providers: toList(providers).map((item) => (declared?.includes(item.asn) ? { ...item, declared: true } : item)),
         peers: toList(peers),
         customers: toList(customers),
+    };
+    if (declared === undefined) return neighbours;
+    if (declared === null) return { ...neighbours, aspa: null };
+    const observed = new Set(rel.providersOf(origin));
+    const only = declared.filter((asn) => !observed.has(asn));
+    return {
+        ...neighbours,
+        aspa: {
+            count: declared.length,
+            observed: declared.length - only.length,
+            only: toList(only),
+            onlyCount: only.length,
+        },
     };
 };
 
@@ -176,9 +186,8 @@ export const buildNeighbours = (origin, rel = asRelApi, lookupName = lookupAsOrg
 // carries the same label in the graph and in the lists. Exported for tests.
 export const fillNeighbourNames = (neighbours, nodes) => {
     const names = new Map(nodes.filter((n) => n.name).map((n) => [n.asn, n.name]));
-    for (const kind of ['providers', 'peers', 'customers']) {
-        for (const item of neighbours[kind]) item.name = item.name || names.get(item.asn) || null;
-    }
+    const lists = [neighbours.providers, neighbours.peers, neighbours.customers, neighbours.aspa?.only || []];
+    for (const item of lists.flat()) item.name = item.name || names.get(item.asn) || null;
     return neighbours;
 };
 

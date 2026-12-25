@@ -1748,12 +1748,20 @@
     },
     "connectivity": {
       "title": "互联",
-      "desc": "上游向该 AS 出售转接，对等方与它直接交换流量，客户向它购买转接——数量来自 CAIDA 的 AS 关系数据，与下方拓扑图采用同一套判定。客户锥是经由其客户可以到达的 AS 数量（CAIDA AS Rank）。拓扑图只画出通往 Tier 1 网络的主要路径，因此上游数量可能多于图中的节点。",
+      "desc": "上游向该 AS 出售转接，对等方与它直接交换流量，客户向它购买转接——数量来自 CAIDA 的 AS 关系数据；CAIDA 没有上游记录时，采用该 AS 自己的 ASPA 记录。下方拓扑图采用同一套判定。客户锥是经由其客户可以到达的 AS 数量（CAIDA AS Rank）。拓扑图只画出通往 Tier 1 网络的主要路径，因此上游数量可能多于图中的节点。",
       "cone": "客户锥（AS 数）",
       "providers": "上游",
       "peers": "对等",
       "customers": "客户",
-      "none": "未观察到"
+      "none": "未观察到",
+      "aspa": {
+        "title": "已声明的上游（ASPA）",
+        "declaredSummary": "该 AS 声明了 {count} 个上游，其中 {observed} 个被观察到。",
+        "noneSummary": "该 AS 声明自己没有上游。",
+        "unpublishedSummary": "该 AS 未发布 ASPA 记录。",
+        "only": "已声明，但未观察到",
+        "declared": "已在 ASPA 中声明"
+      }
     },
     "peering": {
       "title": "对等与驻点",

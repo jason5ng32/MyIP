@@ -2653,6 +2653,17 @@
       {
         "type": "improve",
         "change": {
+          "en": "ASN Profile shows the upstreams a network declares itself (ASPA), and upstream graphs are more accurate",
+          "zh": "ASN 档案新增网络自己声明的上游（ASPA），上游拓扑图也更准确",
+          "zh-TW": "ASN 檔案新增網路自己聲明的上游（ASPA），上游拓撲圖也更準確",
+          "fr": "Profil ASN affiche les fournisseurs amont que le réseau déclare lui-même (ASPA), et les graphes amont sont plus précis",
+          "ru": "«Профиль ASN» показывает вышестоящие сети, заявленные самой сетью (ASPA), а графы вышестоящих путей стали точнее",
+          "pt-BR": "Perfil de ASN mostra os upstreams que a própria rede declara (ASPA), e os grafos de upstream estão mais precisos"
+        }
+      },
+      {
+        "type": "improve",
+        "change": {
           "en": "Speed Test no longer fails because of a single lost request",
           "zh": "网速测试不再因为单个请求失败而整体失败",
           "zh-TW": "網速測試不再因為單一請求失敗而整體失敗",

@@ -1,7 +1,8 @@
 // Tests for server/datasets/datasets.js — the dataset rows run through the engine
 // (server/datasets/dataset-updater.js): the MaxMind row (two editions published
 // together; the credential gate), the PeeringDB row (no decompression; a
-// distill step; the Cloudflare-key gate), a decompressing CAIDA row, the IEEE
+// distill step; the Cloudflare-key gate), the ASPA row (one request that
+// both names the version and carries the data), a decompressing CAIDA row, the IEEE
 // MAC registries row (five plain files published together), and the rows
 // reading the pre-engine updaters' state. Every row is re-pointed at a temp dir
 // and `fetch` is stubbed: no network, nothing written into the repo's
@@ -19,6 +20,7 @@ import * as tar from 'tar';
 import { datasets, findPeeringdbDump, joinedIdentifier, hasMaxMindCredentials } from '../server/datasets/datasets.js';
 import { updateDataset, isRowEnabled } from '../server/datasets/dataset-updater.js';
 import { PEERINGDB_FILE, readPeeringdbIndex, expandNet, isPeeringdbLoaded } from '../server/datasets/peeringdb-db.js';
+import { ASPA_FILE, readAspaIndex, isAspaLoaded } from '../server/datasets/aspa-db.js';
 import { isAsOrgLoaded } from '../server/datasets/as-org-db.js';
 import { isAsRelLoaded } from '../server/datasets/as-rel-db.js';
 import { isMaxMindReady } from '../server/datasets/maxmind-service.js';
@@ -89,6 +91,7 @@ describe('every row', () => {
         assert.equal(row('maxmind').isLoaded, isMaxMindReady);
         assert.equal(row('peeringdb').isLoaded, isPeeringdbLoaded);
         assert.equal(row('oui').isLoaded, isOuiLoaded);
+        assert.equal(row('aspa').isLoaded, isAspaLoaded);
     });
 });
 
@@ -190,6 +193,51 @@ describe('peeringdb row', () => {
             findRemote: (opts) => findPeeringdbDump({ ...opts, now: new Date('2026-10-20T00:00:00Z') }),
         });
         await assert.rejects(updateDataset(dataset), /peeringdb distill failed: truncated/);
+    });
+});
+
+describe('aspa row', () => {
+    const SNAPSHOT_URL = 'https://api.cloudflare.com/client/v4/radar/bgp/rpki/aspa/snapshot';
+    const snapshot = (size, dataTime = '2026-10-02T02:00:00Z') => JSON.stringify({
+        success: true,
+        result: {
+            aspaObjects: Array.from({ length: size }, (_, i) => ({ customerAsn: 4200000000 + i, providers: [64501, 64500] })),
+            meta: { dataTime },
+        },
+    });
+
+    it('is gated on the Cloudflare key', () => {
+        delete process.env.CLOUDFLARE_API_KEY;
+        delete process.env.CLOUDFLARE_API;
+        assert.equal(isRowEnabled(row('aspa')), false);
+        process.env.CLOUDFLARE_API_KEY = 'k';
+        assert.equal(isRowEnabled(row('aspa')), true);
+    });
+
+    it('publishes the distilled snapshot from a single request', async () => {
+        const requested = stubFetch({ [SNAPSHOT_URL]: [200, snapshot(3000)] });
+        const { dataset, reloads } = tempRow('aspa');
+        assert.deepEqual(await updateDataset(dataset), { updated: true, identifier: '2026-10-02T02:00:00Z' });
+        assert.deepEqual(requested, [SNAPSHOT_URL]);
+        assert.deepEqual(reloads, ['auto update']);
+        const aspas = readAspaIndex(path.join(dataset.dir, ASPA_FILE));
+        assert.equal(aspas.size, 3000);
+        assert.deepEqual(aspas.get(4200000000), [64500, 64501]);
+
+        // Same data time again → nothing published.
+        assert.deepEqual(await updateDataset(dataset), { updated: false, reason: 'not-modified' });
+    });
+
+    it('refuses a truncated snapshot, a malformed one and an upstream error', async () => {
+        const { dataset, reloads } = tempRow('aspa');
+        stubFetch({ [SNAPSHOT_URL]: [200, snapshot(2999)] });
+        await assert.rejects(updateDataset(dataset), /only 2999 networks/);
+        stubFetch({ [SNAPSHOT_URL]: [200, '{"success":true,"result":{}}'] });
+        await assert.rejects(updateDataset(dataset), /malformed ASPA snapshot/);
+        stubFetch({ [SNAPSHOT_URL]: [503, 'busy'] });
+        await assert.rejects(updateDataset(dataset), /responded 503/);
+        assert.deepEqual(fs.readdirSync(dataset.dir), []);
+        assert.deepEqual(reloads, []);
     });
 });
 

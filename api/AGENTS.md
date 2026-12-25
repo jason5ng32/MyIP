@@ -56,8 +56,12 @@ resolver list behind `dns-resolver` (gated by
   …sections }` (`ok` / `empty` / `error` / `disabled`; an upstream fault is
   `error`, never `empty`; `incomplete` = `ok` but partial); 502 if all fail.
 - **Relationship counts follow the graph:** `asn-connectivity` neighbour
-  lists come from local CAIDA (`server/as-relationships.js`), dropping the
-  providers the graph walk distrusts. The Radar `asn` view (ASN Info) carries
+  lists and the graph walk take upstreams from one rule, `upstreamsOf`
+  (`server/as-relationships.js`): local CAIDA, minus the non-Tier-1 providers
+  it distrusts unless the AS declares them in ASPA; an AS without any CAIDA
+  provider (Tier 1s aside) gets its declared ones. Nothing else from ASPA
+  enters the graph. `neighbours.aspa` compares declared with CAIDA's upstreams
+  (absent = no ASPA data loaded, null = no record). The Radar `asn` view (ASN Info) carries
   no prefix or relationship counts — the ASN Profile has both.
 - **`/api/bulk-lookup`** (POST, ≤ 200 IPs, own 16 KB body limit) takes only a
   clean list of distinct public IPs — the page extracts, dedupes and splits a
@@ -67,7 +71,7 @@ resolver list behind `dns-resolver` (gated by
   `BULK_LOOKUP_SOURCE`, never a metered upstream.
 - **`/api/whois` `?q=`:** IPs (RDAP, whoiser fallback), domains (whoiser, RDAP
   fallback), `AS<n>` (RDAP autnum); all carry a `__raw` block.
-- **Offline datasets** (MaxMind, CAIDA, PeeringDB, IEEE MAC registries) are rows in
+- **Offline datasets** (MaxMind, CAIDA, PeeringDB, ASPA, IEEE MAC registries) are rows in
   `server/datasets/datasets.js`, run by one engine,
   `server/datasets/dataset-updater.js` (lock, atomic state, publish, boot download,
   daily schedule). A row holds only its own logic — find the newest remote
@@ -81,7 +85,9 @@ resolver list behind `dns-resolver` (gated by
   reloaded by the engine's watcher. MaxMind only with its credentials (City + ASN publish together);
   PeeringDB only with a Cloudflare key; its 116 MB dump is
   stream-distilled (never parsed whole) to a ~6 MB per-ASN index without
-  contact data (`server/datasets/peeringdb-distill.js`). The IEEE row (MAC Lookup)
+  contact data (`server/datasets/peeringdb-distill.js`). ASPA
+  (`server/datasets/aspa-db.js`), also only with that key, is Radar's full
+  snapshot: one request per check, distilled to customer → providers. The IEEE row (MAC Lookup)
   needs no key: five registry CSVs published as downloaded, answered by the
   longest covering assignment (`server/datasets/oui-db.js`).
 
@@ -225,7 +231,8 @@ boot waits on downloads. During that window `requireOfflineData([...probes])`
 (`server/offline-data.js`) answers 503 on a route whose data is still missing
 — never edge-cached — and is a no-op after boot, when a missing dataset means
 a failed download served degraded. A route reading local data declares its
-probes (`isMaxMindReady`, `isAsRelLoaded`, …) in `backend-server.js`. Answers
+probes (`isMaxMindReady`, `isAsRelLoaded`, …) in `backend-server.js`; `isAspaReady` also passes where
+no Cloudflare key is set. Answers
 assembled from parts don't gate: an ASN Profile section whose data is still
 loading (`isStillLoading`) answers `error`, leaving the others to answer.
 The Radar outage poll stays out of that window (it would stretch the ASN

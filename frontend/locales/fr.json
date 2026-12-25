@@ -1748,12 +1748,20 @@
     },
     "connectivity": {
       "title": "Interconnexion",
-      "desc": "Les fournisseurs amont vendent du transit à cet AS, les pairs échangent du trafic directement avec lui, les clients lui achètent du transit — comptés à partir des données de relations du CAIDA, la même lecture que le graphe ci-dessous. Le cône client est le nombre d'AS joignables via ses clients (CAIDA AS Rank). Le graphe ne trace que les principaux chemins vers les réseaux Tier 1 : le nombre d'amont peut donc dépasser les nœuds dessinés.",
+      "desc": "Les fournisseurs amont vendent du transit à cet AS, les pairs échangent du trafic directement avec lui, les clients lui achètent du transit — comptés à partir des données de relations du CAIDA ou, si le CAIDA ne recense aucun amont, de l'enregistrement ASPA de l'AS ; le graphe ci-dessous suit la même lecture. Le cône client est le nombre d'AS joignables via ses clients (CAIDA AS Rank). Le graphe ne trace que les principaux chemins vers les réseaux Tier 1 : le nombre d'amont peut donc dépasser les nœuds dessinés.",
       "cone": "Cône client (AS)",
       "providers": "Amont",
       "peers": "Pairs",
       "customers": "Clients",
-      "none": "Aucun observé"
+      "none": "Aucun observé",
+      "aspa": {
+        "title": "Fournisseurs amont déclarés (ASPA)",
+        "declaredSummary": "Fournisseurs amont déclarés par cet AS : {count}. Observés : {observed}.",
+        "noneSummary": "Cet AS déclare n'avoir aucun fournisseur amont.",
+        "unpublishedSummary": "Cet AS n'a pas publié d'enregistrement ASPA.",
+        "only": "Déclarés mais non observés",
+        "declared": "Déclaré dans ASPA"
+      }
     },
     "peering": {
       "title": "Peering et centres de données",

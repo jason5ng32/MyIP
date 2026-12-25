@@ -58,6 +58,7 @@ import {
 } from './server/service-status-store.js';
 import { isAsRelLoaded } from './server/datasets/as-rel-db.js';
 import { isAsOrgLoaded } from './server/datasets/as-org-db.js';
+import { isAspaReady } from './server/datasets/aspa-db.js';
 import { isOuiLoaded } from './server/datasets/oui-db.js';
 import { runOfflineBootstrap, requireOfflineData, isOfflineBootstrapping } from './server/offline-data.js';
 import { userStorage, accountSetupGap } from './server/db/user-storage.js';
@@ -140,7 +141,7 @@ if (removedSecurityVars.length) {
 // Readiness gates for routes reading local data (server/offline-data.js):
 // 503 while that data is still downloading at boot, a no-op afterwards.
 const needsMaxMind = requireOfflineData([isMaxMindReady]);
-const needsAsGraph = requireOfflineData([isAsRelLoaded, isAsOrgLoaded]);
+const needsAsGraph = requireOfflineData([isAsRelLoaded, isAsOrgLoaded, isAspaReady]);
 const needsOui = requireOfflineData([isOuiLoaded]);
 const needsServiceStatus = requireOfflineData([isServiceStatusPrimed]);
 

@@ -29,6 +29,7 @@ import asnProfileHandler, { peeringdbReadiness, connectivityReadiness } from '..
 import { isAsRelLoaded } from '../server/datasets/as-rel-db.js';
 import { describeMac } from '../server/datasets/oui-db.js';
 import { isCompleteProfile } from '../server/asn-profile.js';
+import { runOfflineBootstrap } from '../server/offline-data.js';
 import { createAchievementHandlers } from '../api/achievements.js';
 import { createSyncHandlers } from '../api/sync.js';
 import { createSyncSettingsHandlers } from '../api/sync-settings.js';
@@ -2010,6 +2011,22 @@ describe('asn-profile handler', () => {
         // as2org failed after boot: RIPEstat names the nodes, the graph is served.
         const noOrg = connectivityReadiness({ relLoaded: () => true, orgLoaded: () => false, fetch });
         assert.equal(await noOrg(13335), 'graph');
+    });
+
+    it('connectivity: ASPA is waited for while downloading, done without after a failure', async () => {
+        const read = connectivityReadiness({
+            relLoaded: () => true, orgLoaded: () => true, aspaReady: () => false, fetch: async () => 'graph',
+        });
+        assert.equal(await read(64511), 'graph');
+        let release;
+        const boot = runOfflineBootstrap([() => new Promise((resolve) => { release = resolve; })]);
+        await Promise.resolve();
+        try {
+            assert.throws(() => read(64511), /ASPA snapshot still loading/);
+        } finally {
+            release();
+            await boot;
+        }
     });
 
     it('shows a partial Radar summary but flags it incomplete (not cacheable)', async () => {

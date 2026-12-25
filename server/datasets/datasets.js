@@ -11,11 +11,14 @@
 //   peeringdb PeeringDB dump (CAIDA mirror),    server/datasets/peeringdb-db.js
 //             distilled to a per-ASN index; only with the Cloudflare key,
 //             as the ASN Profile is hidden without it
+//   aspa      ASPA records (Radar snapshot),    server/datasets/aspa-db.js
+//             distilled; only with the Cloudflare key
 //   oui       IEEE MAC registries (MA-L / MA-M  server/datasets/oui-db.js
 //             / MA-S / IAB / CID), published together as downloaded
 //
 // Sources: https://dev.maxmind.com/geoip/geolite2-free-geolocation-data ·
 // https://publicdata.caida.org/datasets/ (CAIDA AUA) · https://www.peeringdb.com ·
+// https://radar.cloudflare.com ·
 // https://standards.ieee.org/products-programs/regauth/
 
 import fsp from 'fs/promises';
@@ -29,7 +32,8 @@ import { AS_ORG_DB_DIR, AS_ORG_FILE, reloadAsOrgDatabase, isAsOrgLoaded } from '
 import { AS_REL_DB_DIR, AS_REL_FILE, reloadAsRelDatabase, isAsRelLoaded } from './as-rel-db.js';
 import { PEERINGDB_DB_DIR, PEERINGDB_FILE, readPeeringdbIndex, reloadPeeringdbDatabase, isPeeringdbLoaded } from './peeringdb-db.js';
 import { distillPeeringdbDump } from './peeringdb-distill.js';
-import { hasRadarApiKey } from '../cf-radar.js';
+import { ASPA_DB_DIR, ASPA_FILE, buildAspaIndex, readAspaIndex, reloadAspaDatabase, isAspaLoaded } from './aspa-db.js';
+import { fetchFromCloudflare, hasRadarApiKey } from '../cf-radar.js';
 import { MAXMIND_DB_DIR, MAXMIND_CITY_DB, MAXMIND_ASN_DB, reloadMaxMindDatabases, isMaxMindReady } from './maxmind-service.js';
 import { OUI_DB_DIR, OUI_REGISTRIES, OUI_FILES, readOuiRegistries, reloadOuiDatabase, isOuiLoaded } from './oui-db.js';
 
@@ -99,6 +103,15 @@ const validatePeeringdb = async ({ [PEERINGDB_FILE]: stagedPath }) => {
     const { nets } = readPeeringdbIndex(stagedPath);
     if (nets.size < MIN_VALID) {
         throw new Error(`Staged PeeringDB index has only ${nets.size} networks; refusing to publish`);
+    }
+};
+
+// Fewer than this many networks with a record indicates truncation.
+const validateAspa = async ({ [ASPA_FILE]: stagedPath }) => {
+    const MIN_VALID = 3000;
+    const aspas = readAspaIndex(stagedPath);
+    if (aspas.size < MIN_VALID) {
+        throw new Error(`Staged ASPA index has only ${aspas.size} networks; refusing to publish`);
     }
 };
 
@@ -273,6 +286,26 @@ export const datasets = [
         validate: validatePeeringdb,
         reload: reloadPeeringdbDatabase,
         isLoaded: isPeeringdbLoaded,
+    },
+    {
+        id: 'aspa',
+        dir: ASPA_DB_DIR,
+        files: [ASPA_FILE],
+        enabled: hasRadarApiKey,
+        // The snapshot is one small answer carrying its own data time, so the
+        // version check already holds the data and `fetch` only distills it.
+        findRemote: async ({ signal } = {}) => {
+            const payload = await fetchFromCloudflare('/radar/bgp/rpki/aspa/snapshot', { signal, timeoutMs: 60 * 1000 });
+            return { identifier: payload?.result?.meta?.dataTime ?? null, payload };
+        },
+        fetch: async ({ remote, tempDir }) => {
+            const staged = path.join(tempDir, ASPA_FILE);
+            await fsp.writeFile(staged, JSON.stringify(buildAspaIndex(remote.payload)));
+            return { [ASPA_FILE]: staged };
+        },
+        validate: validateAspa,
+        reload: reloadAspaDatabase,
+        isLoaded: isAspaLoaded,
     },
     {
         id: 'oui',

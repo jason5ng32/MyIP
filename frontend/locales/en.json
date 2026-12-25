@@ -1748,12 +1748,20 @@
     },
     "connectivity": {
       "title": "Connectivity",
-      "desc": "Upstreams sell this AS transit, peers exchange traffic with it directly, customers buy transit from it — counted from CAIDA's relationship data, the same reading the graph below uses. The customer cone is how many ASes it reaches through its customers (CAIDA AS Rank). The graph draws only the main paths to Tier 1 networks, so the upstream count can exceed the nodes drawn.",
+      "desc": "Upstreams sell this AS transit, peers exchange traffic with it directly, customers buy transit from it — counted from CAIDA's relationship data, or from the AS's own ASPA record where CAIDA lists no upstreams; the graph below uses the same reading. The customer cone is how many ASes it reaches through its customers (CAIDA AS Rank). The graph draws only the main paths to Tier 1 networks, so the upstream count can exceed the nodes drawn.",
       "cone": "Customer cone (ASes)",
       "providers": "Upstreams",
       "peers": "Peers",
       "customers": "Customers",
-      "none": "None observed"
+      "none": "None observed",
+      "aspa": {
+        "title": "Declared upstreams (ASPA)",
+        "declaredSummary": "Upstreams declared by this AS: {count}. Observed: {observed}.",
+        "noneSummary": "This AS declares that it has no upstream providers.",
+        "unpublishedSummary": "This AS has not published an ASPA record.",
+        "only": "Declared but not observed",
+        "declared": "Declared in ASPA"
+      }
     },
     "peering": {
       "title": "Peering & facilities",

@@ -144,6 +144,10 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
   when its `status` is `ok`. `ASNConnectivity.vue` gets `:bordered="false"`
   (the card draws the border) and keeps its expand-to-drawer; its defaults
   keep IPCard / QueryIP unchanged.
+- Declared upstreams (ASPA) show on this page only: a muted check on the
+  declared badges plus the block under the neighbour lists (`aspaView`), which
+  states what is declared and observed, never a verdict on a difference. The
+  IP card's graph carries no ASPA mark.
 - `peeringdb` is operator self-reporting: vocabularies → locale keys
   (`PEERING_ENUMS`), names / cities as written. `ASN_PROFILE_TIMEOUT_MS` stays
   above the largest backend section deadline (tested).

@@ -1748,12 +1748,20 @@
     },
     "connectivity": {
       "title": "Conectividade",
-      "desc": "Os upstreams vendem trânsito a este AS, os peers trocam tráfego diretamente com ele e os clientes compram trânsito dele — contados a partir dos dados de relacionamento do CAIDA, a mesma leitura do grafo abaixo. O cone de clientes é quantos ASes ele alcança pelos seus clientes (CAIDA AS Rank). O grafo mostra só os principais caminhos até redes Tier 1, então o número de upstreams pode ser maior que os nós desenhados.",
+      "desc": "Os upstreams vendem trânsito a este AS, os peers trocam tráfego diretamente com ele e os clientes compram trânsito dele — contados a partir dos dados de relacionamento do CAIDA ou, quando o CAIDA não lista upstreams, do registro ASPA do próprio AS; o grafo abaixo usa a mesma leitura. O cone de clientes é quantos ASes ele alcança pelos seus clientes (CAIDA AS Rank). O grafo mostra só os principais caminhos até redes Tier 1, então o número de upstreams pode ser maior que os nós desenhados.",
       "cone": "Cone de clientes (ASes)",
       "providers": "Upstreams",
       "peers": "Peers",
       "customers": "Clientes",
-      "none": "Nenhum observado"
+      "none": "Nenhum observado",
+      "aspa": {
+        "title": "Upstreams declarados (ASPA)",
+        "declaredSummary": "Upstreams declarados por este AS: {count}. Observados: {observed}.",
+        "noneSummary": "Este AS declara que não tem upstreams.",
+        "unpublishedSummary": "Este AS não publicou um registro ASPA.",
+        "only": "Declarados, mas não observados",
+        "declared": "Declarado no ASPA"
+      }
     },
     "peering": {
       "title": "Peering e data centers",

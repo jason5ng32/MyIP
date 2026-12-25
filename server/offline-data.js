@@ -7,7 +7,7 @@
 // isStillLoading per part and leaves just that part out, uncached.
 //
 // Snapshots already on disk are loaded before the listener opens (CAIDA,
-// PeeringDB and IEEE at import, MaxMind in backend-server.js), so a restart
+// PeeringDB, ASPA and IEEE at import, MaxMind in backend-server.js), so a restart
 // never hits the gate — only a first boot or a newly added dataset does.
 
 let booting = false;

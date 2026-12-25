@@ -12,7 +12,7 @@ import {
   hasTopology, isTier1Origin,
   heroIdentity, registrationFields, keyFacts, coneAsns,
   normalizeRpki, shapePrefixRows, familyCounts, filterPrefixRows, rpkiSummary, prefixListText,
-  countryShareRows, neighbourGroups,
+  countryShareRows, neighbourGroups, aspaView,
   ratioPosition, BASELINE_POSITION, reputationMeters, proxyListedCount, verdictLevel, VERDICT_TONE,
   PEERING_ENUMS, peeringEnumKey, websiteLink, peeringHero, peeringFacts, formatPortSpeed,
   exchangeRows, facilityRows, hasPeeringCard, visibleRows,
@@ -267,6 +267,37 @@ describe('neighbourGroups', () => {
   it('missing neighbours → three empty groups', () => {
     assert.deepEqual(neighbourGroups(undefined).map((g) => [g.kind, g.count, g.more]),
       [['providers', 0, 0], ['peers', 0, 0], ['customers', 0, 0]]);
+  });
+});
+
+describe('aspaView', () => {
+  const view = (aspa, preview) => aspaView({ aspa }, preview);
+
+  it('is null without ASPA data, whatever else is there', () => {
+    assert.equal(aspaView(undefined), null);
+    assert.equal(aspaView({ counts: {} }), null);
+  });
+
+  it('tells the three states apart, each with its sentence', () => {
+    const base = { count: 2, observed: 1, only: [], onlyCount: 0 };
+    assert.equal(view(null).state, 'unpublished');
+    assert.equal(view({ ...base, count: 0, observed: 0 }).state, 'none');
+    assert.equal(view(base).state, 'declared');
+    for (const state of ['unpublished', 'none', 'declared']) {
+      assert.ok(en.asnprofile.connectivity.aspa[`${state}Summary`], state);
+    }
+  });
+
+  it('previews the declared-only upstreams and counts the rest', () => {
+    const only = [{ asn: 64500, name: 'Example Transit' }, { asn: 64501, name: null }, { asn: 64502, name: null }];
+    const result = view({ count: 80, observed: 10, only, onlyCount: 70 }, 2);
+    assert.deepEqual(result.names, [{ asn: 64500, label: 'Example Transit' }, { asn: 64501, label: 'AS64501' }]);
+    assert.equal(result.more, 68);
+  });
+
+  it('neighbour badges carry the declared mark', () => {
+    const [providers] = neighbourGroups({ counts: { providers: 1 }, providers: [{ asn: 64500, name: 'X', declared: true }] });
+    assert.deepEqual(providers.names, [{ asn: 64500, label: 'X', declared: true }]);
   });
 });
 

@@ -7,8 +7,8 @@
      reputation card when there is one → traffic & quality beside top
      countries → prefixes → connectivity (+ customer cone, topology) →
      peering & facilities (PeeringDB, self-reported).
-     One source per concept: relationships = local CAIDA (graph, counts and
-     lists alike); prefixes, addresses and RPKI = the pfx2as list; identity =
+     One source per concept: relationships = local CAIDA refined by ASPA (graph,
+     counts and lists alike); prefixes, addresses and RPKI = the pfx2as list; identity =
      Radar → RDAP → ASRank. The query rides the URL as `?q=` (shareable,
      written back on every run). Shaping lives in utils/ip/asn-profile-view.js. -->
 <template>
@@ -340,12 +340,36 @@
                             <div class="text-xs text-muted-foreground mb-1">{{ t(`asnprofile.connectivity.${group.kind}`) }}</div>
                             <div v-if="group.names.length" class="flex flex-wrap gap-1.5">
                                 <Badge v-for="item in group.names" :key="item.asn" variant="outline"
-                                    class="font-normal max-w-full" :title="`AS${item.asn}`">
-                                    <span class="min-w-0 truncate">{{ item.label }}</span></Badge>
+                                    class="font-normal max-w-full"
+                                    :title="item.declared ? `AS${item.asn} · ${t('asnprofile.connectivity.aspa.declared')}` : `AS${item.asn}`">
+                                    <span class="min-w-0 truncate">{{ item.label }}</span>
+                                    <template v-if="item.declared">
+                                        <Check class="ml-1 size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                        <span class="sr-only">{{ t('asnprofile.connectivity.aspa.declared') }}</span>
+                                    </template></Badge>
                                 <span v-if="group.more" class="self-center text-xs text-muted-foreground">
                                     +{{ nf.format(group.more) }}</span>
                             </div>
                             <p v-else class="text-xs text-muted-foreground">{{ t('asnprofile.connectivity.none') }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Upstreams the AS declares in ASPA; the badges are the
+                         ones not observed as upstreams -->
+                    <div v-if="aspa" class="space-y-2 border-t pt-4">
+                        <div class="space-y-1">
+                            <h3 class="text-xs font-medium text-muted-foreground">{{ t('asnprofile.connectivity.aspa.title') }}</h3>
+                            <p class="text-sm">{{ aspaSummary }}</p>
+                        </div>
+                        <div v-if="aspa.names.length">
+                            <div class="text-xs text-muted-foreground mb-1">{{ t('asnprofile.connectivity.aspa.only') }}</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <Badge v-for="item in aspa.names" :key="item.asn" variant="outline"
+                                    class="font-normal max-w-full" :title="`AS${item.asn}`">
+                                    <span class="min-w-0 truncate">{{ item.label }}</span></Badge>
+                                <span v-if="aspa.more" class="self-center text-xs text-muted-foreground">
+                                    +{{ nf.format(aspa.more) }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -425,7 +449,7 @@ import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Icon } from '@iconify/vue';
-import { ChevronRight, Download, ExternalLink, Globe, Search, ShieldAlert, ShieldCheck, ShieldX } from '@lucide/vue';
+import { Check, ChevronRight, Download, ExternalLink, Globe, Search, ShieldAlert, ShieldCheck, ShieldX } from '@lucide/vue';
 import { trackEvent } from '@/utils/analytics';
 import { useStatusTone } from '@/composables/use-status-tone.js';
 import { useActiveValue } from '@/composables/use-route-active.js';
@@ -436,7 +460,7 @@ import {
     asnProfileUrl, ASN_PROFILE_TIMEOUT_MS, sectionData, isProfileEmpty, failedSources,
     hasTopology, isTier1Origin, heroIdentity, registrationFields, keyFacts, coneAsns,
     RPKI_STATES, shapePrefixRows, familyCounts, filterPrefixRows, rpkiSummary, prefixListText,
-    countryShareRows, neighbourGroups,
+    countryShareRows, neighbourGroups, aspaView,
     BASELINE_POSITION, reputationMeters, proxyListedCount, verdictLevel, VERDICT_TONE,
     peeringEnumKey, peeringHero, peeringFacts, formatPortSpeed, exchangeRows, facilityRows, hasPeeringCard, visibleRows,
 } from '@/utils/ip/asn-profile-view.js';
@@ -660,6 +684,12 @@ const topCountries = computed(() => countryShareRows(prefixesData.value?.countri
 const NAME_PREVIEW = 8;
 
 const groups = computed(() => neighbourGroups(graph.value?.neighbours, NAME_PREVIEW));
+
+const aspa = computed(() => aspaView(graph.value?.neighbours, NAME_PREVIEW));
+const aspaSummary = computed(() => t(`asnprofile.connectivity.aspa.${aspa.value.state}Summary`, {
+    count: nf.value.format(aspa.value.count),
+    observed: nf.value.format(aspa.value.observed),
+}));
 
 // ASNConnectivity reads the IP-card cache shape: { [numeric asn]: { graph } }.
 const connectivityInfos = computed(() => (graph.value ? { [String(profileAsn.value)]: { graph: graph.value } } : {}));

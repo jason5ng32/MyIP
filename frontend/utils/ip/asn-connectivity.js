@@ -1,4 +1,4 @@
-// Client for `/api/asn-connectivity` (CAIDA topology + neighbour lists),
+// Client for `/api/asn-connectivity` (CAIDA + ASPA topology and neighbour lists),
 // used by IpAsnBlock. Fills an owner's session cache keyed by the numeric ASN
 // string: `{ graph }` on success, `{ error: true }` on failure — the shape
 // ASNConnectivity.vue reads.
@@ -8,7 +8,7 @@ import { fetchWithTimeout } from '../fetch-with-timeout.js';
 
 // Cache-buster: bump on graph algorithm / schema changes. The route sits
 // behind a 30-day max-age that caches in browsers too, where no purge reaches.
-export const ASN_CONNECTIVITY_VERSION = 5;
+export const ASN_CONNECTIVITY_VERSION = 6;
 
 export const asnConnectivityUrl = (asn) =>
     `/api/asn-connectivity?asn=${encodeURIComponent(asn)}&v=${ASN_CONNECTIVITY_VERSION}`;
