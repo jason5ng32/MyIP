@@ -248,6 +248,7 @@ const PROVIDERS = [
   { id: 'mongodb', name: 'MongoDB Cloud', icon: 'simple-icons:mongodb' },
   { id: 'jira', name: 'Jira', icon: 'simple-icons:jira' },
   { id: 'postman', name: 'Postman', icon: 'simple-icons:postman' },
+  { id: 'circleci', name: 'CircleCI', icon: 'simple-icons:circleci' },
 ];
 
 const placeholderSizes = [10, 7, 9, 6, 8];
