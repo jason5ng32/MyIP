@@ -67,9 +67,8 @@ describe('README block', () => {
         assert.throws(() => replaceBlock('no markers', 'new'), /markers not found/);
     });
 
-    it('README.md carries the markers and fits Docker Hub (25,000 bytes)', () => {
+    it('README.md carries the markers', () => {
         const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
         assert.ok(readme.includes(START_MARKER) && readme.includes(END_MARKER));
-        assert.ok(Buffer.byteLength(readme) <= 25000);
     });
 });

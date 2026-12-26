@@ -56,6 +56,7 @@ scripts/*
 !scripts/check-dns-resolvers.js
 !scripts/deploy.js
 !scripts/readme-contributors.js
+!scripts/dockerhub-readme.js
 
 # Section banners — deploy-time data (ads and campaign promos stay out of git)
 frontend/data/banners/*
