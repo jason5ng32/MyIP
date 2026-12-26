@@ -80,25 +80,40 @@
 * ⚡ **میان‌برهای صفحه‌کلید**: ابزارها میان‌بر دارند؛ برای دیدن فهرست، کلید `?` را بزنید.
 * 🔤 **چندزبانه**: رابط رسمی در ۶ زبان عرضه می‌شود؛ افزودن زبان از طریق بسته زبان انجام می‌شود.
 
-## 📕 راه‌اندازی
+### 🎈 برای سرگرمی
 
-### استفاده از Docker
+* 🧬 **اطلس کهن‌الگوهای سایبری**: خوانشی به سبک MBTI از اتصال و مرورگر شما؛ چهار ویژگی، یک کد چهارحرفی و یکی از ۱۶ کهن‌الگوی مصور.
+
+## 📕 راه‌اندازی و پیکربندی
+
+### راه‌اندازی با Docker
 
 با یک دستور اجرا کنید:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-یا از دکمه «Deploy with Docker» بالای صفحه استفاده کنید.
+برنامه روی پورت ۱۸۹۶۶ اجرا می‌شود. Docker Compose را ترجیح می‌دهید؟ → [راه‌اندازی با Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### نصب در محیط Node
+### راه‌اندازی با Node.js و pnpm
 
-پس از نصب Node.js، سورس را دریافت کنید:
+پس از نصب Node.js نسخه 26 یا جدیدتر، سورس را دریافت کنید:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+فایل پیکربندی را بسازید و تنظیماتی را که [در ادامه](#پیکربندی) آمده وارد کنید:
+
+```bash
+cp .env.example .env
 ```
 
 وابستگی‌ها را نصب و برنامه را Build کنید. این پروژه از pnpm استفاده می‌کند؛ اگر نصب نشده است، ابتدا آن را نصب کنید (npm همراه Node عرضه می‌شود):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-برنامه روی پورت ۱۸۹۶۶ اجرا می‌شود.
+برنامه روی پورت ۱۸۹۶۶ اجرا می‌شود. برای اجرای دائمی با pm2، [راه‌اندازی با Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs) را ببینید.
 
-## ⚙️ پیکربندی
+### پیکربندی
+
+هر دو روش راه‌اندازی به همین دو تنظیم نیاز دارند:
 
 > [!IMPORTANT]
 > **اعتبارنامه MaxMind GeoLite2 لازم است.** استعلام موقعیت IP و ASN به آن وابسته است؛ بدون آن منبع MaxMind خطای 503 می‌دهد. دریافت اعتبارنامه رایگان است: → [راه‌اندازی MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **برای دامنه واقعی، تنظیم `ALLOWED_DOMAINS` ضروری است.** این فهرست میزبان‌های مجاز API بک‌اند است؛ بدون آن درخواست از دامنه‌ای غیر از localhost با خطای 403 روبه‌رو می‌شود. → [Reverse Proxy و دامنه‌ها](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **تنظیم `ALLOWED_DOMAINS` ضروری است، مگر اینکه فقط از `localhost` استفاده کنید.** دامنه یا نشانی IP که MyIP را با آن باز می‌کنید، بدون `https://` و پورت وارد کنید و چند مورد را با ویرگول انگلیسی (`,`) جدا کنید. بدون آن، هر درخواست API از نشانی‌های دیگر با خطای 403 روبه‌رو می‌شود. → [Reverse Proxy و دامنه‌ها](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 سایر تنظیمات، از کلیدهای API اختیاری و امنیت گرفته تا لاگ، Sentry و دامنه‌های رابط curl در [مرجع متغیرهای محیطی](https://docs.ipcheck.ing/developer/reference/environment-variables) توضیح داده شده‌اند.
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [راهنمای توسعه‌دهنده](https://docs.ipcheck.ing/developer) — نصب، پیکربندی، معماری و مشارکت.
 * [دانشنامه](https://docs.ipcheck.ing/knowledge-base) — روش کار با هر ابزار، عیب‌یابی گام‌به‌گام شبکه و مفاهیم شبکه.
-
-## 🤝 مشارکت
-
-از مشارکت شما استقبال می‌کنیم! مجموعه‌ای از وظایف مناسب تازه‌کاران آماده شده است که مسیر دقیق فایل‌ها، معیار پذیرش و تست‌های لازم را مشخص می‌کنند:
-
-* 🏷️ [مسائل مناسب اولین مشارکت](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — افزودن حل‌کننده DNS کشور خود، فهرست‌های آماده سایت‌ها، ترجمه README، بهبود ترجمه و موارد دیگر.
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — افزودن زبان در صورت پذیرش طبق سیاست پروژه: بسته زبان و یک ورودی رجیستری. **ترجمه ناقص برای اولین PR زبان‌های مورد پذیرش نیز خوشایند است.**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — راه‌اندازی، قواعد توسعه و روند PRها (شاخه مقصد `dev`).
 
 ## 💖 حامیان مالی و پشتیبانان
 
@@ -189,6 +188,14 @@ MyIP رایگان و متن‌باز است، اما برای اجرا به سر
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>مدیریت گذرواژه و اسرار برای افراد و تیم‌ها.</sub> |
 
 مایل به حمایت مالی از MyIP هستید؟ [حامی مالی شوید](https://github.com/sponsors/jason5ng32)
+
+## 🤝 مشارکت
+
+از مشارکت شما استقبال می‌کنیم! مجموعه‌ای از وظایف مناسب تازه‌کاران آماده شده است که مسیر دقیق فایل‌ها، معیار پذیرش و تست‌های لازم را مشخص می‌کنند:
+
+* 🏷️ [مسائل مناسب اولین مشارکت](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — افزودن حل‌کننده DNS کشور خود، فهرست‌های آماده سایت‌ها، ترجمه README، بهبود ترجمه و موارد دیگر.
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — افزودن زبان در صورت پذیرش طبق سیاست پروژه: بسته زبان و یک ورودی رجیستری. **ترجمه ناقص برای اولین PR زبان‌های مورد پذیرش نیز خوشایند است.**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — راه‌اندازی، قواعد توسعه و روند PRها (شاخه مقصد `dev`).
 
 ## 📄 مجوز
 

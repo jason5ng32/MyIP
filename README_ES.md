@@ -80,25 +80,40 @@ No dudes en guardar la demo en favoritos o en desplegar la tuya propia.
 * ⚡ **Atajos de teclado**: Cada función tiene el suyo — pulsa `?` para ver la lista.
 * 🔤 **Varios idiomas**: La interfaz viene en 6 idiomas, y añadir el tuyo solo requiere un paquete de idioma.
 
-## 📕 Cómo usarlo
+### 🎈 Solo por diversión
 
-### Con Docker
+* 🧬 **Atlas de Arquetipos Cyber**: Una lectura al estilo MBTI de tu conexión y tu navegador — cuatro rasgos, un código de cuatro letras y uno de 16 arquetipos ilustrados.
+
+## 📕 Despliegue y configuración
+
+### Despliegue con Docker
 
 Un solo comando y listo:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-O haz clic en el botón «Deploy with Docker» que hay en la parte superior de esta página.
+El programa se ejecutará en el puerto 18966. ¿Prefieres Docker Compose? → [Desplegar con Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Despliegue en un entorno Node
+### Despliegue con Node.js y pnpm
 
-Asegúrate de tener Node.js instalado y luego clona el código:
+Asegúrate de tener instalado Node.js 26 o posterior y luego clona el código:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Crea tu archivo de configuración y rellena los ajustes descritos [más abajo](#configuración):
+
+```bash
+cp .env.example .env
 ```
 
 Instala y compila. Este proyecto usa pnpm — si no lo tienes, instálalo primero (npm viene con Node, así que este comando siempre funciona):
@@ -114,25 +129,17 @@ Ejecuta:
 pnpm start
 ```
 
-El programa se ejecutará en el puerto 18966.
+El programa se ejecutará en el puerto 18966. Para mantenerlo en ejecución con pm2, consulta [Desplegar con Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Configuración
+### Configuración
+
+Ambas formas de despliegue necesitan los mismos dos ajustes:
 
 > [!IMPORTANT]
 > **Se requieren credenciales de MaxMind GeoLite2.** Son las que alimentan la geolocalización de IP y las consultas de ASN — sin ellas, la fuente de MaxMind devuelve 503. Son gratuitas: → [Configuración de MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` es obligatorio en un dominio real.** Es la lista de nombres de host permitidos para la API del backend — sin ella, toda petición procedente de un dominio que no sea localhost recibe un 403. → [Proxy inverso y dominios](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` es obligatorio salvo que solo uses `localhost`.** Indica el dominio o la dirección IP con la que abres MyIP, sin `https://` ni puerto; separa varios con comas. Sin él, toda petición a la API desde cualquier otra dirección recibe un 403. → [Proxy inverso y dominios](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Todo lo demás — claves de API opcionales, seguridad, registro, Sentry, los dominios de la API de curl — está documentado en la [referencia de variables de entorno](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,14 +149,6 @@ Las guías completas están en el Centro de Documentación de MyIP: **[docs.ipch
 
 * [Guía para desarrolladores](https://docs.ipcheck.ing/developer) — despliegue, configuración, arquitectura y contribución
 * [Base de conocimiento](https://docs.ipcheck.ing/knowledge-base) — cómo usar cada herramienta, diagnóstico de red paso a paso y conceptos de redes
-
-## 🤝 Contribuir
-
-¡Las contribuciones son bienvenidas! Mantenemos un conjunto seleccionado de tareas para principiantes — cada una con las rutas de archivo exactas, los criterios de aceptación y las pruebas que te guían hasta una compilación en verde:
-
-* 🏷️ [Buenas primeras issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — añade un resolutor DNS de tu país, añade listas de sitios seleccionadas, traduce el README a tu idioma, mejora las traducciones y más
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — lleva la interfaz a tu idioma: un paquete de idioma y una línea en el registro, y **una traducción parcial es una primera PR bienvenida**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — configuración, convenciones y cómo fluyen las PR (dirigidas a la rama `dev`)
 
 ## 💖 Patrocinadores y colaboradores
 
@@ -190,7 +189,14 @@ Los colaboradores ofrecen a MyIP servicios o créditos gratuitos para las herram
 
 ¿Te interesa patrocinar MyIP? [Conviértete en patrocinador](https://github.com/sponsors/jason5ng32)
 
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Mantenemos un conjunto seleccionado de tareas para principiantes — cada una con las rutas de archivo exactas, los criterios de aceptación y las pruebas que te guían hasta una compilación en verde:
+
+* 🏷️ [Buenas primeras issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — añade un resolutor DNS de tu país, añade listas de sitios seleccionadas, traduce el README a tu idioma, mejora las traducciones y más
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — lleva la interfaz a tu idioma: un paquete de idioma y una línea en el registro, y **una traducción parcial es una primera PR bienvenida**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — configuración, convenciones y cómo fluyen las PR (dirigidas a la rama `dev`)
+
 ## 📄 Licencia
 
 [AGPL-3.0](LICENSE) © Jason Ng
-

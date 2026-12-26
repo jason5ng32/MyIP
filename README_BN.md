@@ -80,25 +80,40 @@
 * ⚡ **কীবোর্ড শর্টকাট**: প্রতিটা ফাংশনের জন্য একটা করে শর্টকাট আছে, লিস্ট দেখতে `?` চাপুন।
 * 🔤 **একাধিক ভাষা**: UI এখন ৬টা ভাষায় আছে, আর আপনার ভাষা যোগ করতে লাগবে শুধু একটা লোকেল প্যাক।
 
-## 📕 কীভাবে ব্যবহার করবেন
+### 🎈 স্রেফ মজার জন্য
 
-### Docker দিয়ে
+* 🧬 **সাইবার আর্কিটাইপ অ্যাটলাস**: আপনার কানেকশন আর ব্রাউজারের MBTI-ধাঁচের একটা পাঠ: চারটা বৈশিষ্ট্য, চার অক্ষরের একটা কোড, আর ছবিসহ 16টা আর্কিটাইপের একটা।
+
+## 📕 ডিপ্লয়মেন্ট ও কনফিগারেশন
+
+### Docker দিয়ে ডিপ্লয় করা
 
 একটা কমান্ডেই চালু:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-অথবা এই পেজের একদম ওপরে "Deploy with Docker" বাটনে ক্লিক করুন।
+প্রোগ্রামটা 18966 পোর্টে চলবে। Docker Compose ব্যবহার করতে চান? → [Deploy with Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Node এনভায়রনমেন্টে ডিপ্লয় করা
+### Node.js আর pnpm দিয়ে ডিপ্লয় করা
 
-আগে দেখে নিন Node.js ইনস্টল করা আছে কি না, তারপর কোড ক্লোন করুন:
+আগে দেখে নিন Node.js 26 বা তার নতুন ভার্সন ইনস্টল করা আছে কি না, তারপর কোড ক্লোন করুন:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+কনফিগারেশন ফাইল তৈরি করুন, তারপর [নিচে](#কনফিগারেশন) বলা সেটিংগুলো পূরণ করুন:
+
+```bash
+cp .env.example .env
 ```
 
 ইনস্টল আর বিল্ড করুন। এই প্রজেক্টে pnpm ব্যবহার হয়, না থাকলে আগে সেটা ইনস্টল করে নিন (npm তো Node-এর সাথেই আসে, তাই এই কমান্ড সবসময় কাজ করবে):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-প্রোগ্রামটা 18966 পোর্টে চলবে।
+প্রোগ্রামটা 18966 পোর্টে চলবে। pm2 দিয়ে সবসময় চালু রাখতে চাইলে [Deploy with Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs) দেখুন।
 
-## ⚙️ কনফিগারেশন
+### কনফিগারেশন
+
+দুইভাবেই ডিপ্লয় করতে এই দুটো সেটিং লাগবে:
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2-এর ক্রেডেনশিয়াল লাগবেই।** IP-র লোকেশন আর ASN লুকআপ এগুলো দিয়েই চলে; এগুলো ছাড়া MaxMind সোর্স 503 দেয়। এগুলো ফ্রি: → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **আসল ডোমেইনে চালালে `ALLOWED_DOMAINS` দিতেই হবে।** এটা ব্যাকএন্ড API-র জন্য অনুমোদিত হোস্টনেমের লিস্ট; এটা ছাড়া localhost ছাড়া অন্য যেকোনো ডোমেইন থেকে আসা প্রতিটা রিকোয়েস্ট 403 পাবে। → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **শুধু `localhost`-এ ব্যবহার না করলে `ALLOWED_DOMAINS` দিতেই হবে।** যে ডোমেইন বা IP ঠিকানা দিয়ে MyIP খোলেন সেটা দিন, `https://` আর পোর্ট ছাড়া; একাধিক হলে কমা দিয়ে আলাদা করুন। এটা ছাড়া অন্য যেকোনো ঠিকানা থেকে আসা প্রতিটা API রিকোয়েস্ট 403 পাবে। → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 বাকি সবকিছু (ঐচ্ছিক API কী, সিকিউরিটি, লগিং, Sentry, curl API-র ডোমেইন) [Environment Variables reference](https://docs.ipcheck.ing/developer/reference/environment-variables)-এ লেখা আছে।
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [Developer Guide](https://docs.ipcheck.ing/developer): ডিপ্লয়মেন্ট, কনফিগারেশন, আর্কিটেকচার আর কীভাবে অবদান রাখবেন
 * [Knowledge Base](https://docs.ipcheck.ing/knowledge-base): প্রতিটা টুল কীভাবে ব্যবহার করবেন, ধাপে ধাপে নেটওয়ার্ক সমস্যা খোঁজা, আর নেটওয়ার্কিংয়ের মূল ধারণাগুলো
-
-## 🤝 অবদান রাখুন
-
-যেকোনো অবদান সাদরে গ্রহণযোগ্য! নতুনদের জন্য সহজ কিছু কাজ আমরা বাছাই করে রাখি। প্রতিটাতে ঠিক কোন ফাইলে কাজ, কী হলে কাজ শেষ, আর এমন টেস্ট দেওয়া থাকে যা আপনাকে সফল বিল্ড পর্যন্ত পৌঁছে দেয়:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): আপনার দেশের একটা DNS রিজলভার যোগ করা, বাছাই করা সাইটের লিস্ট যোগ করা, README আপনার ভাষায় অনুবাদ করা, অনুবাদ ঘষামাজা করাসহ আরও অনেক কিছু
-* 🌐 [TRANSLATING.md](TRANSLATING.md): UI আপনার ভাষায় আনুন: একটা লোকেল প্যাক আর রেজিস্ট্রিতে এক লাইন, আর **আংশিক অনুবাদও প্রথম PR হিসেবে স্বাগত**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md): সেটআপ, নিয়মকানুন আর PR কীভাবে এগোয় (`dev` ব্রাঞ্চে PR দিন)
 
 ## 💖 স্পনসর ও সাপোর্টার
 
@@ -189,6 +188,14 @@ MyIP ফ্রি আর ওপেন সোর্স, কিন্তু এট
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>ব্যক্তি আর টিমের জন্য পাসওয়ার্ড ম্যানেজার ও সিক্রেট ম্যানেজমেন্ট।</sub> |
 
 MyIP স্পনসর করতে চান? [স্পনসর হোন](https://github.com/sponsors/jason5ng32)
+
+## 🤝 অবদান রাখুন
+
+যেকোনো অবদান সাদরে গ্রহণযোগ্য! নতুনদের জন্য সহজ কিছু কাজ আমরা বাছাই করে রাখি। প্রতিটাতে ঠিক কোন ফাইলে কাজ, কী হলে কাজ শেষ, আর এমন টেস্ট দেওয়া থাকে যা আপনাকে সফল বিল্ড পর্যন্ত পৌঁছে দেয়:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): আপনার দেশের একটা DNS রিজলভার যোগ করা, বাছাই করা সাইটের লিস্ট যোগ করা, README আপনার ভাষায় অনুবাদ করা, অনুবাদ ঘষামাজা করাসহ আরও অনেক কিছু
+* 🌐 [TRANSLATING.md](TRANSLATING.md): UI আপনার ভাষায় আনুন: একটা লোকেল প্যাক আর রেজিস্ট্রিতে এক লাইন, আর **আংশিক অনুবাদও প্রথম PR হিসেবে স্বাগত**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md): সেটআপ, নিয়মকানুন আর PR কীভাবে এগোয় (`dev` ব্রাঞ্চে PR দিন)
 
 ## 📄 লাইসেন্স
 

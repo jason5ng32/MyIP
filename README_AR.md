@@ -80,25 +80,40 @@
 * ⚡ **اختصارات لوحة المفاتيح**: لكل وظيفة اختصار — اضغط `?` لعرض القائمة.
 * 🔤 **لغات متعددة**: تتوفر الواجهة بـ 6 لغات، وإضافة لغتك تحتاج إلى حزمة ترجمة واحدة فقط.
 
-## 📕 طريقة الاستخدام
+### 🎈 للمتعة فقط
 
-### استخدام Docker
+* 🧬 **أطلس الأنماط السيبرانية**: قراءة على طريقة MBTI لاتصالك ومتصفحك — أربع سمات، ورمز من أربعة أحرف، وواحد من 16 نمطًا مصوّرًا.
+
+## 📕 النشر والإعدادات
+
+### النشر باستخدام Docker
 
 أمر واحد وتبدأ العمل:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-أو انقر على زر «Deploy with Docker» في أعلى هذه الصفحة.
+سيعمل البرنامج على المنفذ 18966. هل تفضّل Docker Compose؟ ← [النشر باستخدام Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### النشر في بيئة Node
+### النشر باستخدام Node.js و pnpm
 
-تأكد من تثبيت Node.js، ثم استنسخ الشيفرة:
+تأكد من تثبيت Node.js 26 أو أحدث، ثم استنسخ الشيفرة:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+أنشئ ملف الإعدادات، ثم املأ الإعدادات الموضّحة [أدناه](#الإعدادات):
+
+```bash
+cp .env.example .env
 ```
 
 ثبّت المشروع وابنِه. يستخدم هذا المشروع pnpm، فإن لم يكن لديك فثبّته أولًا (يأتي npm مع Node، لذا يعمل هذا الأمر دائمًا):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-سيعمل البرنامج على المنفذ 18966.
+سيعمل البرنامج على المنفذ 18966. لإبقائه قيد التشغيل باستخدام pm2، راجع [النشر باستخدام Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ الإعدادات
+### الإعدادات
+
+تحتاج طريقتا النشر إلى الإعدادين نفسيهما:
 
 > [!IMPORTANT]
 > **بيانات اعتماد MaxMind GeoLite2 مطلوبة.** فهي تشغّل تحديد الموقع الجغرافي لعناوين IP والبحث عن ASN، وبدونها يعيد مصدر MaxMind الخطأ 503. وهي مجانية: ← [إعداد MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **المتغيّر `ALLOWED_DOMAINS` مطلوب عند استخدام نطاق حقيقي.** وهو قائمة السماح بأسماء المضيفين لواجهة API الخلفية (backend API)، وبدونه يتلقى كل طلب قادم من نطاق غير localhost الخطأ 403. ← [الوكيل العكسي والنطاقات](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **المتغيّر `ALLOWED_DOMAINS` مطلوب ما لم تكن تستخدم `localhost` فقط.** اضبطه على النطاق أو عنوان IP الذي تفتح به MyIP، من دون `https://` أو منفذ، وافصل بين القيم المتعددة بفاصلة إنجليزية (`,`). وبدونه يتلقى كل طلب API قادم من أي عنوان آخر الخطأ 403. ← [الوكيل العكسي والنطاقات](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 أما كل ما عدا ذلك — مفاتيح API الاختيارية، والأمان، والتسجيل، و Sentry، ونطاقات curl API — فمشروح في [مرجع متغيّرات البيئة](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [دليل المطوّر](https://docs.ipcheck.ing/developer) — النشر والإعداد والبنية والمساهمة
 * [قاعدة المعرفة](https://docs.ipcheck.ing/knowledge-base) — طريقة استخدام كل أداة، وتشخيص الشبكة خطوة بخطوة، ومفاهيم الشبكات
-
-## 🤝 المساهمة
-
-المساهمات مرحَّب بها! نحتفظ بمجموعة منتقاة من المهام المناسبة للمبتدئين، لكل منها مسارات الملفات الدقيقة ومعايير القبول والاختبارات التي تقودك إلى بناء ناجح:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — أضف محلّل DNS من بلدك، أو أضف قوائم مواقع منتقاة، أو ترجم ملف README إلى لغتك، أو حسّن الترجمات، وغير ذلك
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — اجعل الواجهة بلغتك: حزمة ترجمة وسطر واحد في السجل، و**الترجمة الجزئية طلب دمج أول مرحَّب به**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — الإعداد والأعراف وكيف تسير طلبات الدمج (استهدف الفرع `dev`)
 
 ## 💖 الرعاة والداعمون
 
@@ -189,6 +188,14 @@ MyIP مجاني ومفتوح المصدر، لكنه يعمل على خوادم 
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>مدير كلمات مرور وإدارة أسرار للأفراد والفرق.</sub> |
 
 هل ترغب في رعاية MyIP؟ [كن راعيًا](https://github.com/sponsors/jason5ng32)
+
+## 🤝 المساهمة
+
+المساهمات مرحَّب بها! نحتفظ بمجموعة منتقاة من المهام المناسبة للمبتدئين، لكل منها مسارات الملفات الدقيقة ومعايير القبول والاختبارات التي تقودك إلى بناء ناجح:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — أضف محلّل DNS من بلدك، أو أضف قوائم مواقع منتقاة، أو ترجم ملف README إلى لغتك، أو حسّن الترجمات، وغير ذلك
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — اجعل الواجهة بلغتك: حزمة ترجمة وسطر واحد في السجل، و**الترجمة الجزئية طلب دمج أول مرحَّب به**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — الإعداد والأعراف وكيف تسير طلبات الدمج (استهدف الفرع `dev`)
 
 ## 📄 الترخيص
 

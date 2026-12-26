@@ -35,6 +35,14 @@ describe('collectContributors', () => {
         ], committers), ['jason5ng32', 'person', ...AI, 'sentry[bot]']);
     });
 
+    it('lists a committer without a merged pull request after the authors, once', () => {
+        const committers = [user('landed-by-hand', 5), user('person', 3), user('claude', 81847)];
+        assert.deepEqual(logins([
+            pull(1, 'landed-by-hand', 5, null),
+            pull(2, 'person', 3, AT),
+        ], committers), ['person', 'landed-by-hand', ...AI]);
+    });
+
     it('leaves out unmerged pulls and deleted accounts', () => {
         assert.deepEqual(logins([pull(1, 'closed', 1, null), { number: 2, merged_at: AT, user: null }]), AI);
     });

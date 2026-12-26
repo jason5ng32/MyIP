@@ -80,25 +80,40 @@
 * ⚡ **Сочетания клавиш**: есть у каждой функции — нажмите `?`, чтобы увидеть список.
 * 🔤 **Несколько языков**: интерфейс доступен на 6 языках, а чтобы добавить свой, достаточно одного языкового пакета.
 
-## 📕 Использование
+### 🎈 Просто для удовольствия
 
-### Использование Docker
+* 🧬 **Атлас киберархетипов**: описание вашего подключения и браузера в духе MBTI — четыре черты, код из четырёх букв и один из 16 иллюстрированных архетипов.
+
+## 📕 Развёртывание и конфигурация
+
+### Развёртывание с Docker
 
 Одна команда — и всё готово:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Или нажмите кнопку «Deploy with Docker» в верхней части этой страницы.
+Приложение будет работать на порту 18966. Предпочитаете Docker Compose? → [Развёртывание с Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Развёртывание в среде Node
+### Развёртывание с Node.js и pnpm
 
-Убедитесь, что Node.js установлен, затем клонируйте репозиторий:
+Убедитесь, что установлен Node.js 26 или новее, затем клонируйте репозиторий:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Создайте файл конфигурации и заполните параметры, описанные [ниже](#конфигурация):
+
+```bash
+cp .env.example .env
 ```
 
 Установите зависимости и соберите проект. Проект использует pnpm — если он ещё не установлен, сначала установите его (npm входит в состав Node, поэтому эта команда всегда доступна):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-Приложение будет работать на порту 18966.
+Приложение будет работать на порту 18966. Чтобы приложение работало постоянно через pm2, см. [Развёртывание с Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Конфигурация
+### Конфигурация
+
+Для обоих способов развёртывания нужны одни и те же два параметра:
 
 > [!IMPORTANT]
 > **Учётные данные MaxMind GeoLite2 обязательны.** Они обеспечивают геолокацию IP и запросы ASN — без них источник MaxMind возвращает 503. Они бесплатны: → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` обязателен на реальном домене.** Это список разрешённых хостов для backend API — без него любой запрос с домена, отличного от localhost, получает 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` обязателен, если вы открываете MyIP не только через `localhost`.** Укажите домен или IP-адрес, по которому вы открываете MyIP, без `https://` и порта; несколько значений разделяйте запятыми. Без него любой запрос к API с другого адреса получает 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Всё остальное — необязательные ключи API, безопасность, логирование, Sentry, домены curl API — описано в [справочнике переменных окружения](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [Руководство разработчика](https://docs.ipcheck.ing/developer) — развёртывание, настройка, архитектура и участие в разработке
 * [База знаний](https://docs.ipcheck.ing/knowledge-base) — как пользоваться каждым инструментом, пошаговая диагностика сети и сетевые концепции
-
-## 🤝 Участие в проекте
-
-Мы рады вашему участию! У нас есть подборка задач для новичков — с точными путями к файлам, критериями приёмки и тестами, которые ведут вас к зелёной сборке:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — добавьте DNS-резолвер своей страны, расширьте подборки сайтов, переведите README на свой язык, улучшите переводы и не только
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — переведите интерфейс на свой язык: языковой пакет плюс одна строка в реестре, причём **частичный перевод — отличный первый PR**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — настройка окружения, соглашения и процесс работы с PR (направляйте их в ветку `dev`)
 
 ## 💖 Спонсоры и поддержка
 
@@ -189,6 +188,14 @@ MyIP бесплатный и с открытым исходным кодом, н
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Менеджер паролей и секретов для людей и команд.</sub> |
 
 Хотите поддержать MyIP? [Стать спонсором](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Участие в проекте
+
+Мы рады вашему участию! У нас есть подборка задач для новичков — с точными путями к файлам, критериями приёмки и тестами, которые ведут вас к зелёной сборке:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — добавьте DNS-резолвер своей страны, расширьте подборки сайтов, переведите README на свой язык, улучшите переводы и не только
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — переведите интерфейс на свой язык: языковой пакет плюс одна строка в реестре, причём **частичный перевод — отличный первый PR**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — настройка окружения, соглашения и процесс работы с PR (направляйте их в ветку `dev`)
 
 ## 📄 Лицензия
 

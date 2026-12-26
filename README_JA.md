@@ -80,25 +80,40 @@
 * ⚡ **キーボードショートカット**: すべての機能にショートカットを用意しています（`?` キーで一覧表示）。
 * 🔤 **多言語対応**: UIは6言語に対応しており、ロケールパックを1つ追加するだけで新しい言語に対応できます。
 
-## 📕 使い方
+### 🎈 お楽しみツール
 
-### Dockerを使う場合
+* 🧬 **サイバーアーキタイプ図鑑**: 接続環境とブラウザをMBTI風に読み解きます。4つの特性と4文字のコードから、イラスト付きの16タイプのうち1つがわかります。
+
+## 📕 デプロイと設定
+
+### Dockerでデプロイする
 
 コマンド1つで起動します:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-または、このページ上部の「Deploy with Docker」ボタンをクリックしてください。
+プログラムはポート `18966` で起動します。Docker Composeを使う場合 → [Dockerでのデプロイ](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Node環境でデプロイする場合
+### Node.jsとpnpmでデプロイする
 
-Node.jsがインストールされていることを確認し、リポジトリをクローンします:
+Node.js 26以降がインストールされていることを確認し、リポジトリをクローンします:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+設定ファイルを作成し、[下記](#設定)の項目を記入します:
+
+```bash
+cp .env.example .env
 ```
 
 依存関係をインストールしてビルドします。このプロジェクトはpnpmを使用しています。未インストールの場合は先にインストールしてください（Nodeに同梱されているnpmで導入できます）:
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-プログラムはポート `18966` で起動します。
+プログラムはポート `18966` で起動します。pm2で常時稼働させる方法は [Node.jsでのデプロイ](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs) を参照してください。
 
-## ⚙️ 設定
+### 設定
+
+どちらの方法でも、次の2つの設定が必要です:
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2の認証情報が必須です。** IPジオロケーションおよびASN検索に使用され、未設定の場合MaxMindソースは503を返します。無料で取得できます → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **実ドメインで運用する場合は `ALLOWED_DOMAINS` の設定が必須です。** バックエンドAPIの許可ホスト名リストであり、未設定だとlocalhost以外のドメインからのリクエストはすべて403になります。 → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`localhost` だけで使う場合を除き、`ALLOWED_DOMAINS` の設定が必須です。** MyIPを開くときに使うドメインまたはIPアドレスを、`https://` とポート番号を付けずに指定します。複数ある場合はカンマで区切ります。未設定だと、それ以外のアドレスからのAPIリクエストはすべて403になります。 → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 その他の設定（任意のAPIキー、セキュリティ、ログ、Sentry、curl API用ドメインなど）は [環境変数リファレンス](https://docs.ipcheck.ing/developer/reference/environment-variables) を参照してください。
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [開発者ガイド](https://docs.ipcheck.ing/developer) — デプロイ、設定、アーキテクチャ、コントリビュート方法
 * [ナレッジベース](https://docs.ipcheck.ing/knowledge-base) — 各ツールの使い方、ネットワーク診断の手順、ネットワーク基礎知識
-
-## 🤝 コントリビュート
-
-コントリビューションを歓迎します！初心者向けのタスクを厳選して公開しており、変更対象ファイル・受け入れ条件・テストが明記されています:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — お住まいの国のDNSリゾルバ追加、サイトリスト追加、READMEの翻訳、翻訳のブラッシュアップなど
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — UIの多言語化: ロケールパックとレジストリ1行の追加で対応でき、**部分的な翻訳も最初のPRとして歓迎されます**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — セットアップ手順、規約、PRの流れ（宛先ブランチは `dev` です）
 
 ## 💖 スポンサー & サポーター
 
@@ -189,6 +188,14 @@ MyIPは無料のオープンソースソフトウェアですが、実際のサ�
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>個人・チーム向けのパスワード管理およびシークレット管理。</sub> |
 
 MyIPへのスポンサーをご希望の方は [スポンサーになる](https://github.com/sponsors/jason5ng32) をご覧ください。
+
+## 🤝 コントリビュート
+
+コントリビューションを歓迎します！初心者向けのタスクを厳選して公開しており、変更対象ファイル・受け入れ条件・テストが明記されています:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — お住まいの国のDNSリゾルバ追加、サイトリスト追加、READMEの翻訳、翻訳のブラッシュアップなど
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — UIの多言語化: ロケールパックとレジストリ1行の追加で対応でき、**部分的な翻訳も最初のPRとして歓迎されます**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — セットアップ手順、規約、PRの流れ（宛先ブランチは `dev` です）
 
 ## 📄 ライセンス
 

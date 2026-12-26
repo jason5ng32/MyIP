@@ -80,25 +80,40 @@
 * ⚡ **鍵盤快速鍵**：每個功能都有對應快速鍵——按下 `?` 查看完整清單。
 * 🔤 **多語言**：UI 內建 6 種語言，新增你的語言只需一個語言包。
 
-## 📕 如何使用
+### 🎈 趣味工具
 
-### 使用 Docker
+* 🧬 **賽博人格圖鑑**：用類似 MBTI 的方式解讀你的網路連線與瀏覽器——四項特徵、一個四字母代碼，對應 16 種附插畫的賽博人格之一。
+
+## 📕 部署與設定
+
+### 使用 Docker 部署
 
 一條指令即可啟動：
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-也可以點選本頁頂部的「Deploy with Docker」按鈕。
+程式會執行在 18966 連接埠。想用 Docker Compose？→ [Docker 部署指南](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### 在 Node 環境部署
+### 使用 Node.js 和 pnpm 部署
 
-確保你已安裝 Node.js，然後複製程式碼：
+確保你已安裝 Node.js 26 或更新版本，然後複製程式碼：
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+建立設定檔，然後填寫[下方](#設定)說明的設定：
+
+```bash
+cp .env.example .env
 ```
 
 安裝與建置。本專案使用 pnpm——如果你還沒有，請先安裝（npm 隨 Node 一起提供，這條指令一定能用）：
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-程式會執行在 18966 連接埠。
+程式會執行在 18966 連接埠。想用 pm2 讓它持續執行，請看 [Node.js 部署指南](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs)。
 
-## ⚙️ 設定
+### 設定
+
+兩種部署方式都需要這兩項設定：
 
 > [!IMPORTANT]
 > **必須設定 MaxMind GeoLite2 憑證。** 它為 IP 地理位置與 ASN 查詢提供資料——未設定時，MaxMind 來源會回傳 503。憑證是免費的：→ [MaxMind 設定指南](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **使用真實網域時必須設定 `ALLOWED_DOMAINS`。** 它是後端 API 的主機名稱允許清單——未設定時，來自非 localhost 網域的每個請求都會收到 403。→ [反向代理與網域](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **除非你只透過 `localhost` 存取，否則必須設定 `ALLOWED_DOMAINS`。** 填寫你開啟 MyIP 時使用的網域或 IP 位址，不含 `https://` 和連接埠，多個以半形逗號分隔。未設定時，來自其他位址的每個 API 請求都會收到 403。 → [反向代理與網域](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 其餘一切——選用的 API Key、安全、日誌、Sentry、curl API 網域——都記錄在[環境變數參考](https://docs.ipcheck.ing/developer/reference/environment-variables)中。
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [開發者指南](https://docs.ipcheck.ing/developer) —— 部署、設定、架構說明與參與貢獻
 * [知識庫](https://docs.ipcheck.ing/knowledge-base) —— 每個工具的使用說明、逐步的網路問題診斷，以及網路概念入門
-
-## 🤝 參與貢獻
-
-歡迎參與貢獻！我們維護著一批對新手友善的任務，每條都寫明了具體檔案路徑與驗收標準，並有測試引導你完成：
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) —— 新增你所在國家的 DNS 解析服務、新增精選網站清單、把 README 翻譯成你的語言、潤飾翻譯等
-* 🌐 [TRANSLATING.md](TRANSLATING.md) —— 把 UI 帶到你的語言：一個語言包加上一行註冊表，而且 **部分翻譯也是歡迎的首次 PR**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) —— 環境架設、開發約定與 PR 流程（請將 PR 提交到 `dev` 分支）
 
 ## 💖 贊助商與支持者
 
@@ -189,6 +188,14 @@ MyIP 免費且開源，但它的運作離不開真實的伺服器、資料來源
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>為個人與團隊打造的密碼與機密管理工具。</sub> |
 
 有意贊助 MyIP？[成為贊助者](https://github.com/sponsors/jason5ng32)
+
+## 🤝 參與貢獻
+
+歡迎參與貢獻！我們維護著一批對新手友善的任務，每條都寫明了具體檔案路徑與驗收標準，並有測試引導你完成：
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) —— 新增你所在國家的 DNS 解析服務、新增精選網站清單、把 README 翻譯成你的語言、潤飾翻譯等
+* 🌐 [TRANSLATING.md](TRANSLATING.md) —— 把 UI 帶到你的語言：一個語言包加上一行註冊表，而且 **部分翻譯也是歡迎的首次 PR**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) —— 環境架設、開發約定與 PR 流程（請將 PR 提交到 `dev` 分支）
 
 ## 📄 授權條款
 

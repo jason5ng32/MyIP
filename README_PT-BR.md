@@ -80,25 +80,40 @@ Adicione a demonstração aos favoritos ou faça sua própria implantação.
 * ⚡ **Atalhos de teclado**: Toda função tem o seu — pressione `?` para ver a lista.
 * 🔤 **Vários idiomas**: A interface é distribuída em 6 idiomas, e adicionar o seu exige apenas um pacote de locale.
 
-## 📕 Como usar
+### 🎈 Só por diversão
 
-### Usando Docker
+* 🧬 **Atlas de Arquétipos Cyber**: Uma leitura no estilo MBTI da sua conexão e do seu navegador — quatro traços, um código de quatro letras e um dos 16 arquétipos ilustrados.
+
+## 📕 Implantação e configuração
+
+### Implantação com Docker
 
 Um comando e pronto:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Ou clique no botão "Deploy with Docker" no topo desta página.
+O programa será executado na porta 18966. Prefere Docker Compose? → [Implantar com Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Implantação em um ambiente Node
+### Implantação com Node.js e pnpm
 
-Certifique-se de que o Node.js esteja instalado e, em seguida, clone o código:
+Certifique-se de que o Node.js 26 ou posterior esteja instalado e, em seguida, clone o código:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Crie o arquivo de configuração e preencha as configurações descritas [abaixo](#configuração):
+
+```bash
+cp .env.example .env
 ```
 
 Instale e compile. Este projeto usa pnpm — se você ainda não o tiver, instale-o primeiro (o npm acompanha o Node; portanto, este comando sempre funciona):
@@ -114,25 +129,17 @@ Execute:
 pnpm start
 ```
 
-O programa será executado na porta 18966.
+O programa será executado na porta 18966. Para mantê-lo em execução com o pm2, consulte [Implantar com Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Configuração
+### Configuração
+
+As duas formas de implantação precisam das mesmas duas configurações:
 
 > [!IMPORTANT]
 > **As credenciais do MaxMind GeoLite2 são obrigatórias.** Elas viabilizam a geolocalização de IP e as consultas ASN — sem elas, a fonte MaxMind retorna 503. Elas são gratuitas: → [Configuração do MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` é obrigatório em um domínio real.** É a lista de nomes de host permitidos para a API de backend — sem ela, toda solicitação proveniente de um domínio que não seja localhost recebe 403. → [Proxy reverso e domínios](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` é obrigatório, a menos que você use apenas `localhost`.** Informe o domínio ou endereço IP pelo qual você abre o MyIP, sem `https://` nem porta; separe vários com vírgulas. Sem ele, toda solicitação à API vinda de qualquer outro endereço recebe 403. → [Proxy reverso e domínios](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Todo o restante — chaves de API opcionais, segurança, registros, Sentry e os domínios da API curl — está documentado na [referência de variáveis de ambiente](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,14 +149,6 @@ Os guias completos estão no Centro de Documentação do MyIP: **[docs.ipcheck.i
 
 * [Guia do desenvolvedor](https://docs.ipcheck.ing/developer) — implantação, configuração, arquitetura e contribuição
 * [Base de conhecimento](https://docs.ipcheck.ing/knowledge-base) — como usar cada ferramenta, diagnóstico de rede passo a passo e conceitos de redes
-
-## 🤝 Contribuições
-
-As contribuições são bem-vindas! Mantemos uma seleção de tarefas adequadas para iniciantes — cada uma com caminhos de arquivo exatos, critérios de aceitação e testes que conduzem a uma compilação bem-sucedida:
-
-* 🏷️ [Issues para iniciantes](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — adicione um resolvedor DNS do seu país, inclua listas de sites selecionadas, traduza o README para seu idioma, aprimore traduções e muito mais
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — leve a UI ao seu idioma: um pacote de locale e uma linha no registro; uma **tradução parcial é bem-vinda em uma primeira PR**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — instalação, convenções e o fluxo das PRs (direcione-as para a branch `dev`)
 
 ## 💖 Patrocinadores e apoiadores
 
@@ -189,6 +188,14 @@ Os apoiadores oferecem ao MyIP serviços ou créditos gratuitos para as ferramen
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Gerenciador de senhas e segredos para pessoas e equipes.</sub> |
 
 Quer patrocinar o MyIP? [Seja um patrocinador](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Contribuições
+
+As contribuições são bem-vindas! Mantemos uma seleção de tarefas adequadas para iniciantes — cada uma com caminhos de arquivo exatos, critérios de aceitação e testes que conduzem a uma compilação bem-sucedida:
+
+* 🏷️ [Issues para iniciantes](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — adicione um resolvedor DNS do seu país, inclua listas de sites selecionadas, traduza o README para seu idioma, aprimore traduções e muito mais
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — leve a UI ao seu idioma: um pacote de locale e uma linha no registro; uma **tradução parcial é bem-vinda em uma primeira PR**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — instalação, convenções e o fluxo das PRs (direcione-as para a branch `dev`)
 
 ## 📄 Licença
 

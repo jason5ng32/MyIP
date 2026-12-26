@@ -77,25 +77,40 @@ Feel free to bookmark the demo or deploy your own.
 * ⚡ **Keyboard Shortcuts**: Every function has one — press `?` to see the list.
 * 🔤 **Multiple Languages**: The UI ships in 6 languages, and adding yours takes one locale pack.
 
-## 📕 How to Use
+### 🎈 Just for Fun
 
-### Using Docker
+* 🧬 **Cyber Archetype Atlas**: An MBTI-style reading of your connection and browser — four traits, a four-letter code, and one of 16 illustrated archetypes.
+
+## 📕 Deployment & Configuration
+
+### Deploying with Docker
 
 One command and you're up:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Or click the "Deploy with Docker" button at the top of this page.
+The program will run on port 18966. Prefer Docker Compose? → [Deploy with Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Deploying in a Node Environment
+### Deploying with Node.js and pnpm
 
-Make sure you have Node.js installed, then clone the code:
+Make sure you have Node.js 26 or later installed, then clone the code:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Create your configuration file, then fill in the settings described [below](#configuration):
+
+```bash
+cp .env.example .env
 ```
 
 Install and build. This project uses pnpm — if you don't have it, install it first (npm ships with Node, so this command always works):
@@ -111,25 +126,17 @@ Run:
 pnpm start
 ```
 
-The program will run on port 18966.
+The program will run on port 18966. To keep it running with pm2, see [Deploy with Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Configuration
+### Configuration
+
+Both ways of deploying need the same two settings:
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2 credentials are required.** They power IP geolocation and ASN lookups — without them, the MaxMind source returns 503. They're free: → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` is required on a real domain.** It's the hostname allowlist for the backend API — without it, every request from a non-localhost domain gets 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` is required unless you only use `localhost`.** Set it to the domain or IP address you open MyIP at, without `https://` or a port; separate several with commas. Without it, every API request from any other address gets 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Everything else — optional API keys, security, logging, Sentry, the curl API domains — is documented in the [Environment Variables reference](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -139,6 +146,45 @@ Full guides live in the MyIP Docs Center: **[docs.ipcheck.ing](https://docs.ipch
 
 * [Developer Guide](https://docs.ipcheck.ing/developer) — deployment, configuration, architecture, and contributing
 * [Knowledge Base](https://docs.ipcheck.ing/knowledge-base) — how to use every tool, step-by-step network diagnosis, and networking concepts
+
+## 💖 Sponsors & Supporters
+
+MyIP is free and open source, but it runs on real servers, data sources and services. These companies help keep it that way, and they all make good products.
+
+**Sponsors**
+
+<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
+↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — Residential, mobile and static ISP proxies. 98.7% of IPs rated low risk by Scamalytics. Code MYIP30: 30% off.
+
+&nbsp;
+
+<a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
+↳ **<a href="https://neon.com">Neon</a>** — Neon is a serverless, branchable backend for apps and agents, built on Lakebase Postgres with Auth, Object Storage, Realtime, Functions, and an AI Gateway.
+
+&nbsp;
+
+<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
+↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — High-performance KVM VPS with global locations, fast connectivity, and IPv4 & IPv6 included.
+
+----
+
+**Supporters**
+
+Supporters provide MyIP with free services or credits for the tools and infrastructure the project relies on. Thank you for backing open source.
+
+| Supporter | What they do |
+| --- | --- |
+| <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="30" /></a> | <sub>Global network for CDN, security, DNS and serverless apps.</sub> |
+| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="30" /></a> | <sub>A nonprofit organization at Oregon State University working for the advancement of open source technologies.</sub> |
+| <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="30" /></a> | <sub>Application monitoring with error tracking, tracing and session replay.</sub> |
+| <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>IP intelligence API and databases for geolocation, ASN, VPN and abuse detection.</sub> |
+| <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>IP geolocation API with proxy, VPN and hosting detection, plus domain WHOIS lookup.</sub> |
+| <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>AI code review that understands your whole codebase.</sub> |
+| <a href="https://macroscope.com/"><img src="https://res.ipcheck.ing/img/macroscope_logo.png" alt="Macroscope" height="30" /></a> | <sub>AI code review that catches bugs before they ship.</sub> |
+| <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>Documentation platform for technical teams.</sub> |
+| <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Password manager and secrets management for people and teams.</sub> |
+
+Interested in sponsoring MyIP? [Become a sponsor](https://github.com/sponsors/jason5ng32)
 
 ## 🤝 Contributing
 
@@ -204,6 +250,9 @@ Thanks to everyone who has contributed to MyIP:
 <a href="https://github.com/akshaytheflash"><img src="https://avatars.githubusercontent.com/u/218779263?s=96" width="48" height="48" alt="akshaytheflash" /></a>
 <a href="https://github.com/yashnimde-ship-it"><img src="https://avatars.githubusercontent.com/u/236161965?s=96" width="48" height="48" alt="yashnimde-ship-it" /></a>
 <a href="https://github.com/vfes123"><img src="https://avatars.githubusercontent.com/u/158533157?s=96" width="48" height="48" alt="vfes123" /></a>
+<a href="https://github.com/Paarth2006"><img src="https://avatars.githubusercontent.com/u/98110318?s=96" width="48" height="48" alt="Paarth2006" /></a>
+<a href="https://github.com/erendirek"><img src="https://avatars.githubusercontent.com/u/68911665?s=96" width="48" height="48" alt="erendirek" /></a>
+<a href="https://github.com/AminAskariX"><img src="https://avatars.githubusercontent.com/u/146636199?s=96" width="48" height="48" alt="AminAskariX" /></a>
 <a href="https://github.com/claude"><img src="https://avatars.githubusercontent.com/u/81847?s=96" width="48" height="48" alt="claude" /></a>
 <a href="https://github.com/codex"><img src="https://avatars.githubusercontent.com/u/267193182?s=96" width="48" height="48" alt="codex" /></a>
 <a href="https://github.com/google-antigravity"><img src="https://avatars.githubusercontent.com/u/242056456?s=96" width="48" height="48" alt="google-antigravity" /></a>
@@ -212,45 +261,6 @@ Thanks to everyone who has contributed to MyIP:
 <a href="https://github.com/apps/sentry"><img src="https://avatars.githubusercontent.com/in/12637?s=96" width="48" height="48" alt="sentry[bot]" /></a>
 </p>
 <!-- contributors:end -->
-
-## 💖 Sponsors & Supporters
-
-MyIP is free and open source, but it runs on real servers, data sources and services. These companies help keep it that way, and they all make good products.
-
-**Sponsors**
-
-<a href="https://proxylane.dev/go/myip-gh"><img src="https://res.ipcheck.ing/img/proxylane_logo.png" alt="ProxyLane" height="50" /></a><br />
-↳ **<a href="https://proxylane.dev/go/myip-gh">ProxyLane</a>** — Residential, mobile and static ISP proxies. 98.7% of IPs rated low risk by Scamalytics. Code MYIP30: 30% off.
-
-&nbsp;
-
-<a href="https://neon.com"><img src="https://res.ipcheck.ing/img/neon_sps.png" alt="Neon" height="50" /></a><br />
-↳ **<a href="https://neon.com">Neon</a>** — Neon is a serverless, branchable backend for apps and agents, built on Lakebase Postgres with Auth, Object Storage, Realtime, Functions, and an AI Gateway.
-
-&nbsp;
-
-<a href="https://vps.hosting/?affid=2795"><img src="https://res.ipcheck.ing/img/vps_sps.png" alt="V.PS" height="40" /></a><br />
-↳ **<a href="https://vps.hosting/?affid=2795">V.PS</a>** — High-performance KVM VPS with global locations, fast connectivity, and IPv4 & IPv6 included.
-
-----
-
-**Supporters**
-
-Supporters provide MyIP with free services or credits for the tools and infrastructure the project relies on. Thank you for backing open source.
-
-| Supporter | What they do |
-| --- | --- |
-| <a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://res.ipcheck.ing/img/cf_logo2.png" alt="Cloudflare Project Alexandria" height="30" /></a> | <sub>Global network for CDN, security, DNS and serverless apps.</sub> |
-| <a href="https://osuosl.org/"><img src="https://res.ipcheck.ing/img/osl_logo.png" alt="OSU Open Source Lab" height="30" /></a> | <sub>A nonprofit organization at Oregon State University working for the advancement of open source technologies.</sub> |
-| <a href="https://www.sentry.io"><img src="https://res.ipcheck.ing/img/sentry_logo.png" alt="Sentry" height="30" /></a> | <sub>Application monitoring with error tracking, tracing and session replay.</sub> |
-| <a href="https://ipapi.is/?ref=myip"><img src="https://res.ipcheck.ing/img/ipapi_is_logo.png" alt="IPAPI.is" height="30" /></a> | <sub>IP intelligence API and databases for geolocation, ASN, VPN and abuse detection.</sub> |
-| <a href="https://www.ip2location.io"><img src="https://res.ipcheck.ing/img/ip2location_logo.png" alt="IP2Location.io" height="30" /></a> | <sub>IP geolocation API with proxy, VPN and hosting detection, plus domain WHOIS lookup.</sub> |
-| <a href="https://www.greptile.com/"><img src="https://res.ipcheck.ing/img/greptile_logo.png" alt="Greptile" height="30" /></a> | <sub>AI code review that understands your whole codebase.</sub> |
-| <a href="https://macroscope.com/"><img src="https://res.ipcheck.ing/img/macroscope_logo.png" alt="Macroscope" height="30" /></a> | <sub>AI code review that catches bugs before they ship.</sub> |
-| <a href="https://www.gitbook.com"><img src="https://res.ipcheck.ing/img/gitbook_logo.png" alt="GitBook" height="30" /></a> | <sub>Documentation platform for technical teams.</sub> |
-| <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Password manager and secrets management for people and teams.</sub> |
-
-Interested in sponsoring MyIP? [Become a sponsor](https://github.com/sponsors/jason5ng32)
 
 ## 📄 License
 

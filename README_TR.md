@@ -80,25 +80,40 @@ Demoyu yer imlerinize ekleyebilir veya kendiniz kurabilirsiniz.
 * ⚡ **Klavye Kısayolları**: Her işlevin bir kısayolu vardır; listeyi görmek için `?` tuşuna basın.
 * 🔤 **Çoklu Dil**: Arayüz 6 dilde sunulur ve kendi dilinizi eklemek tek bir dil paketi gerektirir.
 
-## 📕 Nasıl Kullanılır
+### 🎈 Sadece Eğlence İçin
 
-### Docker ile
+* 🧬 **Siber Arketip Atlası**: Bağlantınızın ve tarayıcınızın MBTI tarzı bir yorumu: dört özellik, dört harfli bir kod ve 16 resimli arketipten biri.
+
+## 📕 Kurulum ve Yapılandırma
+
+### Docker ile Kurulum
 
 Tek komutla başlayın:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Ya da bu sayfanın üstündeki "Deploy with Docker" düğmesine tıklayın.
+Program 18966 numaralı bağlantı noktasında çalışacaktır. Docker Compose mu tercih ediyorsunuz? → [Docker ile Kurulum](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Node Ortamında Kurulum
+### Node.js ve pnpm ile Kurulum
 
-Node.js'in kurulu olduğundan emin olun, ardından kodu klonlayın:
+Node.js 26 veya daha yeni bir sürümün kurulu olduğundan emin olun, ardından kodu klonlayın:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Yapılandırma dosyanızı oluşturun, ardından [aşağıda](#yapılandırma) açıklanan ayarları doldurun:
+
+```bash
+cp .env.example .env
 ```
 
 Kurun ve derleyin. Bu proje pnpm kullanır; yoksa önce kurun (npm, Node ile birlikte gelir, bu yüzden bu komut her zaman çalışır):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-Program 18966 numaralı bağlantı noktasında çalışacaktır.
+Program 18966 numaralı bağlantı noktasında çalışacaktır. pm2 ile sürekli çalışır durumda tutmak için [Node.js ile Kurulum](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs) sayfasına bakın.
 
-## ⚙️ Yapılandırma
+### Yapılandırma
+
+Her iki kurulum yöntemi de aynı iki ayarı gerektirir:
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2 kimlik bilgileri gereklidir.** IP konum bulma ve ASN sorgularını bunlar sağlar; olmazsa MaxMind kaynağı 503 döndürür. Ücretsizdir: → [MaxMind Kurulumu](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **Gerçek bir alan adında `ALLOWED_DOMAINS` gereklidir.** Arka uç API'sinin ana bilgisayar adı izin listesidir; olmazsa localhost dışındaki bir alan adından gelen her istek 403 alır. → [Ters Proxy ve Alan Adları](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **Yalnızca `localhost` kullanmıyorsanız `ALLOWED_DOMAINS` gereklidir.** MyIP'yi açtığınız alan adını veya IP adresini `https://` ve bağlantı noktası olmadan yazın; birden fazlaysa virgülle ayırın. Olmazsa başka bir adresten gelen her API isteği 403 alır. → [Ters Proxy ve Alan Adları](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Geri kalan her şey (isteğe bağlı API anahtarları, güvenlik, günlükleme, Sentry, curl API alan adları) [Ortam Değişkenleri başvurusunda](https://docs.ipcheck.ing/developer/reference/environment-variables) belgelenmiştir.
 
@@ -142,14 +149,6 @@ Tüm kılavuzlar MyIP Belge Merkezi'nde: **[docs.ipcheck.ing](https://docs.ipche
 
 * [Geliştirici Kılavuzu](https://docs.ipcheck.ing/developer): dağıtım, yapılandırma, mimari ve katkıda bulunma
 * [Bilgi Bankası](https://docs.ipcheck.ing/knowledge-base): her aracın kullanımı, adım adım ağ tanılama ve ağ kavramları
-
-## 🤝 Katkıda Bulunma
-
-Katkılar memnuniyetle karşılanır! Başlangıç dostu görevlerden oluşan özenle seçilmiş bir liste tutuyoruz; her birinde tam dosya yolları, kabul ölçütleri ve sizi yeşil bir derlemeye ulaştıran testler var:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): ülkenizden bir DNS çözücü ekleyin, hazır site listeleri ekleyin, README'yi kendi dilinize çevirin, çevirileri iyileştirin ve daha fazlası
-* 🌐 [TRANSLATING.md](TRANSLATING.md): arayüzü kendi dilinize getirin; bir dil paketi ve bir kayıt satırı yeterli, **kısmi çeviri de memnuniyetle karşılanan bir ilk PR'dır**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md): kurulum, kurallar ve PR'ların nasıl ilerlediği (`dev` dalını hedefleyin)
 
 ## 💖 Sponsorlar ve Destekçiler
 
@@ -189,6 +188,14 @@ Destekçiler, projenin dayandığı araçlar ve altyapı için MyIP’ye ücrets
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Bireyler ve ekipler için parola ve gizli bilgi yönetimi.</sub> |
 
 MyIP'ye sponsor olmak mı istiyorsunuz? [Sponsor olun](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Katkıda Bulunma
+
+Katkılar memnuniyetle karşılanır! Başlangıç dostu görevlerden oluşan özenle seçilmiş bir liste tutuyoruz; her birinde tam dosya yolları, kabul ölçütleri ve sizi yeşil bir derlemeye ulaştıran testler var:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): ülkenizden bir DNS çözücü ekleyin, hazır site listeleri ekleyin, README'yi kendi dilinize çevirin, çevirileri iyileştirin ve daha fazlası
+* 🌐 [TRANSLATING.md](TRANSLATING.md): arayüzü kendi dilinize getirin; bir dil paketi ve bir kayıt satırı yeterli, **kısmi çeviri de memnuniyetle karşılanan bir ilk PR'dır**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md): kurulum, kurallar ve PR'ların nasıl ilerlediği (`dev` dalını hedefleyin)
 
 ## 📄 Lisans
 

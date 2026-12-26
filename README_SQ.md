@@ -80,25 +80,40 @@ Mund ta ruani demon te faqeshënuesit ose të vendosni instancën tuaj.
 * ⚡ **Shkurtoret e tastierës**: Çdo funksion ka një të tillë — shtypni `?` për të parë listën.
 * 🔤 **Shumë gjuhë**: Ndërfaqja vjen në 6 gjuhë, dhe shtimi i gjuhës suaj kërkon vetëm një paketë lokalizimi.
 
-## 📕 Si ta përdorni
+### 🎈 Thjesht për qejf
 
-### Me Docker
+* 🧬 **Atlasi i arketipeve kibernetike**: Një lexim në stilin MBTI i lidhjes dhe shfletuesit tuaj — katër tipare, një kod me katër shkronja dhe një nga 16 arketipet e ilustruara.
+
+## 📕 Vendosja dhe konfigurimi
+
+### Vendosja me Docker
 
 Një komandë dhe jeni gati:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Ose klikoni butonin "Deploy with Docker" në krye të kësaj faqeje.
+Programi do të ekzekutohet në portën 18966. Preferoni Docker Compose? → [Deploy with Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Vendosja në një mjedis Node
+### Vendosja me Node.js dhe pnpm
 
-Sigurohuni që keni të instaluar Node.js, pastaj klononi kodin:
+Sigurohuni që keni të instaluar Node.js 26 ose më të ri, pastaj klononi kodin:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Krijoni skedarin e konfigurimit, pastaj plotësoni cilësimet e përshkruara [më poshtë](#konfigurimi):
+
+```bash
+cp .env.example .env
 ```
 
 Instaloni dhe ndërtoni. Ky projekt përdor pnpm — nëse nuk e keni, instalojeni së pari (npm vjen me Node, ndaj kjo komandë funksionon gjithmonë):
@@ -114,25 +129,17 @@ Ekzekutoni:
 pnpm start
 ```
 
-Programi do të ekzekutohet në portën 18966.
+Programi do të ekzekutohet në portën 18966. Për ta mbajtur në punë me pm2, shihni [Deploy with Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Konfigurimi
+### Konfigurimi
+
+Të dyja mënyrat e vendosjes kërkojnë të njëjtat dy cilësime:
 
 > [!IMPORTANT]
 > **Kredencialet e MaxMind GeoLite2 janë të detyrueshme.** Ato mundësojnë gjeolokacionin e IP-ve dhe kërkimet ASN — pa to, burimi MaxMind kthen 503. Janë falas: → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` është i detyrueshëm në një domen real.** Është lista e lejuar e emrave të hosteve për API-në e backend-it — pa të, çdo kërkesë nga një domen që nuk është localhost merr 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` është i detyrueshëm, përveç nëse përdorni vetëm `localhost`.** Vendosni domenin ose adresën IP me të cilën hapni MyIP, pa `https://` dhe pa portë; ndajini me presje nëse janë disa. Pa të, çdo kërkesë API nga një adresë tjetër merr 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Gjithçka tjetër — çelësat opsionalë API, siguria, regjistrimi, Sentry, domenet e API-së curl — është dokumentuar te [Environment Variables reference](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,14 +149,6 @@ Udhëzuesit e plotë ndodhen në Qendrën e Dokumentacionit të MyIP: **[docs.ip
 
 * [Developer Guide](https://docs.ipcheck.ing/developer) — vendosja, konfigurimi, arkitektura dhe kontributi
 * [Knowledge Base](https://docs.ipcheck.ing/knowledge-base) — si të përdorni çdo mjet, diagnostikimi i rrjetit hap pas hapi dhe konceptet e rrjetit
-
-## 🤝 Kontributi
-
-Kontributet janë të mirëpritura! Mbajmë një grup të kuruar detyrash të përshtatshme për fillestarët — secila me shtigje të sakta skedarësh, kritere pranimi dhe teste që ju udhëheqin drejt një ndërtimi të suksesshëm:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — shtoni një zgjidhës DNS nga shteti juaj, shtoni lista të kuruara faqesh, përktheni README-në në gjuhën tuaj, përmirësoni përkthimet e të tjera
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — sillni ndërfaqen në gjuhën tuaj: një paketë lokalizimi plus një rresht në regjistër, dhe **një përkthim i pjesshëm është një PR i parë i mirëpritur**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — konfigurimi, konventat dhe si rrjedhin PR-të (synoni degën `dev`)
 
 ## 💖 Sponsorët dhe mbështetësit
 
@@ -189,6 +188,14 @@ Mbështetësit i ofrojnë MyIP shërbime ose kredite falas për mjetet dhe infra
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Menaxher fjalëkalimesh dhe sekretesh për individë dhe ekipe.</sub> |
 
 Jeni të interesuar të sponsorizoni MyIP? [Bëhu sponsor](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Kontributi
+
+Kontributet janë të mirëpritura! Mbajmë një grup të kuruar detyrash të përshtatshme për fillestarët — secila me shtigje të sakta skedarësh, kritere pranimi dhe teste që ju udhëheqin drejt një ndërtimi të suksesshëm:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — shtoni një zgjidhës DNS nga shteti juaj, shtoni lista të kuruara faqesh, përktheni README-në në gjuhën tuaj, përmirësoni përkthimet e të tjera
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — sillni ndërfaqen në gjuhën tuaj: një paketë lokalizimi plus një rresht në regjistër, dhe **një përkthim i pjesshëm është një PR i parë i mirëpritur**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — konfigurimi, konventat dhe si rrjedhin PR-të (synoni degën `dev`)
 
 ## 📄 Licenca
 

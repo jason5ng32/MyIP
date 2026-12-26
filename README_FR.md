@@ -80,25 +80,40 @@ N'hésitez pas à mettre la démo en favori ou à déployer votre propre instanc
 * ⚡ **Raccourcis clavier** : Chaque fonction a le sien — appuyez sur `?` pour afficher la liste.
 * 🔤 **Multilingue** : L'interface est disponible en 6 langues, et ajouter la vôtre ne demande qu'un paquet de langue.
 
-## 📕 Comment utiliser
+### 🎈 Pour le plaisir
 
-### Avec Docker
+* 🧬 **Atlas des Archétypes Cyber** : Une lecture façon MBTI de votre connexion et de votre navigateur — quatre traits, un code de quatre lettres et un archétype illustré parmi 16.
+
+## 📕 Déploiement et configuration
+
+### Déploiement avec Docker
 
 Une seule commande et c'est parti :
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Ou cliquez sur le bouton « Deploy with Docker » en haut de cette page.
+Le programme s'exécutera sur le port 18966. Vous préférez Docker Compose ? → [Déployer avec Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Déploiement dans un environnement Node
+### Déploiement avec Node.js et pnpm
 
-Assurez-vous d'avoir Node.js installé, puis clonez le code :
+Assurez-vous d'avoir Node.js 26 ou une version ultérieure, puis clonez le code :
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Créez votre fichier de configuration, puis renseignez les paramètres décrits [plus bas](#configuration) :
+
+```bash
+cp .env.example .env
 ```
 
 Installez et compilez. Ce projet utilise pnpm — si vous ne l'avez pas, installez-le d'abord (npm est fourni avec Node, donc cette commande fonctionne toujours) :
@@ -114,25 +129,17 @@ Lancez :
 pnpm start
 ```
 
-Le programme s'exécutera sur le port 18966.
+Le programme s'exécutera sur le port 18966. Pour le garder actif avec pm2, consultez [Déployer avec Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Configuration
+### Configuration
+
+Les deux méthodes de déploiement demandent les deux mêmes paramètres :
 
 > [!IMPORTANT]
 > **Les identifiants MaxMind GeoLite2 sont requis.** Ils alimentent la géolocalisation IP et les recherches ASN — sans eux, la source MaxMind renvoie une erreur 503. Ils sont gratuits : → [Configuration MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` est requis sur un vrai domaine.** C'est la liste blanche de noms d'hôte pour l'API backend — sans elle, toute requête venant d'un domaine autre que localhost reçoit un 403. → [Reverse proxy et domaines](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` est requis, sauf si vous n'utilisez que `localhost`.** Indiquez le domaine ou l'adresse IP avec lequel vous ouvrez MyIP, sans `https://` ni port ; séparez plusieurs valeurs par des virgules. Sans ce paramètre, toute requête API venant d'une autre adresse reçoit un 403. → [Reverse proxy et domaines](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Tout le reste — clés API optionnelles, sécurité, journalisation, Sentry, domaines de l'API curl — est documenté dans la [référence des variables d'environnement](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,14 +149,6 @@ Les guides complets se trouvent dans le centre de documentation MyIP : **[docs.
 
 * [Guide du développeur](https://docs.ipcheck.ing/developer) — déploiement, configuration, architecture et contribution
 * [Base de connaissances](https://docs.ipcheck.ing/knowledge-base) — comment utiliser chaque outil, diagnostic réseau pas à pas et concepts réseau
-
-## 🤝 Contribuer
-
-Les contributions sont les bienvenues ! Nous maintenons une sélection de tâches adaptées aux débutants — chacune avec les chemins de fichiers exacts, des critères d'acceptation et des tests qui vous guident jusqu'à un build vert :
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — ajouter un résolveur DNS de votre pays, enrichir les listes de sites sélectionnées, traduire le README dans votre langue, peaufiner les traductions, et plus encore
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — mettez l'interface dans votre langue : un paquet de langue plus une ligne dans le registre, et **une traduction partielle est une première PR bienvenue**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — installation, conventions et cheminement des PR (ciblez la branche `dev`)
 
 ## 💖 Sponsors et soutiens
 
@@ -189,6 +188,14 @@ Ces soutiens fournissent gratuitement à MyIP des services ou des crédits pour 
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Gestionnaire de mots de passe et de secrets pour les particuliers et les équipes.</sub> |
 
 Envie de soutenir MyIP ? [Devenir sponsor](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Contribuer
+
+Les contributions sont les bienvenues ! Nous maintenons une sélection de tâches adaptées aux débutants — chacune avec les chemins de fichiers exacts, des critères d'acceptation et des tests qui vous guident jusqu'à un build vert :
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — ajouter un résolveur DNS de votre pays, enrichir les listes de sites sélectionnées, traduire le README dans votre langue, peaufiner les traductions, et plus encore
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — mettez l'interface dans votre langue : un paquet de langue plus une ligne dans le registre, et **une traduction partielle est une première PR bienvenue**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — installation, conventions et cheminement des PR (ciblez la branche `dev`)
 
 ## 📄 Licence
 

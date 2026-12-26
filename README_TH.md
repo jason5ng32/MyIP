@@ -80,25 +80,40 @@
 * ⚡ **คีย์ลัด**: ทุกฟังก์ชันมีคีย์ลัด กด `?` เพื่อดูรายการทั้งหมด
 * 🔤 **หลายภาษา**: หน้าเว็บมีให้ 6 ภาษา และเพิ่มภาษาของคุณได้ด้วยไฟล์ภาษาเพียงชุดเดียว
 
-## 📕 วิธีใช้งาน
+### 🎈 เพื่อความสนุก
 
-### ใช้ Docker
+* 🧬 **Cyber Archetype Atlas**: อ่านบุคลิกจากการเชื่อมต่อและเบราว์เซอร์ของคุณในสไตล์ MBTI ได้ลักษณะ 4 ด้าน รหัส 4 ตัวอักษร และ 1 ใน 16 บุคลิกพร้อมภาพประกอบ
+
+## 📕 การติดตั้งและการตั้งค่า
+
+### ติดตั้งด้วย Docker
 
 คำสั่งเดียวก็พร้อมใช้งาน:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-หรือกดปุ่ม "Deploy with Docker" ที่ด้านบนของหน้านี้
+โปรแกรมจะทำงานที่พอร์ต 18966 ถ้าต้องการใช้ Docker Compose → [ติดตั้งด้วย Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### ติดตั้งในสภาพแวดล้อม Node
+### ติดตั้งด้วย Node.js และ pnpm
 
-ตรวจให้แน่ใจว่าติดตั้ง Node.js แล้ว จากนั้น clone โค้ด:
+ตรวจให้แน่ใจว่าติดตั้ง Node.js 26 ขึ้นไปแล้ว จากนั้น clone โค้ด:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+สร้างไฟล์ตั้งค่า แล้วกรอกค่าตามที่อธิบายไว้[ด้านล่าง](#การตั้งค่า):
+
+```bash
+cp .env.example .env
 ```
 
 ติดตั้งและ build โปรเจกต์นี้ใช้ pnpm ถ้ายังไม่มี ให้ติดตั้งก่อน (npm มากับ Node อยู่แล้ว คำสั่งนี้จึงใช้ได้เสมอ):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-โปรแกรมจะทำงานที่พอร์ต 18966
+โปรแกรมจะทำงานที่พอร์ต 18966 ถ้าต้องการให้ทำงานต่อเนื่องด้วย pm2 ดู [ติดตั้งด้วย Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs)
 
-## ⚙️ การตั้งค่า
+### การตั้งค่า
+
+การติดตั้งทั้งสองแบบต้องตั้งค่าสองอย่างนี้เหมือนกัน:
 
 > [!IMPORTANT]
 > **ต้องมีข้อมูลบัญชี MaxMind GeoLite2** ใช้สำหรับระบุตำแหน่ง IP และค้นหา ASN ถ้าไม่มี แหล่งข้อมูล MaxMind จะตอบกลับเป็น 503 สมัครได้ฟรี → [ตั้งค่า MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **ต้องตั้ง `ALLOWED_DOMAINS` เมื่อใช้กับโดเมนจริง** เป็นรายการชื่อโฮสต์ที่อนุญาตให้เรียก API หลังบ้าน ถ้าไม่ตั้ง ทุกคำขอจากโดเมนที่ไม่ใช่ localhost จะได้ 403 → [Reverse Proxy และโดเมน](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **ต้องตั้ง `ALLOWED_DOMAINS` เว้นแต่จะใช้ผ่าน `localhost` เท่านั้น** ใส่โดเมนหรือที่อยู่ IP ที่ใช้เปิด MyIP โดยไม่ต้องมี `https://` หรือพอร์ต ถ้ามีหลายค่าให้คั่นด้วยเครื่องหมายจุลภาค ถ้าไม่ตั้ง ทุกคำขอ API จากที่อยู่อื่นจะได้ 403 → [Reverse Proxy และโดเมน](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 การตั้งค่าอื่นทั้งหมด เช่น API key เสริม ความปลอดภัย การเก็บ log, Sentry และโดเมนสำหรับ curl API มีอธิบายไว้ใน[เอกสารอ้างอิงตัวแปรสภาพแวดล้อม](https://docs.ipcheck.ing/developer/reference/environment-variables)
 
@@ -142,14 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [คู่มือนักพัฒนา](https://docs.ipcheck.ing/developer) — การติดตั้ง การตั้งค่า สถาปัตยกรรม และการร่วมพัฒนา
 * [ฐานความรู้](https://docs.ipcheck.ing/knowledge-base) — วิธีใช้เครื่องมือทุกตัว การวินิจฉัยเครือข่ายทีละขั้น และแนวคิดด้านเครือข่าย
-
-## 🤝 ร่วมพัฒนา
-
-ยินดีต้อนรับทุกการมีส่วนร่วม! เราคัดงานที่เหมาะกับมือใหม่ไว้ให้ แต่ละงานระบุไฟล์ที่ต้องแก้ เกณฑ์การรับงาน และมีเทสต์คอยนำทางจนกว่าจะ build ผ่าน:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — เพิ่ม DNS resolver จากประเทศของคุณ เพิ่มรายการเว็บ แปล README เป็นภาษาของคุณ ขัดเกลาคำแปล และอื่น ๆ
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — แปลหน้าเว็บเป็นภาษาของคุณ ใช้ไฟล์ภาษาหนึ่งชุดกับการลงทะเบียนหนึ่งบรรทัด และ**แปลแค่บางส่วนก็ส่งเป็น PR แรกได้**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — การเตรียมเครื่อง ข้อตกลงต่าง ๆ และขั้นตอนของ PR (ส่งเข้า branch `dev`)
 
 ## 💖 ผู้สนับสนุน
 
@@ -189,6 +188,14 @@ Supporters มอบบริการหรือเครดิตให้ My
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>ตัวจัดการรหัสผ่านและข้อมูลลับสำหรับบุคคลและทีม</sub> |
 
 สนใจสนับสนุน MyIP? [มาเป็นผู้สนับสนุน](https://github.com/sponsors/jason5ng32)
+
+## 🤝 ร่วมพัฒนา
+
+ยินดีต้อนรับทุกการมีส่วนร่วม! เราคัดงานที่เหมาะกับมือใหม่ไว้ให้ แต่ละงานระบุไฟล์ที่ต้องแก้ เกณฑ์การรับงาน และมีเทสต์คอยนำทางจนกว่าจะ build ผ่าน:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — เพิ่ม DNS resolver จากประเทศของคุณ เพิ่มรายการเว็บ แปล README เป็นภาษาของคุณ ขัดเกลาคำแปล และอื่น ๆ
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — แปลหน้าเว็บเป็นภาษาของคุณ ใช้ไฟล์ภาษาหนึ่งชุดกับการลงทะเบียนหนึ่งบรรทัด และ**แปลแค่บางส่วนก็ส่งเป็น PR แรกได้**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — การเตรียมเครื่อง ข้อตกลงต่าง ๆ และขั้นตอนของ PR (ส่งเข้า branch `dev`)
 
 ## 📄 สัญญาอนุญาต
 

@@ -1,7 +1,8 @@
 // scripts/readme-contributors.js — rewrites the contributor avatars in
 // README.md: the owner, then everyone with a merged pull request in the order
-// of their first merge, then the AI accounts listed below, then bots. Only the
-// block between the two markers is touched.
+// of their first merge, then anyone else with a commit on the default branch,
+// then the AI accounts listed below, then bots. Only the block between the two
+// markers is touched.
 // Reads GitHub's public API; GITHUB_TOKEN is optional (higher rate limit).
 //
 // Usage: pnpm readme-contributors
@@ -32,15 +33,18 @@ export const END_MARKER = '<!-- contributors:end -->';
 const readmePath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'README.md');
 
 // `pulls`: closed pull requests. `committers`: GitHub's contributor list, most
-// commits first; it supplies the owner and the bots.
+// commits first; it supplies the owner, the bots, and people whose work landed
+// without a merged pull request.
 export const collectContributors = (pulls, committers) => {
     const authors = pulls
         .filter((pull) => pull.merged_at && pull.user)
         .sort((a, b) => a.merged_at.localeCompare(b.merged_at) || a.number - b.number)
         .map((pull) => pull.user);
+    const isPerson = (user) => user.type !== 'Bot' && !AI_IDS.has(user.id);
     const ordered = [
         ...committers.filter((user) => user.login === OWNER),
-        ...authors.filter((user) => user.type !== 'Bot' && !AI_IDS.has(user.id)),
+        ...authors.filter(isPerson),
+        ...committers.filter(isPerson),
         ...AI_ACCOUNTS,
         ...committers.filter((user) => user.type === 'Bot'),
     ];
