@@ -403,6 +403,28 @@ export const IMPORT_LISTS = [
         ],
     },
     {
+        id: 'saudi-arabia',
+        emoji: '🇸🇦',
+        members: [
+            { id: 'stc', name: 'stc', url: 'https://www.stc.com.sa/content/dam/stc/favicon/favicon-32x32.png' },
+            { id: 'mobily', name: 'Mobily', url: 'https://www.mobily.com.sa/MobilyTheme4Resources/img/mobily/favicon.ico' },
+            { id: 'zain-sa', name: 'Zain KSA', url: 'https://sa.zain.com/robots.txt' },
+            { id: 'absher', name: 'Absher', url: 'https://www.absher.sa/portal/landing/img/favicon.ico' },
+            { id: 'spl', name: 'Saudi Post', url: 'https://splonline.com.sa/favicon.ico' },
+            { id: 'sec-sa', name: 'Saudi Electricity', url: 'https://www.se.com.sa/dist/browser/assets/images/favicon.png' },
+            { id: 'riyadbank', name: 'Riyad Bank', url: 'https://www.riyadbank.com/o/rb-public-portal-theme/images/favicon.ico' },
+            { id: 'alinma', name: 'Alinma Bank', url: 'https://www.alinma.com/-/media/Project/AlinmaRevamp/shared/favicon.ico' },
+            { id: 'spa', name: 'SPA', url: 'https://www.spa.gov.sa/favicon.ico' },
+            { id: 'sabq', name: 'Sabq', url: 'https://sabq.org/favicon.ico' },
+            { id: 'okaz', name: 'Okaz', url: 'https://www.okaz.com.sa/okaz/uploads/global_files/favicon-32x32.png' },
+            { id: 'haraj', name: 'Haraj', url: 'https://haraj.com.sa/favicon.ico' },
+            { id: 'jarir', name: 'Jarir Bookstore', url: 'https://www.jarir.com/favicon.ico' },
+            { id: 'noon', name: 'Noon', url: 'https://www.noon.com/favicon.ico' },
+            { id: 'hungerstation', name: 'HungerStation', url: 'https://hungerstation.com/favicon.ico' },
+            { id: 'saudia', name: 'Saudia', url: 'https://www.saudia.com/robots.txt' },
+        ],
+    },
+    {
         id: 'ai',
         emoji: '🤖',
         members: [
