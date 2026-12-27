@@ -146,6 +146,9 @@ and the naming rule above is checked in all public text.
   and `tests/locale-packs.test.js` enforce it against `en`). `beta` locales are
   free to lag: their gaps resolve down the fallback chain in
   `common/locale-registry.js`, which is also where a new language is registered.
+- A new language is merged as `full` only — complete and reviewed by a native
+  speaker; Spanish, German and Japanese are the ones taken. `beta` is the state
+  of a pack still being written.
 - Contributor-facing walkthrough: [TRANSLATING.md](TRANSLATING.md) — keep it in
   step when the registry, the pack gate or `pnpm i18n-status` changes.
 

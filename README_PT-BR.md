@@ -148,7 +148,7 @@ Os guias completos estão no Centro de Documentação do MyIP: **[docs.ipcheck.i
 As contribuições são bem-vindas! Mantemos uma seleção de tarefas adequadas para iniciantes — cada uma com caminhos de arquivo exatos, critérios de aceitação e testes que conduzem a uma compilação bem-sucedida:
 
 * 🏷️ [Issues para iniciantes](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — adicione um resolvedor DNS do seu país, inclua listas de sites selecionadas, traduza o README para seu idioma, aprimore traduções e muito mais
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — leve a UI ao seu idioma: um pacote de locale e uma linha no registro; uma **tradução parcial é bem-vinda em uma primeira PR**
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — melhore uma tradução existente da UI ou adicione espanhol, alemão ou japonês: um novo idioma é integrado quando está **completo e revisado por um falante nativo**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — instalação, convenções e o fluxo das PRs (direcione-as para a branch `dev`)
 
 ## 👩🏻‍💻 Uso avançado

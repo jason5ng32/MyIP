@@ -90,13 +90,11 @@ existing READMEs. Keep code blocks, URLs, and badges unchanged. Check open issue
 for requested languages before starting.
 
 **UI translations** — improvements to the existing `en` / `zh` / `zh-TW` / `fr` / `ru` /
-`pt-BR` packs are always welcome. New languages are added by visitor demand, not on request:
-the open **Translations wanted** issue lists the ones currently up for claiming, and a pack
-for any other language won't be merged. For a listed language, adding it is two files: a
-locale pack under `frontend/locales/` and a line in `common/locale-registry.js`. **A partial
-pack is a welcome first PR** — anything you don't translate falls back to English, and the
-language ships as `beta` until it's complete. Full walkthrough:
-**[TRANSLATING.md](TRANSLATING.md)**.
+`pt-BR` packs are always welcome. New languages are limited to the ones on the open
+**Translations wanted** issue — Spanish, German and Japanese — and a pack for any other
+language won't be merged. **A new language is merged only when it is complete and a native
+speaker other than the author has reviewed it**; a partial pack is not merged. Full
+walkthrough: **[TRANSLATING.md](TRANSLATING.md)**.
 
 ## Bugs & feature requests
 

@@ -148,7 +148,7 @@ docker run -d -p 18966:18966 \
 歡迎參與貢獻！我們維護著一批對新手友善的任務，每條都寫明了具體檔案路徑與驗收標準，並有測試引導你完成：
 
 * 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) —— 新增你所在國家的 DNS 解析服務、新增精選網站清單、把 README 翻譯成你的語言、潤飾翻譯等
-* 🌐 [TRANSLATING.md](TRANSLATING.md) —— 把 UI 帶到你的語言：一個語言包加上一行註冊表，而且 **部分翻譯也是歡迎的首次 PR**
+* 🌐 [TRANSLATING.md](TRANSLATING.md) —— 改進現有的 UI 翻譯，或新增西班牙語、德語、日語：新語言需**完整翻譯並經母語者審閱**後才會合併
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) —— 環境架設、開發約定與 PR 流程（請將 PR 提交到 `dev` 分支）
 
 ## 👩🏻‍💻 進階用法

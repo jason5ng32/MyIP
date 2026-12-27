@@ -148,7 +148,7 @@ Las guías completas están en el Centro de Documentación de MyIP: **[docs.ipch
 ¡Las contribuciones son bienvenidas! Mantenemos un conjunto seleccionado de tareas para principiantes — cada una con las rutas de archivo exactas, los criterios de aceptación y las pruebas que te guían hasta una compilación en verde:
 
 * 🏷️ [Buenas primeras issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — añade un resolutor DNS de tu país, añade listas de sitios seleccionadas, traduce el README a tu idioma, mejora las traducciones y más
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — lleva la interfaz a tu idioma: un paquete de idioma y una línea en el registro, y **una traducción parcial es una primera PR bienvenida**
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — mejora una traducción existente de la interfaz, o añade español, alemán o japonés: un idioma nuevo se fusiona cuando está **completo y revisado por un hablante nativo**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — configuración, convenciones y cómo fluyen las PR (dirigidas a la rama `dev`)
 
 ## 👩🏻‍💻 Uso avanzado
