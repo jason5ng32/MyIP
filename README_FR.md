@@ -148,7 +148,7 @@ Les guides complets se trouvent dans le centre de documentation MyIP : **[docs.
 Les contributions sont les bienvenues ! Nous maintenons une sélection de tâches adaptées aux débutants — chacune avec les chemins de fichiers exacts, des critères d'acceptation et des tests qui vous guident jusqu'à un build vert :
 
 * 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — ajouter un résolveur DNS de votre pays, enrichir les listes de sites sélectionnées, traduire le README dans votre langue, peaufiner les traductions, et plus encore
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — mettez l'interface dans votre langue : un paquet de langue plus une ligne dans le registre, et **une traduction partielle est une première PR bienvenue**
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — améliorez une traduction existante de l'interface, ou ajoutez l'espagnol, l'allemand ou le japonais : une nouvelle langue est fusionnée une fois **complète et relue par un locuteur natif**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — installation, conventions et cheminement des PR (ciblez la branche `dev`)
 
 ## 👩🏻‍💻 Utilisation avancée

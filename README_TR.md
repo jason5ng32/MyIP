@@ -148,7 +148,7 @@ Tüm kılavuzlar MyIP Belge Merkezi'nde: **[docs.ipcheck.ing](https://docs.ipche
 Katkılar memnuniyetle karşılanır! Başlangıç dostu görevlerden oluşan özenle seçilmiş bir liste tutuyoruz; her birinde tam dosya yolları, kabul ölçütleri ve sizi yeşil bir derlemeye ulaştıran testler var:
 
 * 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): ülkenizden bir DNS çözücü ekleyin, hazır site listeleri ekleyin, README'yi kendi dilinize çevirin, çevirileri iyileştirin ve daha fazlası
-* 🌐 [TRANSLATING.md](TRANSLATING.md): arayüzü kendi dilinize getirin; bir dil paketi ve bir kayıt satırı yeterli, **kısmi çeviri de memnuniyetle karşılanan bir ilk PR'dır**
+* 🌐 [TRANSLATING.md](TRANSLATING.md): mevcut bir arayüz çevirisini iyileştirin ya da İspanyolca, Almanca veya Japonca ekleyin; yeni bir dil, **eksiksiz olduğunda ve ana dili bu olan biri tarafından gözden geçirildiğinde** birleştirilir
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md): kurulum, kurallar ve PR'ların nasıl ilerlediği (`dev` dalını hedefleyin)
 
 ## 👩🏻‍💻 Gelişmiş Kullanım
