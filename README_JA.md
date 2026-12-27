@@ -194,7 +194,7 @@ MyIPへのスポンサーをご希望の方は [スポンサーになる](https:
 コントリビューションを歓迎します！初心者向けのタスクを厳選して公開しており、変更対象ファイル・受け入れ条件・テストが明記されています:
 
 * 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — お住まいの国のDNSリゾルバ追加、サイトリスト追加、READMEの翻訳、翻訳のブラッシュアップなど
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — UIの多言語化: ロケールパックとレジストリ1行の追加で対応でき、**部分的な翻訳も最初のPRとして歓迎されます**
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — 既存のUI翻訳の改善、またはスペイン語・ドイツ語・日本語の追加: 新しい言語は**すべて翻訳され、ネイティブスピーカーのレビューを受けたうえで**マージされます
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — セットアップ手順、規約、PRの流れ（宛先ブランチは `dev` です）
 
 ## 📄 ライセンス

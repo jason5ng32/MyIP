@@ -1,89 +1,100 @@
 # Translating MyIP
 
 MyIP (demo website: [IPCheck.ing](https://ipcheck.ing)) ships its UI in English, 简体中文, 繁體中文,
-Français, Русский and Português (Brasil). Adding a language is a two-file change, and **a
-partial translation is a welcome first PR**. You do not need to translate everything, and you
-do not need to know Vue.
+Français, Русский and Português (Brasil). You do not need to know Vue to translate it: a
+language is a set of JSON files plus one registry line.
 
-Anything you leave untranslated falls back to English, so a pack with a hundred strings in
-it is genuinely useful on day one and can grow over several PRs. Untranslated strings stay
-in your pack as `""`, which is what keeps a translation PR readable: every diff line is a
-`""` becoming a sentence.
+Improvements to those six languages are welcome at any size. A **new** language is merged
+only when it is **complete** and **reviewed by a native speaker**; a partial pack is not
+merged. [What a new language needs](#what-a-new-language-needs) has the details.
 
 General contribution rules (fork, branch from `dev`, `pnpm check` before you open the PR)
 live in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Which languages we take
 
-**New languages are added by visitor demand, not on request.** Every pack has to follow
-every UI change — the English pack grew by roughly 45% over two months in 2026, and each
-shipped language followed in the same commits — and each language is one more variant of
-the docs site to look after. So a language opens only once it has a meaningful share of
-IPCheck.ing's visitors. The open **Translations wanted** issue lists the languages
-currently up for claiming; a pack for a language that isn't on it won't be merged, however
-good it is. Right-to-left languages also need layout work the app doesn't have yet.
+**Spanish, German and Japanese — no others for now.** Every pack has to follow every UI
+change — the English pack grew by roughly 45% over two months in 2026, and each shipped
+language followed in the same commits — and each language is one more variant of the docs
+site to look after. So a language opens only once it has a meaningful share of
+IPCheck.ing's visitors. The open **Translations wanted** issue is the current list; a pack
+for a language that isn't on it won't be merged, however good it is. Right-to-left
+languages also need layout work the app doesn't have yet.
 
 If your language isn't on the list, a README translation is welcome in any language — that
 is a single file and costs nothing to keep (see CONTRIBUTING.md).
 
+## What a new language needs
+
+A pull request for a new language is merged when all of these hold:
+
+- **It is complete.** Every file in [Where the copy lives](#where-the-copy-lives) is
+  translated in full, and the registry line says `status: 'full'`. That status makes
+  `pnpm test` fail on any gap, so green means complete.
+- **A native speaker has reviewed it.** Someone other than the author, who speaks the
+  language natively, reads the translation and approves the pull request on GitHub. This
+  holds however the translation was drafted.
+- **`pnpm check` is green** on the current `dev`.
+
+A partial pack is not merged, and neither is one no native speaker has read. Take as long
+as you need in your fork: the scaffold registers the language as `beta`, which runs the app
+on a half-done pack, and `pnpm i18n-sync` keeps the pack aligned as English moves. Open the
+pull request once the language is finished.
+
 ---
 
-## The smallest useful PR
+## Starting a language
 
 ```bash
-pnpm i18n-new es-MX      # your language's code — see "Naming the code" below
+pnpm i18n-new es      # your language's code — see "Naming the code" below
 ```
 
-That writes the two files a language needs and tells you what to do next:
+That writes the two files a language starts from and tells you what to do next:
 
-1. **`frontend/locales/<code>.json`** — every key `en.json` has, every value `""`. Fill in
-   what you like and leave the rest empty; starting with just the `page` and `nav` sections
-   is fine.
+1. **`frontend/locales/<code>.json`** — every key `en.json` has, every value `""`.
 2. **One line in `common/locale-registry.js`** with `status: 'beta'`. Read it over — the
    script guesses `nativeName`, `flag` and `apiTag` and can be wrong.
 
-That's it. No backend change, no build config, no component edits. Everything else — the
-language picker, `<html lang>`, the fallback chain, lazy-loading your pack — is derived
-from that registry line.
+No backend change, no build config, no component edits. Everything else — the language
+picker, `<html lang>`, the fallback chain, lazy-loading your pack — is derived from that
+registry line.
 
-**Leave the keys you skip in place with their `""`.** Deleting them fails the gate, and
-keeping them is the whole point: `pnpm i18n-status` can count what's left, and a reviewer
-can see at a glance which strings you actually wrote.
+**While you work, leave the keys you haven't reached in place with their `""`.** Deleting
+them fails the gate, and `pnpm i18n-status` counts what's left from them.
 
 ## Where the copy lives
 
-| File | What it is | Required? |
-|---|---|---|
-| `frontend/locales/<code>.json` | The main pack — every string in the app UI (~2,000 keys) | **Yes** — all keys, values may be `""` |
-| `frontend/locales/privacy/<code>.json` | Privacy policy copy (~60 keys) | No — but whole or not at all |
-| `frontend/locales/security-checklist/<code>.json` | The Cybersecurity Checklist dataset (~1,080 keys, 258 items) | No — but whole or not at all |
-| `frontend/locales/cyber-atlas/<code>.json` | The Cyber Archetype Atlas copy (~200 keys, 16 archetypes) | No — but whole or not at all |
-| `frontend/data/changelog.json` | Release history, one string per language per entry | No — beta languages are exempt |
+| File | What it is |
+|---|---|
+| `frontend/locales/<code>.json` | The main pack — every string in the app UI (~2,000 keys) |
+| `frontend/locales/privacy/<code>.json` | Privacy policy copy (~60 keys) |
+| `frontend/locales/security-checklist/<code>.json` | The Cybersecurity Checklist dataset (~1,080 keys, 258 items) |
+| `frontend/locales/cyber-atlas/<code>.json` | The Cyber Archetype Atlas copy (~200 keys, 16 archetypes) |
+| `frontend/data/changelog.json` | Release history, one string per language per entry (200+ entries) |
+| `index.html` | The loading screen shown before the app starts: `QUIPS`, `SLOW_HINTS`, and the JSON-LD `inLanguage` list |
 
-`en.json` is the reference for all of them: a translation may lag behind English, never
-contradict it.
+A new language needs all of them. `en.json` is the reference: a translation may lag behind
+English, never contradict it.
 
-**The optional dataset files ship whole or not at all.** Unlike the main pack, they load as one
-file each with no per-key fallback inside, so a half-finished one renders a half-English
-page. The gate rejects a `""` in any of them.
-
-- **Privacy copy** is short — translate it in one sitting, or leave it out. Partial privacy
-  files don't ship.
-- **The checklist** is long (258 items). Same rule: showing the full English checklist beats
-  showing gaps, so leave the file out until it's done.
-- **Cyber Archetype Atlas** holds the 16 archetype portraits and trait checks (~200 keys) —
-  translate the whole pack or leave it out.
-
-When you're ready to do one, scaffold it the same way you scaffolded the main pack:
+**The three dataset files are whole or absent, even while you work.** Unlike the main pack,
+they load as one file each with no per-key fallback inside, so a half-finished one renders
+a half-English page. The gate rejects a `""` in any of them. Scaffold them the same way you
+scaffolded the main pack:
 
 ```bash
-pnpm i18n-new es-MX --privacy --checklist --atlas    # any combination of flags
+pnpm i18n-new es --privacy --checklist --atlas    # any combination of flags
 ```
 
-Both need the language registered already (the plain `pnpm i18n-new <code>` run). The
+They need the language registered already (the plain `pnpm i18n-new <code>` run). The
 checklist skeleton keeps `slug` and `priority` filled in — those are data, not copy. Until
-every other value is filled in, `pnpm test` stays red: finish the file before you commit
-it, or delete it again.
+every other value is filled in, `pnpm test` stays red: finish a file before you commit it.
+
+**The changelog** takes one more key per entry: add `"<code>": "…"` beside the other
+languages in each entry's `change`.
+
+**`index.html`** runs before the app and its bundle exist, so it carries its own strings:
+add your code to `QUIPS` and `SLOW_HINTS`, and your `htmlLang` to `inLanguage`, in registry
+order.
 
 ## The registry line
 
@@ -92,7 +103,7 @@ it, or delete it again.
 `common/locale-registry.js`:
 
 ```js
-{ code: 'es-MX', nativeName: 'Español (México)', flag: 'mx', apiTag: 'es', htmlLang: 'es-MX', status: 'beta' },
+{ code: 'es', nativeName: 'Español', flag: 'es', apiTag: 'es', htmlLang: 'es', status: 'beta' },
 ```
 
 | Column | What to put in it |
@@ -102,7 +113,7 @@ it, or delete it again.
 | `flag` | A lowercase two-letter [circle-flags](https://github.com/HatScripts/circle-flags) code for the picker icon. |
 | `apiTag` | The tag sent to upstream data sources. See below. |
 | `htmlLang` | The BCP-47 tag written to `<html lang>`. Be precise where script matters: `zh` declares `zh-CN` so Han glyphs stay Simplified on Japanese systems. |
-| `status` | `'beta'` for a new language. Maintainers flip it to `'full'` — see [From beta to full](#from-beta-to-full). |
+| `status` | `'beta'` while you work, `'full'` in the pull request — see [What a new language needs](#what-a-new-language-needs). |
 
 Registry order is also the order the language picker renders, so add your entry where it
 reads best rather than always at the end.
@@ -135,8 +146,8 @@ its base language (if registered) → English**.
 
 It applies per key in the main pack and per entry in the changelog; the privacy copy and
 the checklist walk the same chain, but a whole file at a time. The app never renders a blank
-or a raw key path, and it logs no warnings — an incomplete beta pack is a supported state,
-not an error.
+or a raw key path, and it logs no warnings — an incomplete beta pack is a supported state
+while you work, not an error.
 
 In the language picker, a `beta` language carries a small **Beta** badge (deliberately the
 English word, in every language).
@@ -164,14 +175,15 @@ code matching no pack is ignored.
   around the sentence as your grammar needs. Empty values are skipped, naturally.
 - **Keep `slug` and `priority` untranslated** in the security checklist — those are data
   (URLs and badge colors), not copy.
-- **Contain no `""` in the two optional files.** The privacy copy and the checklist ship
-  finished or not at all; only the main pack may carry untranslated values.
+- **Contain no `""` in the three dataset files.** They are finished or absent; only the main
+  pack may carry untranslated values.
 - **Translate everything, if the language is `full`.** A `""` left in a `full` locale's main
-  pack fails the build, and all three files have to be there. `beta` locales are free to
+  pack fails the build, and all four files have to be there. `beta` locales are free to
   leave as many `""` as they like — in the main pack.
 
-`tests/locale-registry.test.js` checks your registry line's shape, and
-`tests/changelog.test.js` only requires changelog history for `full` languages.
+`tests/locale-registry.test.js` checks your registry line's shape; for a `full` language,
+`tests/changelog.test.js` requires every changelog entry and `tests/index-html-i18n.test.js`
+the `index.html` copy.
 
 ### What `pnpm i18n-status` shows
 
@@ -195,13 +207,13 @@ It adds English's new keys to your main pack as `""`, drops the ones English no 
 and puts everything back in English's order. Run it whenever `pnpm test` says keys are
 missing, and after a rebase. It never overwrites a translation.
 
-For the privacy copy and the checklist it only *reports* what moved — writing `""` into
-them would fail the gate on your behalf. Translate the new keys, or drop the file.
+For the three dataset files it only *reports* what moved — writing `""` into them would
+fail the gate on your behalf. Translate the new keys.
 
 ## Improving an existing language
 
-Fixes and better phrasings for `en` / `zh` / `zh-TW` / `fr` / `ru` / `pt-BR` are just as
-welcome as new languages — edit the JSON and open the PR. Two things to keep in mind:
+Fixes and better phrasings for `en` / `zh` / `zh-TW` / `fr` / `ru` / `pt-BR` are welcome at
+any size — edit the JSON and open the PR. Two things to keep in mind:
 
 - Prefer natural phrasing over literal translation; this is a networking tool, and the
   jargon most users know is often the English term.
@@ -209,20 +221,6 @@ welcome as new languages — edit the JSON and open the PR. Two things to keep i
   words "address / 地址 / adresse / adresi" on purpose — iOS QuickType keys on them and
   offers to autofill a postal address into an IP field. When translating a placeholder,
   pick a wording that avoids your language's equivalent word too.
-
-## From beta to full
-
-A `full` language is one every future copy change is required to land in, so promotion is a
-maintainer decision, made when the language is actually complete:
-
-- Main pack, privacy copy and security checklist all at 100% against `en` — not a single
-  `""` left (`pnpm i18n-status` shows this).
-- Changelog history back-filled — every entry in `frontend/data/changelog.json`.
-- Enough of a track record that copy changes will keep landing in it.
-
-Once `status` flips to `'full'`, `tests/locale-packs.test.js` and `tests/changelog.test.js`
-start failing on any gap, which is exactly the point. Until then, no pressure: a beta
-language never breaks a build.
 
 ## Known limits
 
@@ -232,9 +230,6 @@ bugs, and none of them block a PR:
 - **Place names** (city, region) come from upstream IP databases and only exist in `de`,
   `en`, `es`, `fr`, `ja`, `pt-BR`, `ru`, `zh-CN`. Other languages get English place names
   next to a fully translated UI.
-- **The pre-Vue loading screen** in `index.html` carries its own tiny set of strings —
-  it runs before the app and its bundle exist. Beta languages fall back to English there;
-  maintainers handle it at promotion time.
 - **Some tool output is upstream data**, not UI copy: Whois records, DNS answers, ASN
   organization names, service-status incident text. Those arrive in whatever language the
   source publishes.
@@ -246,5 +241,5 @@ bugs, and none of them block a PR:
 
 ## Questions
 
-Open an issue. If you're planning a large translation, saying so up front is useful — it
-avoids two people translating the same 1,000 keys in parallel.
+Open an issue. If you're working on one of the listed languages, say so on the
+**Translations wanted** issue — others can then join you instead of starting over.

@@ -194,7 +194,7 @@ Jeni të interesuar të sponsorizoni MyIP? [Bëhu sponsor](https://github.com/sp
 Kontributet janë të mirëpritura! Mbajmë një grup të kuruar detyrash të përshtatshme për fillestarët — secila me shtigje të sakta skedarësh, kritere pranimi dhe teste që ju udhëheqin drejt një ndërtimi të suksesshëm:
 
 * 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — shtoni një zgjidhës DNS nga shteti juaj, shtoni lista të kuruara faqesh, përktheni README-në në gjuhën tuaj, përmirësoni përkthimet e të tjera
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — sillni ndërfaqen në gjuhën tuaj: një paketë lokalizimi plus një rresht në regjistër, dhe **një përkthim i pjesshëm është një PR i parë i mirëpritur**
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — përmirësoni një përkthim ekzistues të ndërfaqes, ose shtoni spanjishten, gjermanishten a japonishten: një gjuhë e re bashkohet kur është **e plotë dhe e rishikuar nga një folës amtar**
 * 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — konfigurimi, konventat dhe si rrjedhin PR-të (synoni degën `dev`)
 
 ## 📄 Licenca
