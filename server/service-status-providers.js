@@ -101,6 +101,7 @@ export const STATUS_PROVIDERS = [
     // Two top-level region groups (US, Europe) — default selector fits.
     { id: 'postman', name: 'Postman', api: 'https://status.postman.com', page: 'https://status.postman.com' },
     { id: 'circleci', name: 'CircleCI', api: 'https://status.circleci.com', page: 'https://status.circleci.com' },
+    { id: 'tailscale', name: 'Tailscale', api: 'https://status.tailscale.com', page: 'https://status.tailscale.com', platform: 'incident.io' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
