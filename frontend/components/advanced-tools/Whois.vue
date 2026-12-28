@@ -68,6 +68,7 @@ import { trackEvent } from '@/utils/analytics';
 import { emitAppEvent } from '@/utils/app-events.js';
 import { isValidIP, isValidDomain, isUsablePublicIP } from '@/utils/ip/valid-ip.js';
 import { parseAsnInput } from '@/utils/ip/asn-input.js';
+import { parseWhoisDomain } from '@/utils/features/whois-domain.js';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -84,17 +85,6 @@ const providers = ref([]);
 const type = ref('');
 const whoisResults = ref({});
 
-const formatURL = (domain) => {
-    if (!domain.match(/^https?:\/\//)) domain = 'http://' + domain;
-    try {
-        const url = new URL(domain);
-        const parts = url.hostname.split('.');
-        const mainDomain = parts.slice(-2).join('.');
-        if (isValidDomain(mainDomain)) return mainDomain;
-    } catch { /* noop */ }
-    return false;
-};
-
 const validInput = (input) => {
     // `AS` + digits is an AS number; a bare number is not accepted.
     const asn = parseAsnInput(input, { requirePrefix: true });
@@ -102,9 +92,10 @@ const validInput = (input) => {
         type.value = 'asn';
         return `AS${asn}`;
     }
-    if (formatURL(input)) {
+    const domain = parseWhoisDomain(input);
+    if (domain) {
         type.value = 'domain';
-        return formatURL(input);
+        return domain;
     } else if (isValidIP(input)) {
         // only publicly routable space has a registry record
         if (!isUsablePublicIP(input)) {
