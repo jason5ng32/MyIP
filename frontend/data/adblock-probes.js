@@ -13,7 +13,7 @@
 // to http:// or in a loop: any of those fails like a block and reads as
 // "blocked". Bump ADBLOCK_PROBES_VERSION whenever the list changes.
 
-export const ADBLOCK_PROBES_VERSION = '2026-12-28';
+export const ADBLOCK_PROBES_VERSION = '2026-12-29';
 
 export const ADBLOCK_PROBE_GROUPS = [
     {
@@ -55,6 +55,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'firebase-analytics', name: 'Firebase Analytics', targets: ['app-measurement.com', 'firebaselogging-pa.googleapis.com'] },
             { id: 'clarity', name: 'Microsoft Clarity', targets: ['www.clarity.ms', 'c.clarity.ms'] },
             { id: 'hotjar', name: 'Hotjar', targets: ['static.hotjar.com', 'script.hotjar.com', 'insights.hotjar.com'] },
+            { id: 'contentsquare', name: 'Contentsquare', targets: ['t.contentsquare.net', 'c.contentsquare.net'] },
             { id: 'adobe-analytics', name: 'Adobe Analytics', targets: ['assets.adobedtm.com', 'dpm.demdex.net'] },
             { id: 'hubspot', name: 'HubSpot', targets: ['js.hs-analytics.net', 'track.hubspot.com'] },
             { id: 'mixpanel', name: 'Mixpanel', targets: ['api-js.mixpanel.com', 'cdn.mxpnl.com'] },
