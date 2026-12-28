@@ -409,7 +409,7 @@ export const IMPORT_LISTS = [
             { id: 'stc', name: 'stc', url: 'https://www.stc.com.sa/content/dam/stc/favicon/favicon-32x32.png' },
             { id: 'mobily', name: 'Mobily', url: 'https://www.mobily.com.sa/MobilyTheme4Resources/img/mobily/favicon.ico' },
             { id: 'zain-sa', name: 'Zain KSA', url: 'https://sa.zain.com/robots.txt' },
-            { id: 'absher', name: 'Absher', url: 'https://www.absher.sa/portal/landing/img/favicon.ico' },
+            { id: 'absher', name: 'Absher', url: 'https://www.absher.sa/portal/landing.html' },
             { id: 'spl', name: 'Saudi Post', url: 'https://splonline.com.sa/favicon.ico' },
             { id: 'sec-sa', name: 'Saudi Electricity', url: 'https://www.se.com.sa/dist/browser/assets/images/favicon.png' },
             { id: 'riyadbank', name: 'Riyad Bank', url: 'https://www.riyadbank.com/o/rb-public-portal-theme/images/favicon.ico' },
