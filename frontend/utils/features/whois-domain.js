@@ -1,19 +1,16 @@
 // Turns what is typed into the Whois tool — a domain, a hostname or a URL —
-// into the domain a registry holds a record for.
+// into the hostname sent to `/api/whois`, which picks the registered domain.
 
-import { getDomain } from 'tldts-icann';
 import { isValidDomain } from '../ip/valid-ip.js';
 
-// `www.bbc.co.uk` → `bbc.co.uk`, `www.example.com` → `example.com`. The ICANN
-// half of the Public Suffix List says where registrations start; a suffix
-// entered on its own (`co.uk`) has a record too and passes through as is.
-// Returns false when the input holds no domain.
+// `https://www.bbc.co.uk/news` → `www.bbc.co.uk`: the hostname as typed, no
+// labels cut. Returns false when the input holds no domain.
 export const parseWhoisDomain = (input) => {
-    const address = /^https?:\/\//.test(input) ? input : `http://${input}`;
+    const typed = input.trim();
+    const address = /^https?:\/\//i.test(typed) ? typed : `http://${typed}`;
     try {
         const { hostname } = new URL(address);
-        const domain = getDomain(hostname) ?? hostname;
-        return isValidDomain(domain) ? domain : false;
+        return isValidDomain(hostname) ? hostname : false;
     } catch {
         return false;
     }

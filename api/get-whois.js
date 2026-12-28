@@ -1,8 +1,10 @@
 // /api/whois — registry record for an IP, a domain or an ASN. IPs and ASNs
-// go to RIR RDAP, domains to port-43 WHOIS with an RDAP fallback; every
-// path answers with a WHOIS-like `__raw` text block for the Whois tool.
+// go to RIR RDAP, domains (by their registered name) to port-43 WHOIS with an
+// RDAP fallback; every path answers with a WHOIS-like `__raw` text block for
+// the Whois tool.
 
 import whoiser from 'whoiser';
+import { getDomain } from 'tldts-icann';
 import { isValidIP, isUsablePublicIP } from '../common/valid-ip.js';
 import { rdapDomain, rdapIp, rdapAutnum, isAutnumMissing, isDomainMissing } from '../server/rdap.js';
 import logger from '../server/logger.js';
@@ -47,7 +49,11 @@ export default async (req, res) => {
             return res.status(500).json({ error: e.message });
         }
     }
-    if (!isValidIP(query) && !isValidDomain(query)) {
+    // Registries know the registered domain, not the hostnames under it:
+    // `www.bbc.co.uk` → `bbc.co.uk` by the ICANN public suffixes. A suffix on
+    // its own (`co.uk`) has a record too and passes through as is.
+    const domain = isValidIP(query) ? null : (getDomain(query) ?? query);
+    if (domain !== null && !isValidDomain(domain)) {
         return res.status(400).json({ error: 'Invalid IP or address' });
     }
     // Only publicly routable addresses have a registry record — asking RDAP
@@ -80,7 +86,7 @@ export default async (req, res) => {
     // fall back to RDAP only when whoiser returned nothing useful.
     let domaininfo = null;
     try {
-        domaininfo = await whoiser.domain(query, {
+        domaininfo = await whoiser.domain(domain, {
             ignorePrivacy: false,
             timeout: 5000,
             follow: 2,
@@ -96,16 +102,16 @@ export default async (req, res) => {
     }
 
     try {
-        const rdap = await rdapDomain(query);
+        const rdap = await rdapDomain(domain);
         return res.json(rdap);
     } catch (e) {
         if (isDomainMissing(e)) {
             if (e.message.startsWith('No RDAP endpoint for ')) {
-                logger.warn({ query }, 'whois: TLD has no RDAP endpoint');
+                logger.warn({ query: domain }, 'whois: TLD has no RDAP endpoint');
             }
             return res.status(404).json({ error: e.message });
         }
-        logger.error({ err: e, query }, 'Failed to get RDAP info');
+        logger.error({ err: e, query: domain }, 'Failed to get RDAP info');
         return res.status(500).json({ error: e.message });
     }
 };

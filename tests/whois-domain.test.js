@@ -1,33 +1,30 @@
-// Tests for frontend/utils/features/whois-domain.js — which domain the Whois
-// tool asks the registry about.
+// Tests for frontend/utils/features/whois-domain.js — which hostname the Whois
+// tool sends to the backend.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parseWhoisDomain } from '../frontend/utils/features/whois-domain.js';
 
 describe('parseWhoisDomain', () => {
-    it('keeps the registered name under a multi-label suffix', () => {
+    it('keeps the hostname as typed', () => {
+        assert.equal(parseWhoisDomain('www.bbc.co.uk'), 'www.bbc.co.uk');
         assert.equal(parseWhoisDomain('bbc.co.uk'), 'bbc.co.uk');
-        assert.equal(parseWhoisDomain('abc.net.au'), 'abc.net.au');
-        assert.equal(parseWhoisDomain('uol.com.br'), 'uol.com.br');
     });
 
-    it('drops subdomains, scheme, port and path', () => {
-        assert.equal(parseWhoisDomain('www.example.com'), 'example.com');
-        assert.equal(parseWhoisDomain('https://www.bbc.co.uk/news'), 'bbc.co.uk');
-        assert.equal(parseWhoisDomain('http://a.b.example.com:8080/?q=1'), 'example.com');
+    it('drops scheme, port, path and surrounding whitespace', () => {
+        assert.equal(parseWhoisDomain('https://www.bbc.co.uk/news'), 'www.bbc.co.uk');
+        assert.equal(parseWhoisDomain('http://a.b.example.com:8080/?q=1'), 'a.b.example.com');
+        assert.equal(parseWhoisDomain('example.com:8080/path'), 'example.com');
+        assert.equal(parseWhoisDomain('  example.com \n'), 'example.com');
     });
 
-    it('ignores suffixes run by companies, which registries know as plain domains', () => {
-        assert.equal(parseWhoisDomain('jason5ng32.github.io'), 'github.io');
+    it('lowercases', () => {
+        assert.equal(parseWhoisDomain('WWW.Example.COM'), 'www.example.com');
+        assert.equal(parseWhoisDomain('HTTPS://Example.com'), 'example.com');
     });
 
-    it('passes a suffix entered on its own through', () => {
-        assert.equal(parseWhoisDomain('co.uk'), 'co.uk');
-    });
-
-    it('handles internationalized names', () => {
-        assert.equal(parseWhoisDomain('www.президент.рф'), 'xn--d1abbgf6aiiy.xn--p1ai');
+    it('converts internationalized names to punycode', () => {
+        assert.equal(parseWhoisDomain('www.президент.рф'), 'www.xn--d1abbgf6aiiy.xn--p1ai');
     });
 
     it('rejects input without a domain', () => {

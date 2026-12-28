@@ -448,6 +448,19 @@ describe('get-whois handler', () => {
         });
     }
 
+    // A suffix on its own passes through; one run by a company is a plain domain.
+    for (const [q, domain] of [['www.bbc.co.uk', 'bbc.co.uk'], ['co.uk', 'co.uk'], ['foo.github.io', 'github.io']]) {
+        it(`looks up ${q} as ${domain}`, async (t) => {
+            const answer = { 'whois.example.net': { __raw: 'domain: found' } };
+            const lookup = t.mock.method(whoiser, 'domain', async () => answer);
+            const res = createResponse();
+            await getWhoisHandler(createRequest({ query: { q } }), res);
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body, answer);
+            assert.deepEqual(lookup.mock.calls.map((call) => call.arguments[0]), [domain]);
+        });
+    }
+
     for (const domain of ['-example.com', 'example-.com', 'example.xn--']) {
         it(`rejects the malformed domain ${domain} before calling whoiser`, async (t) => {
             const lookup = t.mock.method(whoiser, 'domain', async () => ({}));
@@ -559,6 +572,20 @@ describe('get-whois handler', () => {
         } finally {
             logger.error = originalError;
         }
+    });
+
+    it('asks the RDAP fallback about the registered domain', async (t) => {
+        t.mock.method(whoiser, 'domain', async () => ({}));
+        const urls = [];
+        globalThis.fetch = stubDomainRdap((url) => {
+            urls.push(url);
+            return new Response('', { status: 404 });
+        });
+        const res = createResponse();
+        await getWhoisHandler(createRequest({ query: { q: 'www.unregistered.app' } }), res);
+        assert.equal(res.statusCode, 404);
+        assert.deepEqual(res.body, { error: 'Domain not found: unregistered.app' });
+        assert.deepEqual(urls, ['https://pubapi.registry.google/rdap/domain/unregistered.app']);
     });
 
     it('answers 404 when the domain TLD has no RDAP endpoint', async (t) => {

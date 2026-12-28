@@ -70,7 +70,8 @@ resolver list behind `dns-resolver` (gated by
   data only: the source is a `server/bulk-lookup-sources.js` row picked by
   `BULK_LOOKUP_SOURCE`, never a metered upstream.
 - **`/api/whois` `?q=`:** IPs (RDAP, whoiser fallback), domains (whoiser, RDAP
-  fallback), `AS<n>` (RDAP autnum); all carry a `__raw` block.
+  fallback; cut first to the registered domain by ICANN public suffixes,
+  `tldts-icann`), `AS<n>` (RDAP autnum); all carry a `__raw` block.
 - **Offline datasets** (MaxMind, CAIDA, PeeringDB, ASPA, IEEE MAC registries) are rows in
   `server/datasets/datasets.js`, run by one engine,
   `server/datasets/dataset-updater.js` (lock, atomic state, publish, boot download,
