@@ -102,6 +102,7 @@ export const STATUS_PROVIDERS = [
     { id: 'postman', name: 'Postman', api: 'https://status.postman.com', page: 'https://status.postman.com' },
     { id: 'circleci', name: 'CircleCI', api: 'https://status.circleci.com', page: 'https://status.circleci.com' },
     { id: 'tailscale', name: 'Tailscale', api: 'https://status.tailscale.com', page: 'https://status.tailscale.com', platform: 'incident.io' },
+    { id: '1password', name: '1Password', api: 'https://status.1password.com', page: 'https://status.1password.com' },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
