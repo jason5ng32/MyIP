@@ -538,6 +538,58 @@ describe('get-whois handler', () => {
             logger.error = originalError;
         }
     });
+
+    const DNS_BOOTSTRAP = { services: [[['app'], ['https://pubapi.registry.google/rdap/']]] };
+    const stubDomainRdap = (rdap) => async (url) => (new URL(String(url)).hostname === 'data.iana.org'
+        ? new Response(JSON.stringify(DNS_BOOTSTRAP))
+        : rdap(String(url)));
+
+    it('answers 404 without an error log for an unregistered domain on the RDAP fallback', async (t) => {
+        t.mock.method(whoiser, 'domain', async () => ({}));
+        globalThis.fetch = stubDomainRdap(() => new Response('', { status: 404 }));
+        const errors = [];
+        const originalError = logger.error;
+        logger.error = (...args) => errors.push(args);
+        try {
+            const res = createResponse();
+            await getWhoisHandler(createRequest({ query: { q: 'unregistered.app' } }), res);
+            assert.equal(res.statusCode, 404);
+            assert.deepEqual(res.body, { error: 'Domain not found: unregistered.app' });
+            assert.equal(errors.length, 0);
+        } finally {
+            logger.error = originalError;
+        }
+    });
+
+    it('answers 404 when the domain TLD has no RDAP endpoint', async (t) => {
+        t.mock.method(whoiser, 'domain', async () => ({}));
+        globalThis.fetch = stubDomainRdap(() => { throw new Error('unexpected domain RDAP call'); });
+        const originalWarn = logger.warn;
+        logger.warn = () => {};
+        try {
+            const res = createResponse();
+            await getWhoisHandler(createRequest({ query: { q: 'example.be' } }), res);
+            assert.equal(res.statusCode, 404);
+            assert.deepEqual(res.body, { error: 'No RDAP endpoint for .be' });
+        } finally {
+            logger.warn = originalWarn;
+        }
+    });
+
+    it('answers 500 when the domain RDAP registry fails', async (t) => {
+        t.mock.method(whoiser, 'domain', async () => ({}));
+        globalThis.fetch = stubDomainRdap(() => new Response('busy', { status: 503 }));
+        const originalError = logger.error;
+        logger.error = () => {};
+        try {
+            const res = createResponse();
+            await getWhoisHandler(createRequest({ query: { q: 'example.app' } }), res);
+            assert.equal(res.statusCode, 500);
+            assert.deepEqual(res.body, { error: 'RDAP query failed: 503' });
+        } finally {
+            logger.error = originalError;
+        }
+    });
 });
 
 // -- github-stars handler -------------------------------------------------

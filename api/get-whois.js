@@ -4,7 +4,7 @@
 
 import whoiser from 'whoiser';
 import { isValidIP, isUsablePublicIP } from '../common/valid-ip.js';
-import { rdapDomain, rdapIp, rdapAutnum, isAutnumMissing } from '../server/rdap.js';
+import { rdapDomain, rdapIp, rdapAutnum, isAutnumMissing, isDomainMissing } from '../server/rdap.js';
 import logger from '../server/logger.js';
 
 // Labels neither open nor close on a hyphen, but may hold a run of them:
@@ -99,8 +99,10 @@ export default async (req, res) => {
         const rdap = await rdapDomain(query);
         return res.json(rdap);
     } catch (e) {
-        if (e.message.startsWith('No RDAP endpoint for ')) {
-            logger.warn({ query }, 'whois: TLD has no RDAP endpoint');
+        if (isDomainMissing(e)) {
+            if (e.message.startsWith('No RDAP endpoint for ')) {
+                logger.warn({ query }, 'whois: TLD has no RDAP endpoint');
+            }
             return res.status(404).json({ error: e.message });
         }
         logger.error({ err: e, query }, 'Failed to get RDAP info');

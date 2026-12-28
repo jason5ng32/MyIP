@@ -78,6 +78,9 @@ export async function rdapDomain(domain, { timeoutMs = 5000 } = {}) {
     return { [host]: { ...data, __raw: formatDomain(data) } };
 }
 
+// True for rdapDomain's "no record" failures (unregistered domain, TLD without RDAP).
+export const isDomainMissing = (error) => /^(Domain not found:|No RDAP endpoint for )/.test(error?.message || '');
+
 // -- IP lookup -------------------------------------------------------------
 
 // Longest-prefix match of `ip` against an IANA ipv4/ipv6 bootstrap
