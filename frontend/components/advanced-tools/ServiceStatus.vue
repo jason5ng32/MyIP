@@ -250,6 +250,7 @@ const PROVIDERS = [
   { id: 'postman', name: 'Postman', icon: 'simple-icons:postman' },
   { id: 'circleci', name: 'CircleCI', icon: 'simple-icons:circleci' },
   { id: 'tailscale', name: 'Tailscale', icon: 'simple-icons:tailscale' },
+  { id: 'zapier', name: 'Zapier', icon: 'simple-icons:zapier' },
 ];
 
 const placeholderSizes = [10, 7, 9, 6, 8];
