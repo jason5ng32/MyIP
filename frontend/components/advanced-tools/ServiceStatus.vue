@@ -249,6 +249,7 @@ const PROVIDERS = [
   { id: 'jira', name: 'Jira', icon: 'simple-icons:jira' },
   { id: 'postman', name: 'Postman', icon: 'simple-icons:postman' },
   { id: 'circleci', name: 'CircleCI', icon: 'simple-icons:circleci' },
+  { id: 'tailscale', name: 'Tailscale', icon: 'simple-icons:tailscale' },
 ];
 
 const placeholderSizes = [10, 7, 9, 6, 8];
