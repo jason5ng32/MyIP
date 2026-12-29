@@ -13,7 +13,7 @@
 // to http:// or in a loop: any of those fails like a block and reads as
 // "blocked". Bump ADBLOCK_PROBES_VERSION whenever the list changes.
 
-export const ADBLOCK_PROBES_VERSION = '2026-12-14';
+export const ADBLOCK_PROBES_VERSION = '2026-12-28';
 
 export const ADBLOCK_PROBE_GROUPS = [
     {
@@ -42,6 +42,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'index-exchange', name: 'Index Exchange', targets: ['htlb.casalemedia.com'] },
             { id: 'id5', name: 'ID5', targets: ['api.id5-sync.com'] },
             { id: 'teads', name: 'Teads', targets: ['sync.teads.tv'] },
+            { id: 'adform', name: 'Adform', targets: ['track.adform.net', 'adx.adform.net'] },
         ],
     },
     {
