@@ -31,6 +31,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'trade-desk', name: 'The Trade Desk', targets: ['js.adsrvr.org', 'insight.adsrvr.org', 'match.adsrvr.org'] },
             { id: 'magnite', name: 'Magnite', targets: ['fastlane.rubiconproject.com', 'pixel.rubiconproject.com'] },
             { id: 'pubmatic', name: 'PubMatic', targets: ['ads.pubmatic.com', 'image6.pubmatic.com', 'hbopenbid.pubmatic.com'] },
+            { id: 'openx', name: 'OpenX', targets: ['us-u.openx.net', 'rtb.openx.net'] },
             { id: 'adroll', name: 'AdRoll', targets: ['d.adroll.com', 's.adroll.com'] },
             { id: 'yahoo', name: 'Yahoo', targets: ['ads.yahoo.com', 'analytics.yahoo.com', 'gemini.yahoo.com'] },
             { id: 'applovin', name: 'AppLovin', targets: ['d.applovin.com', 'ms.applovin.com', 'rt.applovin.com'] },
