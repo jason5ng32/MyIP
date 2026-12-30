@@ -251,6 +251,7 @@ const PROVIDERS = [
   { id: 'circleci', name: 'CircleCI', icon: 'simple-icons:circleci' },
   { id: 'tailscale', name: 'Tailscale', icon: 'simple-icons:tailscale' },
   { id: '1password', name: '1Password', icon: 'simple-icons:1password' },
+  { id: 'zapier', name: 'Zapier', icon: 'simple-icons:zapier' },
 ];
 
 const placeholderSizes = [10, 7, 9, 6, 8];
