@@ -252,6 +252,7 @@ const PROVIDERS = [
   { id: 'tailscale', name: 'Tailscale', icon: 'simple-icons:tailscale' },
   { id: '1password', name: '1Password', icon: 'simple-icons:1password' },
   { id: 'zapier', name: 'Zapier', icon: 'simple-icons:zapier' },
+  { id: 'zoom', name: 'Zoom', icon: 'simple-icons:zoom' },
 ];
 
 const placeholderSizes = [10, 7, 9, 6, 8];
