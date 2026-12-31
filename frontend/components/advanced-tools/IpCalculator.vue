@@ -196,7 +196,8 @@ const onPrefixCommit = (prefix) => {
     a.split = a.cidr;
     // Preserve the host address, not the subnet's network address, in the URL.
     const ip = a.address.family === 4 ? a.address.canonical : a.address.compressed;
-    query.value = `${ip}/${a.cidr.prefix}`;
+    const zone = result.value.zone;
+    query.value = `${ip}${zone ? `%${zone}` : ''}/${a.cidr.prefix}`;
     picked.value = '';
     syncQuery();
 };
