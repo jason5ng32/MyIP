@@ -104,6 +104,24 @@ export const STATUS_PROVIDERS = [
     { id: 'tailscale', name: 'Tailscale', api: 'https://status.tailscale.com', page: 'https://status.tailscale.com', platform: 'incident.io' },
     { id: '1password', name: '1Password', api: 'https://status.1password.com', page: 'https://status.1password.com' },
     { id: 'zapier', name: 'Zapier', api: 'https://status.zapier.com', page: 'https://status.zapier.com', platform: 'incident.io' },
+    // status.zoom.us only redirects here. The page has 54 top-level rows, over
+    // the 40-row cap: drop the per-region copies of CX, Phone and Virtual Agent
+    // (each "- Global" row stays), leaving 35.
+    {
+        id: 'zoom', name: 'Zoom', api: 'https://www.zoomstatus.com', page: 'https://www.zoomstatus.com',
+        components: {
+            exclude: [
+                'Zoom CX - APAC', 'Zoom CX - AUSTRALIA', 'Zoom CX - EMEA', 'Zoom CX - JAPAN',
+                'Zoom CX - LATIN AMERICA', 'Zoom CX - NORTH AMERICA',
+                'Zoom Phone - APAC', 'Zoom Phone - AUSTRALIA', 'Zoom Phone - EMEA',
+                'Zoom Phone - HONG KONG/CHINA', 'Zoom Phone - JAPAN', 'Zoom Phone - LATIN AMERICA',
+                'Zoom Phone - NORTH AMERICA',
+                'Zoom Virtual Agent - APAC', 'Zoom Virtual Agent - AUSTRALIA', 'Zoom Virtual Agent - EMEA',
+                'Zoom Virtual Agent - JAPAN', 'Zoom Virtual Agent - LATIN AMERICA',
+                'Zoom Virtual Agent - NORTH AMERICA',
+            ],
+        },
+    },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail
