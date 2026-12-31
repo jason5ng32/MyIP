@@ -252,6 +252,9 @@ Thanks to everyone who has contributed to MyIP:
 <a href="https://github.com/vfes123"><img src="https://avatars.githubusercontent.com/u/158533157?s=96" width="48" height="48" alt="vfes123" /></a>
 <a href="https://github.com/Paarth2006"><img src="https://avatars.githubusercontent.com/u/98110318?s=96" width="48" height="48" alt="Paarth2006" /></a>
 <a href="https://github.com/erendirek"><img src="https://avatars.githubusercontent.com/u/68911665?s=96" width="48" height="48" alt="erendirek" /></a>
+<a href="https://github.com/daTuzzo"><img src="https://avatars.githubusercontent.com/u/123642701?s=96" width="48" height="48" alt="daTuzzo" /></a>
+<a href="https://github.com/TimHerder"><img src="https://avatars.githubusercontent.com/u/134063417?s=96" width="48" height="48" alt="TimHerder" /></a>
+<a href="https://github.com/ds1s1s1"><img src="https://avatars.githubusercontent.com/u/345260045?s=96" width="48" height="48" alt="ds1s1s1" /></a>
 <a href="https://github.com/AminAskariX"><img src="https://avatars.githubusercontent.com/u/146636199?s=96" width="48" height="48" alt="AminAskariX" /></a>
 <a href="https://github.com/claude"><img src="https://avatars.githubusercontent.com/u/81847?s=96" width="48" height="48" alt="claude" /></a>
 <a href="https://github.com/codex"><img src="https://avatars.githubusercontent.com/u/267193182?s=96" width="48" height="48" alt="codex" /></a>
