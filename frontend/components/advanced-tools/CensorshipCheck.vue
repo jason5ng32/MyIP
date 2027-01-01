@@ -11,14 +11,15 @@
                     autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" :disabled="isBusy"
                     :placeholder="t('censorshipcheck.Placeholder')" v-model="queryURL" @keyup.enter="onSubmit"
                     :aria-invalid="errorMsg !== ''" />
-                <Button variant="action" class="cursor-pointer" :disabled="isBusy || !queryURL" @click="onSubmit">
+                <Button variant="action" class="cursor-pointer" :disabled="isBusy || !queryURL"
+                    :aria-label="t('censorshipcheck.Lookup')" @click="onSubmit">
                     <Spinner v-if="ooniStatus === 'running'" />
                     <template v-else>
                         <Play class="size-4 shrink-0" />
                     </template>
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
         </div>
 
         <!-- Module 1: OONI history -->
@@ -186,6 +187,7 @@ import { trackEvent } from '@/utils/analytics';
 import { emitAppEvent } from '@/utils/app-events.js';
 import { useGlobalpingMeasurement } from '@/composables/use-globalping-measurement';
 import GlobalpingCountryPicker from './GlobalpingCountryPicker.vue';
+import { fetchWithTimeout } from '@/utils/fetch-with-timeout.js';
 import { isValidDomain } from '@/utils/ip/valid-ip.js';
 import getCountryName from '@/utils/country-name.js';
 import { formatIsoDate } from '@/utils/time-utils.js';
@@ -211,6 +213,9 @@ const HIGH_RISK_COUNTRIES = ['CN', 'RU', 'TR', 'SA', 'IR'];
 const OPEN_COUNTRIES = ['US', 'DE', 'JP', 'SG'];
 const MAX_TEST_COUNTRIES = 15;
 const PROBES_PER_COUNTRY = 2;
+
+// Above the backend's own limit (OONI_TIMEOUT_MS in api/ooni-blocking.js).
+const OONI_REQUEST_TIMEOUT_MS = 20000;
 
 // OONI tier / blocking-method display maps (tiers computed by the backend,
 // see server/ooni-blocking.js).
@@ -361,7 +366,9 @@ const onSubmit = () => {
 const queryOoni = async (hostname) => {
     ooniStatus.value = 'running';
     try {
-        const response = await fetch(`/api/ooni-blocking?domain=${encodeURIComponent(hostname)}`);
+        const response = await fetchWithTimeout(`/api/ooni-blocking?domain=${encodeURIComponent(hostname)}`, {
+            timeoutMs: OONI_REQUEST_TIMEOUT_MS,
+        });
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         ooniData.value = await response.json();
         ooniStatus.value = 'finished';

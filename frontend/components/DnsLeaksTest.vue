@@ -10,7 +10,7 @@
         </h2>
         <JnTooltip :text="t('Tooltips.RefreshDNSLeakTest')" side="left">
           <Button size="icon" variant="outline" class="shrink-0 cursor-pointer" @click="checkAllDNSLeakTest(true)"
-            aria-label="Refresh DNS Leak Test">
+            :aria-label="t('Tooltips.RefreshDNSLeakTest')">
             <component :is="isStarted ? RotateCw : Play" />
           </Button>
         </JnTooltip>

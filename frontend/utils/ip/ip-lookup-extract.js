@@ -1,10 +1,10 @@
-// Pure layer of the Bulk IP Lookup input: picks every IPv4 / IPv6 out of
-// arbitrary text (plain lists, Nginx / Apache / JSON / CSV logs) by scanning
-// for runs of IP characters rather than splitting by format. Only public IPs
-// are kept, in canonical form, with their occurrence counts.
+// Shared pure layer that picks IPv4 / IPv6 out of arbitrary text (lists, URLs,
+// logs) by scanning for runs of IP characters rather than splitting by format.
+// Bulk IP Lookup takes every public IP with its count (`extractIPs`), the IP
+// lookup dialog the first IP (`firstIP`); both in canonical form.
 
-import { isValidIP, isValidIPv4, isUsablePublicIP } from '../ip/valid-ip.js';
-import { parseIPv6, formatIPv4, formatIPv6 } from '../ip/ip-math.js';
+import { isValidIP, isValidIPv4, isUsablePublicIP } from './valid-ip.js';
+import { parseIPv6, formatIPv4, formatIPv6 } from './ip-math.js';
 
 // A run of characters an IP (or ip:port) can be made of.
 const RUN = /[0-9A-Fa-f:.]+/g;
@@ -43,7 +43,7 @@ const trimToken = (run) => {
     return token;
 };
 
-// One run → { ip } | { cidr } | null, given the characters around it.
+// One run → { ip } | { ip, cidr } | null, given the characters around it.
 const readRun = (line, run, start) => {
     if (!run.includes('.') && !run.includes(':')) return null;
     // A run opening on `.` sits inside a dotted word or version string.
@@ -75,10 +75,28 @@ const readRun = (line, run, start) => {
     if (after === '/' && !urlHost) {
         const prefix = /^\/(\d{1,3})(?!\d)/.exec(line.slice(start + run.length))?.[1];
         if (prefix !== undefined && Number(prefix) <= (ip.includes(':') ? 128 : 32)) {
-            return { cidr: `${ip}/${Number(prefix)}` };
+            return { ip, cidr: `${ip}/${Number(prefix)}` };
         }
     }
     return { ip };
+};
+
+// Every hit of `text` in order, as { line: <line index>, ip, cidr? }.
+const scanHits = function* (text) {
+    if (typeof text !== 'string' || !text) return;
+    const refanged = text.replace(DEFANGED, '.').replace(DEFANGED_COLON, ':');
+    for (const [index, line] of refanged.split(/\r?\n/).entries()) {
+        for (const match of line.matchAll(RUN)) {
+            const hit = readRun(line, match[0], match.index);
+            if (hit) yield { line: index, ...hit };
+        }
+    }
+};
+
+// The first IP in `text`, public or reserved (a CIDR gives its address), or null.
+export const firstIP = (text) => {
+    for (const { ip } of scanHits(text)) return ip;
+    return null;
 };
 
 // Extract IPs from `text`. `firstPerLine` keeps only each line's first public
@@ -91,26 +109,22 @@ export const extractIPs = (text, { firstPerLine = false } = {}) => {
     const reserved = new Set();
     const cidrs = new Set();
     let found = 0;
+    // The line `firstPerLine` already took its IP from.
+    let doneLine = -1;
 
-    if (typeof text === 'string' && text) {
-        const refanged = text.replace(DEFANGED, '.').replace(DEFANGED_COLON, ':');
-        for (const line of refanged.split(/\r?\n/)) {
-            for (const match of line.matchAll(RUN)) {
-                const hit = readRun(line, match[0], match.index);
-                if (!hit) continue;
-                if (hit.cidr) {
-                    cidrs.add(hit.cidr);
-                    continue;
-                }
-                if (!isUsablePublicIP(hit.ip)) {
-                    reserved.add(hit.ip);
-                    continue;
-                }
-                counts.set(hit.ip, (counts.get(hit.ip) ?? 0) + 1);
-                found += 1;
-                if (firstPerLine) break;
-            }
+    for (const { line, ip, cidr } of scanHits(text)) {
+        if (line === doneLine) continue;
+        if (cidr) {
+            cidrs.add(cidr);
+            continue;
         }
+        if (!isUsablePublicIP(ip)) {
+            reserved.add(ip);
+            continue;
+        }
+        counts.set(ip, (counts.get(ip) ?? 0) + 1);
+        found += 1;
+        if (firstPerLine) doneLine = line;
     }
 
     return {

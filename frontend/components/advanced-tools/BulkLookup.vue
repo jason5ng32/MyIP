@@ -19,7 +19,7 @@
         <BulkLookupInput ref="inputRef" :rows="rows" :running="isRunning" :progress="progress" @run="onRun" />
 
         <!-- Outcome of the last run -->
-        <p v-if="runError" class="text-sm text-destructive">{{ runError }}</p>
+        <p v-if="runError" role="alert" class="text-sm text-destructive">{{ runError }}</p>
         <!-- A run cut short after part of it was stored: what landed, why it
              stopped, and the button that queries only the rest -->
         <div v-if="paused && !isRunning"

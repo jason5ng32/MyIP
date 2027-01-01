@@ -16,7 +16,7 @@
         <Transition name="dock-toggle">
             <Button v-if="controlActive" size="icon" type="button" variant="secondary"
                 class="relative rounded-full shadow-lg cursor-pointer"
-                :aria-expanded="expanded" aria-label="Toggle floating actions" @click="expanded = !expanded">
+                :aria-expanded="expanded" :aria-label="t('Tooltips.MoreActions')" @click="expanded = !expanded">
                 <component :is="expanded ? X : Ellipsis" class="size-4" />
                 <!-- InfoMask-on reminder while the mask button is tucked away;
                     same green as the active mask button itself. -->
@@ -29,9 +29,12 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useMainStore } from '@/store';
 import { Button } from '@/components/ui/button';
 import { Ellipsis, X } from '@lucide/vue';
+
+const { t } = useI18n();
 
 const props = defineProps({
     // Flips true when the page has finished loading (the InfoMask button just

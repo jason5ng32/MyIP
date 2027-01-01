@@ -17,6 +17,7 @@ import {
     relativeTimeFromMinutes,
     relativeTimeSince,
     formatDuration,
+    formatDurationSeconds,
     formatElapsedSeconds,
     unixToDateTime,
     isoToDateTime,
@@ -245,6 +246,31 @@ describe('formatDuration', () => {
         assert.equal(formatDuration(0, 'en'), '');
         assert.equal(formatDuration(-1000, 'en'), '');
         assert.equal(formatDuration(NaN, 'en'), '');
+    });
+});
+
+describe('formatDurationSeconds', () => {
+    it('keeps the two largest units, down to seconds', () => {
+        assert.match(formatDurationSeconds(20, 'en'), /^20s$/);
+        assert.match(formatDurationSeconds(90, 'en'), /1m.*30s/);
+        assert.match(formatDurationSeconds(3660, 'en'), /1h.*1m/);
+        assert.match(formatDurationSeconds(90061, 'en'), /1d.*1h/);
+        assert.doesNotMatch(formatDurationSeconds(90061, 'en'), /s/);
+    });
+
+    it('shows zero seconds rather than nothing', () => {
+        assert.match(formatDurationSeconds(0, 'en'), /0/);
+    });
+
+    it('spaces numerals against CJK units', () => {
+        for (const locale of LOCALE_CODES) assertCjkSpacing(formatDurationSeconds(3660, locale));
+        assert.match(formatDurationSeconds(45, 'zh'), /45 秒/);
+    });
+
+    it('returns empty for a negative or unusable value', () => {
+        assert.equal(formatDurationSeconds(-1, 'en'), '');
+        assert.equal(formatDurationSeconds(NaN, 'en'), '');
+        assert.equal(formatDurationSeconds(undefined, 'en'), '');
     });
 });
 

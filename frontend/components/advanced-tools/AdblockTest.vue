@@ -200,7 +200,7 @@ import {
     allVendorKeys, blockingLayer, buildPlan, invertSelection,
     probeLimits, probeRequest, runWithConcurrency, statusTone, tally, vendorKey,
 } from '@/utils/features/adblock-test.js';
-import { placeBait, readBaitHidden } from '@/utils/features/ad-bait.js';
+import { placeBait, readBaitHidden } from '@/utils/features/element-visibility.js';
 import { useStatusTone } from '@/composables/use-status-tone.js';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';

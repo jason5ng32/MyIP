@@ -58,7 +58,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { watchDebounced } from '@vueuse/core';
-import { extractIPs } from '@/utils/features/bulk-lookup-extract.js';
+import { extractIPs } from '@/utils/ip/ip-lookup-extract.js';
 import { planRun, inputStatus } from '@/composables/use-bulk-lookup.js';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';

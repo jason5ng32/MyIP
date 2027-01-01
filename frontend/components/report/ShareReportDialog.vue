@@ -1,7 +1,7 @@
 <template>
     <!-- Dock trigger (stateless panel → default variant, per FAB semantics) -->
     <JnTooltip :text="t('Tooltips.ShareReport')" side="left">
-        <Button size="icon" type="button" variant="default" aria-label="Diagnostic Report"
+        <Button size="icon" type="button" variant="default" :aria-label="t('Tooltips.ShareReport')"
             class="rounded-full shadow-lg cursor-pointer" @click="openDialog">
             <Share2 class="size-4" />
         </Button>

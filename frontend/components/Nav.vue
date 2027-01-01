@@ -13,7 +13,7 @@
            keeps its natural width so use-nav-overflow measures true sizes. -->
       <div ref="brandEl" class="flex items-center gap-2" :class="{ 'shrink-0': !isNavCollapsed }">
         <Button v-if="isNavCollapsed" variant="ghost" size="icon" class="size-8" :aria-expanded="isNavMenuOpen"
-          aria-label="Toggle navigation menu" @click="store.toggleSheet('navMenu')">
+          :aria-label="t('nav.Navigation')" @click="store.toggleSheet('navMenu')">
           <Menu />
         </Button>
         <a :href="isHome ? '#' : homeHref" @click="handleLogoClick"
@@ -79,7 +79,7 @@
              link itself never depends on the fetch. -->
         <Badge variant="outline" v-if="githubStarsLabel">
           <a :href="t('page.footerLink')" target="_blank" rel="noopener" class="inline-flex items-center gap-1"
-            aria-label="Star on GitHub" title="Star on GitHub">
+            :aria-label="t('Tooltips.GithubLink')" :title="t('Tooltips.GithubLink')">
             <Icon icon="ri:star-fill" class="size-3.5 text-yellow-400" />
             <span class="tabular-nums">{{ githubStarsLabel }}</span>
             <Icon icon="ri:github-line" class="size-3.5" />

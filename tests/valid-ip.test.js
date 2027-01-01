@@ -58,6 +58,9 @@ const validDomains = [
   'a.b.c.example.co',
   'EXAMPLE.COM',
   'xn--n3h.example',
+  'xn--d1abbgf6aiiy.xn--p1ai',           // internationalized TLDs, in the punycode
+  'example.xn--fiqs8s',                  // form `new URL().hostname` yields
+  'EXAMPLE.XN--VERMGENSBERATUNG-PWB',
   'with-hyphen.io',
   '_dmarc.example.com',                  // RFC 8552 underscored service names —
   '_xmpp-server._tcp.example.com',       // DnsResolver has to be able to reach
@@ -74,6 +77,9 @@ const invalidDomains = [
   'example._com',         // ...and never in the TLD
   '_.com',                // ...and never the whole label
   'trailing.dot.',
+  'example.xn--',         // a punycode TLD needs something after its prefix,
+  'example.xn--p1ai-',    // ...cannot end on a hyphen
+  'example.ab--p1ai',     // ...and no other prefix opens one
   'one.1',         // TLD must be 2+ letters, not digits
   '192.168.1.1',   // numeric-only TLD is rejected
   null,

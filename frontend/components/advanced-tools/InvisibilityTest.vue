@@ -14,11 +14,11 @@
                     class="flex items-center gap-2 px-3 border border-input border-r-0 bg-background rounded-l-md text-sm cursor-pointer select-none"
                     :class="{ 'opacity-50 cursor-not-allowed': !store.user }">
                     <input type="checkbox" id="collectingDatas" name="collectingDatas"
-                        class="size-4 cursor-pointer accent-action" aria-label="Checkbox for Collecting datas"
+                        class="size-4 cursor-pointer accent-action"
                         v-model="isAgreed" :disabled="!store.user" data-page-focus />
                     <span>{{ t('invisibilitytest.agreement') }}</span>
                 </label>
-                <Button variant="action" class="rounded-l-none cursor-pointer"
+                <Button variant="action" class="rounded-l-none cursor-pointer" :aria-label="t('invisibilitytest.Run')"
                     :disabled="checkingStatus === 'running' || !isAgreed || !store.user" @click="onSubmit">
                     <Spinner v-if="checkingStatus === 'running'" />
                     <template v-else>
@@ -34,7 +34,7 @@
                 <span>{{ t('user.SignInToUse') }}</span>
             </div>
 
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
 
             <!-- Monthly quota exhausted: not an error — explain + sponsor path. -->
             <div v-if="quotaExceeded"

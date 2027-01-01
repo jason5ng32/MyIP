@@ -4,6 +4,7 @@
     "SignInWithGoogle": "使用 Google 登录",
     "SignInWithGithub": "使用 GitHub 登录",
     "SignOut": "登出",
+    "Menu": "用户菜单",
     "SignInToView": "登录后查看",
     "SignInToUse": "请登录后使用",
     "InvalidUserToken": "无效的用户 Token",
@@ -202,6 +203,7 @@
   "nav": {
     "id": "nav",
     "Navigation": "导航",
+    "Breadcrumb": "面包屑导航",
     "Home": "首页",
     "IPInfo": "IP 信息",
     "Connectivity": "网络连通性",
@@ -461,70 +463,175 @@
     "get6and4": "获取本机优先网络出口的 IP 地址"
   },
   "browserinfo": {
-    "Title": "浏览器信息",
-    "Note": "本页面展示两类浏览器信息：浏览器 User Agent 解析出来的基本信息，以及通过多项数据计算出来的浏览器指纹。浏览器指纹就像手掌的掌纹，当浏览器的信息暴露越多，你被网站识别的唯一性越高，也就是说，你越容易被网站跟踪到。有些时候，即使你切换到隐私模式，甚至更换浏览器，指纹可能也不会发生变化。",
-    "Note2": "浏览器指纹的计算的方法是多种多样的，不同的技术方案算法和结果不完全一致，我们在这里采用一种相对简单的方法进行计算。",
+    "Title": "浏览器信息与指纹",
+    "Note": "本页按主题展示浏览器对自身及所在设备报告的信息。浏览器未提供的值会标注为未提供，不做推测。加密连接卡片展示的是本浏览器与一个公共测试端点之间的连接，而非与本站的连接。浏览器指纹部分说明了这类稳定参数如何组合成一个标识。",
+    "calError": "浏览器信息计算失败，请刷新重试。",
+    "hero": {
+      "ua": "User-Agent 字符串",
+      "uaNote": "浏览器随每个请求发送的身份字符串。其中部分内容（如系统版本）可能是固定值；上方信息块展示的是浏览器通过其他方式报告的值。",
+      "copyUa": "复制 User-Agent 字符串",
+      "tiles": {
+        "system": "系统",
+        "device": "设备",
+        "screen": "屏幕",
+        "language": "语言",
+        "timeZone": "时区"
+      }
+    },
+    "connection": {
+      "title": "加密连接",
+      "note": "密钥交换是浏览器与服务器协商连接加密密钥的方式。",
+      "tiles": {
+        "kex": "密钥交换",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "混合后量子",
+        "pqDraft": "混合后量子（草案）"
+      }
+    },
+    "groups": {
+      "system": "浏览器与系统",
+      "language": "语言与地区",
+      "screen": "屏幕与显示",
+      "hardware": "硬件与输入",
+      "privacy": "隐私与存储"
+    },
+    "rows": {
+      "browser": "浏览器",
+      "engine": "引擎",
+      "os": "操作系统",
+      "architecture": "架构",
+      "model": "型号",
+      "deviceType": "设备类型",
+      "languages": "语言偏好",
+      "intlLocale": "格式区域设置",
+      "timeZone": "时区",
+      "utcOffset": "UTC 偏移",
+      "dateSample": "日期格式",
+      "numberSample": "数字格式",
+      "screenSize": "屏幕（CSS 像素）",
+      "pixelRatio": "像素比",
+      "physicalSize": "屏幕（设备像素）",
+      "availSize": "屏幕可用区域",
+      "windowSize": "窗口",
+      "colorDepth": "色深",
+      "colorGamut": "色域",
+      "dynamicRange": "动态范围",
+      "colorScheme": "配色偏好",
+      "reducedMotion": "减少动态效果偏好",
+      "contrast": "对比度偏好",
+      "forcedColors": "强制颜色",
+      "cores": "逻辑处理器",
+      "deviceMemory": "设备内存",
+      "gpu": "GPU",
+      "touchPoints": "触控点数",
+      "pointer": "指针",
+      "hover": "悬停",
+      "cookies": "Cookie",
+      "gpc": "全球隐私控制（GPC）",
+      "dnt": "请勿跟踪",
+      "localStorage": "本地存储",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "内置 PDF 阅读器"
+    },
+    "note": {
+      "uaSays": "UA 字符串显示为 {value}",
+      "uaFrozen": "UA 字符串显示为 {value}（固定值）",
+      "versionNotProvided": "此浏览器未提供版本",
+      "probablyIpad": "可能是 iPad；UA 字符串显示为 Mac",
+      "estimated": "根据触控支持推断",
+      "zoom": "随页面缩放变化",
+      "computed": "屏幕尺寸 × 像素比",
+      "capped": "按浏览器报告；部分浏览器设有上限"
+    },
+    "value": {
+      "notProvided": "未提供",
+      "bits": "{n} 位",
+      "memory": "{n} GB",
+      "bool": {
+        "enabled": {
+          "yes": "已启用",
+          "no": "已禁用"
+        },
+        "onOff": {
+          "yes": "开",
+          "no": "关"
+        },
+        "available": {
+          "yes": "可用",
+          "no": "不可用"
+        },
+        "supported": {
+          "yes": "支持",
+          "no": "不支持"
+        },
+        "yesNo": {
+          "yes": "是",
+          "no": "否"
+        }
+      },
+      "deviceType": {
+        "desktop": "桌面设备",
+        "mobile": "手机",
+        "tablet": "平板",
+        "smarttv": "智能电视",
+        "console": "游戏主机",
+        "wearable": "可穿戴设备",
+        "xr": "XR 头显",
+        "embedded": "嵌入式设备"
+      },
+      "dnt": {
+        "on": "开",
+        "off": "关",
+        "unset": "未设置"
+      }
+    },
+    "features": {
+      "title": "功能支持",
+      "count": "{n} / {total}",
+      "notSupported": "不支持"
+    },
+    "fingerprint": {
+      "title": "浏览器指纹",
+      "explain": "网站可以把上面这些稳定参数，与浏览器绘制画布、处理音频和渲染字体的方式结合起来，生成一个无需 Cookie 也能再次识别同一浏览器的标识。这个值就是本页用同样方式计算出来的。",
+      "compare": "每个片段是对应分组在该值中的部分。在另一个浏览器或隐私窗口中打开本页，可以对比哪些部分发生了变化。",
+      "unavailable": "计算这个值需要 HTTPS 页面。",
+      "rawData": "渲染原始数据",
+      "parts": {
+        "system": "系统",
+        "language": "地区",
+        "screen": "屏幕",
+        "hardware": "硬件",
+        "privacy": "隐私",
+        "features": "功能",
+        "rendering": "渲染"
+      },
+      "components": {
+        "canvas": "画布",
+        "webgl": "WebGL",
+        "audio": "音频",
+        "fonts": "字体",
+        "math": "运算",
+        "speech": "语音合成"
+      }
+    },
     "browser": {
-      "Infos": "浏览器信息",
       "browserName": "浏览器名称",
       "engineName": "引擎",
       "osName": "系统",
-      "deviceVendor": "制造商",
-      "cpuArchitecture": "CPU 架构",
-      "gpu": "GPU",
-      "cpuCores": "CPU 核心数",
-      "languages": "语言偏好",
       "timezone": "时区",
+      "languages": "语言偏好",
       "display": "显示规格",
-      "connection": "网络连接",
-      "touchPoints": "触控点数",
-      "doNotTrack": "请勿跟踪",
-      "doNotTrackOn": "已开启",
-      "doNotTrackOff": "已关闭",
-      "doNotTrackUnset": "未设置",
-      "pdfViewer": "PDF 阅读器",
-      "pdfViewerYes": "支持",
-      "pdfViewerNo": "不支持",
-      "cookieEnabled": "是否启用 Cookie",
-      "cookieEnabledTrue": "是",
-      "cookieEnabledFalse": "否"
-    },
-    "fingerprint": {
-      "Infos": "指纹信息",
-      "fingerprint": "指纹编码",
-      "changeOption": "你可以尝试变更用于计算浏览器指纹的数据，观察指纹的变化（记得打开隐私模式对照查看）。",
-      "browserTips": "有些浏览器（比如 Safari）为了保护用户不被跟踪，即使勾选相同的数据，每次计算都可能会得到不同的指纹值。"
-    },
-    "options": {
-      "audio": "音频",
-      "canvas": "画布",
-      "fonts": "字体",
-      "hardware": "硬件",
-      "locales": "语言",
-      "permissions": "权限",
-      "plugins": "插件",
-      "screen": "屏幕",
-      "system": "浏览器版本",
-      "webgl": "WebGL",
-      "math": "运算",
-      "intl": "国际化格式",
-      "mediaDevices": "媒体设备",
-      "speech": "语音合成",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "指纹组件明细",
-      "note": "下方每一项都参与了上方哈希的计算。在上方 Fingerprint 区域里关掉对应开关即可将其从指纹中排除。"
-    },
-    "calError": "浏览器信息计算失败，请刷新重试。",
-    "calculating": "计算中..."
+      "connection": "网络连接"
+    }
   },
   "censorshipcheck": {
     "Title": "封锁测试",
     "Note": "基于 OONI（开放网络干预观测站）全球志愿者的开放数据，查询一个网站过去 30 天在哪些国家/地区被屏蔽或干扰、以及采用的屏蔽手段。对可疑地区，还可以用 Globalping 全球探针进行实时连通性验证。在一些地区，互联网审查有较为明确的法律条文，有些则相对含糊。",
     "Note2": "请输入 URL 或域名，开始查询：",
     "Placeholder": "URL 或域名",
+    "Lookup": "查询",
     "Country": "地区",
     "Status": "状态",
     "City": "城市",
@@ -558,6 +665,7 @@
   },
   "invisibilitytest": {
     "Title": "隐身测试",
+    "Run": "开始测试",
     "Note": "当你挂上代理或 VPN 之后，你访问的网站真的不知道你挂着代理吗？你真的隐身了么？我们会通过多种手段，尝试计算出你伪装后的漏洞，找到你正在使用代理的证据。尽管可能部分测试结果不完全准确，但本测试依然有较高的参考意义。",
     "Note2": "点击运行后，系统将会运行一个脚本，通常在 10s 内将会完成所有的测试，在这个过程中，你的 IP 信息、浏览器信息等将会被收集并在后台进行分析。",
     "fetchError": "无法获取测试结果",
@@ -939,6 +1047,7 @@
   },
   "ipblocklist": {
     "Title": "IP 黑名单检查",
+    "Run": "检查黑名单",
     "Note": "用约 80 个公开黑名单检查一个 IP，分为两类。实时黑名单（DNSBL）由邮件服务器、论坛和各类网络服务在收到连接或邮件时实时查询，用来决定是否接受；威胁情报名单则是公开发布的滥用地址、开放代理、VPN 服务器和 Tor 出口清单，被防火墙和安全服务大量采用。邮件被拒收、注册被拦截、网站反复弹出验证码，常常就是因为 IP 出现在了这些名单上。",
     "Note2": "每一条命中分为三种性质。「不良记录」表示名单记录过这个地址发送垃圾邮件、发起攻击或设备被入侵；「匿名标记」表示这个地址是已知的代理、VPN、中继或 Tor 出口，如果你正在使用这类服务，被标记是正常的，本身并不算不良记录；「参考」针对的是更大的网络范围，比如动态地址段或整个运营商，而不是这个地址本身。共享、云服务器和 VPN 的地址常常会出现在某些名单上，所以请把命中当作信号而不是定论；如果名单提供移除申请页面，会在命中条目旁给出链接。",
     "SelectIPLabel": "选择要检查的 IP",
@@ -1161,7 +1270,7 @@
     "IpCalculator": "任意 IP、前缀或范围的子网计算、进制转换与 IPv6 解读",
     "BulkLookup": "批量查询 IP，可直接粘贴日志",
     "Snapshots": "查看与比较多次测试结果之间的差异",
-    "BrowserInfo": "检阅浏览器信息和指纹",
+    "BrowserInfo": "查看浏览器对自身及设备报告的信息",
     "AdblockTest": "检查你的广告拦截器、DNS 过滤或 VPN 实际拦住了什么",
     "SecurityChecklist": "全面的数字生活安全检查清单",
     "PersonaCheck": "把网站看到的你，和你想扮成的本地人做对照",
@@ -1173,6 +1282,7 @@
     "Note": "查询一个物理地址（MAC 地址）所属的制造商、是否单播/多播、是否广域/区域等信息。支持使用完整的 12 位进行查询，也支持前缀查询。当然，你也可以用本查询工具来验证你生成的物理地址是否符合自己的需求。",
     "Note2": "请输入一个物理地址，开始查询：",
     "Placeholder": "F0:2F:4B:01:0A:AA",
+    "Lookup": "查询",
     "invalidMAC": "无效的物理地址",
     "fetchError": "无法获取查询结果",
     "company": "制造商",
@@ -1552,6 +1662,7 @@
     "Note2": "请输入域名、IP 或 AS 号（如 AS13335），开始进行查询：",
     "Note3": "Whois 信息包含多种类型的字段，以下为原始文本信息",
     "Placeholder": "域名、IP 或 AS 号",
+    "Lookup": "查询",
     "invalidURL": "无效的域名、IP 或 AS 号",
     "reservedIP": "内网或保留地址没有公开的注册信息，无法查询。",
     "noData": "该查询没有公开的 Whois / RDAP 数据。部分顶级域名不提供公开查询服务。",
@@ -1637,12 +1748,20 @@
     },
     "connectivity": {
       "title": "互联",
-      "desc": "上游向该 AS 出售转接，对等方与它直接交换流量，客户向它购买转接——数量来自 CAIDA 的 AS 关系数据，与下方拓扑图采用同一套判定。客户锥是经由其客户可以到达的 AS 数量（CAIDA AS Rank）。拓扑图只画出通往 Tier 1 网络的主要路径，因此上游数量可能多于图中的节点。",
+      "desc": "上游向该 AS 出售转接，对等方与它直接交换流量，客户向它购买转接——数量来自 CAIDA 的 AS 关系数据；CAIDA 没有上游记录时，采用该 AS 自己的 ASPA 记录。下方拓扑图采用同一套判定。客户锥是经由其客户可以到达的 AS 数量（CAIDA AS Rank）。拓扑图只画出通往 Tier 1 网络的主要路径，因此上游数量可能多于图中的节点。",
       "cone": "客户锥（AS 数）",
       "providers": "上游",
       "peers": "对等",
       "customers": "客户",
-      "none": "未观察到"
+      "none": "未观察到",
+      "aspa": {
+        "title": "已声明的上游（ASPA）",
+        "declaredSummary": "该 AS 声明了 {count} 个上游，其中 {observed} 个被观察到。",
+        "noneSummary": "该 AS 声明自己没有上游。",
+        "unpublishedSummary": "该 AS 未发布 ASPA 记录。",
+        "only": "已声明，但未观察到",
+        "declared": "已在 ASPA 中声明"
+      }
     },
     "peering": {
       "title": "对等与驻点",
@@ -1751,15 +1870,30 @@
   },
   "dnsresolver": {
     "Title": "DNS 解析",
-    "Note": "同时向全球知名的公共 DNS 服务商解析同一个域名，覆盖传统 DNS 与 DNS over HTTPS 两种方式，并对比各家返回的结果。不同服务商或不同地区的结果出现差异，通常意味着 CDN 在做就近调度、某处的缓存尚未更新，或者这条记录在链路上被过滤或重定向了。使用时先选择记录类型，再填入域名或网址并运行：每一行都会标注该解析服务器所在的国家，表格也可以按地区筛选。",
+    "Note": "同时向全球知名的公共 DNS 解析服务器查询同一个域名，覆盖传统 DNS 与 DNS over HTTPS 两种方式，看看一共返回了几种不同的结果。返回相同记录的解析服务器会归为一组；结果是 IP 地址时，还会标出每个 IP 的注册国家和所属网络。结果出现差异通常有几种常见原因：CDN 会给不同的解析服务器分配就近的节点，缓存在 TTL 到期前可能仍保留着之前的结果，解析服务器也可能对这条记录做了过滤或重定向。切换到“按解析服务器”视图，可以逐个查看每台服务器的结果，并按地区筛选。",
     "Note2": "请输入 URL 或域名，开始进行解析：",
     "Placeholder": "URL 或域名",
+    "Lookup": "查询",
     "invalidURL": "无效的 URL 或域名",
     "fetchError": "无法获取解析结果",
     "Provider": "DNS 服务商",
     "Result": "解析结果",
     "Record": "记录",
     "AllRegions": "全部地区",
+    "ResolvedBy": "由 {count} 个解析服务器返回",
+    "NoAnswer": "未返回结果",
+    "View": {
+      "Label": "结果视图",
+      "ByAnswer": "按结果",
+      "ByResolver": "按解析服务器"
+    },
+    "Column": {
+      "Country": "国家",
+      "Asn": "ASN",
+      "Org": "组织",
+      "Ttl": "TTL",
+      "Reason": "原因"
+    },
     "HintWithCode": "{hint}（{code}）",
     "Failure": {
       "nodata": {
@@ -1795,12 +1929,41 @@
   "ruletest": {
     "Title": "分流测试",
     "Name": "检测",
-    "Note": "分流测试用于判断代理软件基于域名的规则设置是否正确。在进行测试之前，你需要先参考下方的卡片，在你的代理软件里对 IPCheck.ing 的 {n} 个不同的 URL 设置不同的域名分流规则。通常，设置规则可能会使用类似于：DOMAIN, ptest-3.ipcheck.ing, POLICY 这样的写法，具体写法不同的代理软件可能会有所不同。",
+    "Note": "分流测试会显示 {n} 个测试域名各自实际从哪个出口离开。下方 {n} 个条目对应 {n} 个不同的域名。为了得到最佳的测试效果，建议先在你的软件里用域名规则给它们分配不同的路线，然后开始检测。配置说明里有可直接复制的规则。",
     "StatusWait": "待检测",
     "StatusTesting": "检测中…",
     "StatusError": "检测出错",
     "Country": "代理地区",
-    "RefreshAll": "刷新所有"
+    "Run": "开始检测",
+    "RunAgain": "重新检测",
+    "GuideToggle": "查看配置说明",
+    "Progress": "已返回 {done} / {total} 个条目，其余 {pending} 个正在检测。",
+    "Guide": {
+      "Formats": {
+        "rules": "规则行",
+        "yaml": "YAML 列表",
+        "json": "JSON",
+        "hosts": "域名列表"
+      },
+      "Hints": {
+        "rules": "每行一条规则，适用于读取文本规则列表的软件。",
+        "yaml": "同样的规则写成 YAML 列表，适用于用 YAML 文件配置的软件。",
+        "json": "同样的规则写成 JSON 数组，适用于用 JSON 文件配置的软件；字段名可能有所不同。",
+        "hosts": "每行一个域名，适用于在设置界面里配置的软件：把每个域名分别添加为域名规则。"
+      },
+      "Note": "把 {placeholder} 换成你自己的路线或策略名称，并给不同的域名分配不同的路线。具体写法取决于你使用的软件。",
+      "Copy": "复制"
+    },
+    "Summary": {
+      "Entries": "已检测条目",
+      "Answered": "已返回条目",
+      "Exits": "不同出口",
+      "Regions": "不同地区",
+      "Networks": "不同网络",
+      "IPv4": "IPv4 条目",
+      "IPv6": "IPv6 条目",
+      "SameExit": "所有返回结果的条目都从同一个出口离开：要么没有任何域名规则生效，要么所有规则都指向同一条路线。"
+    }
   },
   "Tooltips": {
     "RefreshIPCard": "刷新 IP 信息",
@@ -1820,6 +1983,7 @@
     "Snapshots": "查看快照记录",
     "ShareReport": "生成诊断报告",
     "QueryIP": "查询 IP 信息",
+    "MoreActions": "更多操作",
     "GithubLink": "查看源代码"
   },
   "report": {
@@ -1895,6 +2059,7 @@
   },
   "ipInfos": {
     "Title": "IP 信息",
+    "LocationMap": "位置地图",
     "Notes": "程序会先从多个不同的探针（包含 IPv4 和 IPv6）检查你的 IP 地址，然后通过你选择的 IP 解析数据源查询对应的地理数据。如果当前 IP 栈只有 1 个，则没有数据的来源会显示为空。",
     "Source": "IP 探针",
     "Country": "地区",
@@ -2229,6 +2394,9 @@
       "indonesia": "印度尼西亚常用",
       "france": "法国常用",
       "japan": "日本常用",
+      "bangladesh": "孟加拉国常用",
+      "usa": "美国常用",
+      "saudi-arabia": "沙特阿拉伯常用",
       "ai": "AI 服务",
       "social": "社交通讯",
       "productivity": "工作与生产力",
@@ -2339,6 +2507,7 @@
     "UseStored": "使用已知 IP",
     "id": "pingtest",
     "Title": "全球延迟测试",
+    "Run": "开始测试",
     "Note": "Ping 测试是一种网络工具，用于测量数据包从两个目标（服务器）之间的往返时间。是评估网络性能的关键指标。",
     "Note2": "在下面的测试过程中，IPCheck.ing 会利用 Globalping 全球探针从世界各地的服务器发送小数据包到你的 IP 地址，然后测量这些数据包从服务器发送到你的设备，再返回服务器所需的时间。通过这些不同地理位置的 Ping 测试，你可以获得一个全面的视图，了解你的设备与全球网络连接的速度和稳定性。",
     "Note3": "请选取你的 IP 地址进行测试：",
@@ -2358,6 +2527,7 @@
     "EnterIPPlaceholder": "例如 1.1.1.1",
     "UseStored": "使用已知 IP",
     "Title": "MTR 测试",
+    "Run": "开始测试",
     "Note": "MTR (My Traceroute) 测试会利用 Globalping 全球探针从遍布全球不同大洲和地区的服务器出发，对你的 IP 地址进行详细的路由跟踪。MTR 结合了传统 traceroute 和 ping 命令的功能，能够实时地诊断网络连接的质量和性能。",
     "Note2": "这个过程涵盖了从各个地理位置到你的网络环境的完整路径，提供关于每一跳的延迟和数据包丢失信息。无论是路由路径的拥堵、某个特定节点的延迟问题，还是数据包在传输过程中的丢失，MTR 测试都能提供关键的诊断信息。",
     "Note3": "请选取你的 IP 地址进行测试：",
@@ -2440,7 +2610,7 @@
     "MacChecker": "打开物理地址查询面板",
     "IpCalculator": "打开 IP 计算器面板",
     "BulkLookup": "打开 IP 批量查询面板",
-    "BrowserInfo": "打开浏览器信息面板",
+    "BrowserInfo": "打开浏览器信息与指纹",
     "AdblockTest": "打开广告与跟踪屏蔽检测面板",
     "SecurityChecklist": "打开安全检查清单",
     "PersonaCheck": "打开深度画像检测面板",
@@ -2543,5 +2713,8 @@
   },
   "cyberatlas": {
     "Title": "赛博人格图鉴"
+  },
+  "banner": {
+    "Sponsored": "推广"
   }
 }

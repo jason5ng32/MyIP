@@ -56,8 +56,12 @@ resolver list behind `dns-resolver` (gated by
   …sections }` (`ok` / `empty` / `error` / `disabled`; an upstream fault is
   `error`, never `empty`; `incomplete` = `ok` but partial); 502 if all fail.
 - **Relationship counts follow the graph:** `asn-connectivity` neighbour
-  lists come from local CAIDA (`server/as-relationships.js`), dropping the
-  providers the graph walk distrusts. The Radar `asn` view (ASN Info) carries
+  lists and the graph walk take upstreams from one rule, `upstreamsOf`
+  (`server/as-relationships.js`): local CAIDA, minus the non-Tier-1 providers
+  it distrusts unless the AS declares them in ASPA; an AS without any CAIDA
+  provider (Tier 1s aside) gets its declared ones. Nothing else from ASPA
+  enters the graph. `neighbours.aspa` compares declared with CAIDA's upstreams
+  (absent = no ASPA data loaded, null = no record). The Radar `asn` view (ASN Info) carries
   no prefix or relationship counts — the ASN Profile has both.
 - **`/api/bulk-lookup`** (POST, ≤ 200 IPs, own 16 KB body limit) takes only a
   clean list of distinct public IPs — the page extracts, dedupes and splits a
@@ -66,8 +70,9 @@ resolver list behind `dns-resolver` (gated by
   data only: the source is a `server/bulk-lookup-sources.js` row picked by
   `BULK_LOOKUP_SOURCE`, never a metered upstream.
 - **`/api/whois` `?q=`:** IPs (RDAP, whoiser fallback), domains (whoiser, RDAP
-  fallback), `AS<n>` (RDAP autnum); all carry a `__raw` block.
-- **Offline datasets** (MaxMind, CAIDA, PeeringDB, IEEE MAC registries) are rows in
+  fallback; cut first to the registered domain by ICANN public suffixes,
+  `tldts-icann`), `AS<n>` (RDAP autnum); all carry a `__raw` block.
+- **Offline datasets** (MaxMind, CAIDA, PeeringDB, ASPA, IEEE MAC registries) are rows in
   `server/datasets/datasets.js`, run by one engine,
   `server/datasets/dataset-updater.js` (lock, atomic state, publish, boot download,
   daily schedule). A row holds only its own logic — find the newest remote
@@ -81,7 +86,9 @@ resolver list behind `dns-resolver` (gated by
   reloaded by the engine's watcher. MaxMind only with its credentials (City + ASN publish together);
   PeeringDB only with a Cloudflare key; its 116 MB dump is
   stream-distilled (never parsed whole) to a ~6 MB per-ASN index without
-  contact data (`server/datasets/peeringdb-distill.js`). The IEEE row (MAC Lookup)
+  contact data (`server/datasets/peeringdb-distill.js`). ASPA
+  (`server/datasets/aspa-db.js`), also only with that key, is Radar's full
+  snapshot: one request per check, distilled to customer → providers. The IEEE row (MAC Lookup)
   needs no key: five registry CSVs published as downloaded, answered by the
   longest covering assignment (`server/datasets/oui-db.js`).
 
@@ -91,7 +98,8 @@ resolver list behind `dns-resolver` (gated by
   (req, res) => …` (a file serving a second route exports that one by name):
   read `req.query` / `req.body`, call upstream, write one response.
 - **Every upstream call uses `fetchUpstream`** (`common/fetch-with-timeout.js`,
-  8s timeout — Radar's client raises it to 12 s, `RADAR_TIMEOUT_MS`; its own
+  8s timeout — Radar's client raises it to 12 s, `RADAR_TIMEOUT_MS`, and
+  `ooni-blocking` caps its whole answer at 12 s, `OONI_TIMEOUT_MS`; its own
   timeout is an `AbortError` reading `Timed out after
   <ms>ms: <host>`, host only — keys ride paths and queries), never a bare
   `fetch()` / `https.get()` — a hanging provider must
@@ -142,7 +150,9 @@ resolver list behind `dns-resolver` (gated by
   `setupExpressErrorHandler` after the routes. No `SENTRY_DSN_BACKEND` → never
   loaded; `SENTRY_ENVIRONMENT=development` skips the init. Handlers never import
   Sentry: throws and 5xx traces are automatic; caught failures stay on the
-  logger (its hook mirrors warn+ to Sentry Logs, error+ to Issues). Periodic
+  logger (its hook mirrors warn+ to Sentry Logs, error+ to Issues). The
+  `LOG_HTTP` access line of a 5xx is `warn` (`server/http-log-level.js`): an
+  issue comes only from the handler's own `logger.error` or a throw. Periodic
   jobs wrap their tick in `server/sentry-cron.js`; `key` / `token` query params
   are redacted (`server/sentry-scrub.js`).
 
@@ -161,7 +171,8 @@ resolver list behind `dns-resolver` (gated by
   reaches a geo source. `isUsablePublicIP` (`common/valid-ip.js`) is the one
   definition, shared with the front-end IP forms.
 - `requireValidDomain()` — `?domain=`, lowercased in place (one cache key); a
-  leading `_` is allowed below the TLD (RFC 8552 `_dmarc.…`).
+  leading `_` is allowed below the TLD (RFC 8552 `_dmarc.…`), and an
+  internationalized TLD passes in punycode (`xn--p1ai`).
 - `requireValidPrefix()` — `?prefix=` (CIDR); the frontend quantizes to the BGP
   DFZ floor (/24 v4, /48 v6) for edge-cache reuse.
 - `requireValidASN()` — `?asn=` in AS1…AS4294967295, rewritten as bare digits.
@@ -222,7 +233,8 @@ boot waits on downloads. During that window `requireOfflineData([...probes])`
 (`server/offline-data.js`) answers 503 on a route whose data is still missing
 — never edge-cached — and is a no-op after boot, when a missing dataset means
 a failed download served degraded. A route reading local data declares its
-probes (`isMaxMindReady`, `isAsRelLoaded`, …) in `backend-server.js`. Answers
+probes (`isMaxMindReady`, `isAsRelLoaded`, …) in `backend-server.js`; `isAspaReady` also passes where
+no Cloudflare key is set. Answers
 assembled from parts don't gate: an ASN Profile section whose data is still
 loading (`isStillLoading`) answers `error`, leaving the others to answer.
 The Radar outage poll stays out of that window (it would stretch the ASN
@@ -389,7 +401,8 @@ TTL; falsy = no-store). `{ cacheIf }` vetoes the full TTL for a 2xx body,
 reputation is not per-user) for 7 days and a degraded one for 1 day — some
 upstreams fail for some ASes every time — except inside the boot window
 (`isOfflineBootstrapping`); cfradar caches no partial view answer
-(`isCompleteRadarAnswer`). The ASN family (profile, Radar `asn` /
+(`isCompleteRadarAnswer`), ooni-blocking no merge missing a hostname variant
+(`isCompleteOoniAnswer`). The ASN family (profile, Radar `asn` /
 `bgp-prefixes`) shares 7 days. Only status < 400 is cached; handlers
 never touch `Cache-Control`, except `google-map`'s image stream, which
 bypasses the JSON hook and applies the stashed `res.locals.cacheControl`.

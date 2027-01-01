@@ -1,8 +1,10 @@
 name: Sync README to Docker Hub
 
-# Keeps the Docker Hub overview page in sync with README.md in this repo.
-# Triggers on any push to main that touches README.md (or this workflow file
-# itself), so documentation edits propagate without waiting for the next
+# Keeps the Docker Hub overview page in sync with README.md in this repo,
+# without its Sponsors & Supporters and Contributing sections
+# (scripts/dockerhub-readme.js).
+# Triggers on any push to main that touches README.md (or the script or this
+# workflow file), so documentation edits propagate without waiting for the next
 # release or a manual step. Also exposes `workflow_dispatch` for a manual
 # one-shot push (useful the first time this workflow is enabled, or to force
 # a resync after rotating the Docker Hub token).
@@ -12,6 +14,7 @@ on:
     branches: [main]
     paths:
       - 'README.md'
+      - 'scripts/dockerhub-readme.js'
       - '.github/workflows/dockerhub-readme.yml'
   workflow_dispatch:
 
@@ -28,10 +31,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Build the overview
+        run: node scripts/dockerhub-readme.js dockerhub-overview.md
+
       - name: Update Docker Hub description
         uses: peter-evans/dockerhub-description@v5
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
           repository: jason5ng32/myip
-          readme-filepath: ./README.md
+          readme-filepath: ./dockerhub-overview.md

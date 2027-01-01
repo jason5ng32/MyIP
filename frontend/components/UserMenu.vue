@@ -3,7 +3,7 @@
        Firebase-less instance, the user dropdown otherwise. -->
   <!-- Firebase-less: standalone preferences cog. -->
   <JnTooltip v-if="!isFireBaseSet" :text="t('nav.preferences.title')">
-    <Button variant="ghost" size="icon" class="size-8 cursor-pointer" aria-label="Open preferences"
+    <Button variant="ghost" size="icon" class="size-8 cursor-pointer" :aria-label="t('nav.preferences.title')"
       @click="openPreferences">
       <Cog />
     </Button>
@@ -18,14 +18,14 @@
            a popup sign-in loads the account's preferences, or a sign-out
            sends pending edits and clears synced data, before reloading. -->
       <Button v-if="!isSignedIn" size="sm" @click="getUserInfo" class="h-8 gap-1 px-1.5 cursor-pointer"
-        aria-label="User menu" :disabled="authPending">
+        :aria-label="t('user.Menu')" :disabled="authPending">
         <Spinner v-if="authPending" class="size-5" />
         <UserRound v-else class="size-5" />
         <ChevronDown class="opacity-60" />
       </Button>
       <!-- Signed in: avatar + chevron -->
       <Button v-else variant="ghost" size="sm" @click="getUserInfo" class="h-8 gap-1 px-1 cursor-pointer"
-        aria-label="User menu" :disabled="authPending">
+        :aria-label="t('user.Menu')" :disabled="authPending">
         <span v-if="authPending" class="inline-flex size-7 items-center justify-center">
           <Spinner class="size-5" />
         </span>

@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BANNER_COLORS, bannerCopy, bannerLink, bannerPricing, bannerShown, bannerTheme, pickBanners } from '../frontend/utils/banners.js';
+import { BANNER_COLORS, bannerCopy, bannerCoupon, bannerLink, bannerPricing, bannerShown, bannerTheme, MAX_BANNERS, pickBanners } from '../frontend/utils/banners.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BANNERS_DIR = path.join(repoRoot, 'frontend', 'data', 'banners');
@@ -83,6 +83,28 @@ describe('bannerPricing', () => {
     });
 });
 
+describe('bannerCoupon', () => {
+    it('returns a trimmed code with an optional offer line', () => {
+        assert.deepEqual(bannerCoupon({ offer: '30% off', code: ' MYIP30 ' }), { offer: '30% off', code: 'MYIP30' });
+        assert.deepEqual(bannerCoupon({ code: 'MYIP30' }), { offer: '', code: 'MYIP30' });
+    });
+
+    it('hides a coupon without a usable code or with a malformed offer', () => {
+        for (const coupon of [undefined, null, '', 'MYIP30', {}, { offer: '30% off' }, { code: '' },
+            { code: '  ' }, { code: 30 }, { code: 'MYIP30', offer: 30 }]) {
+            assert.equal(bannerCoupon(coupon), null);
+        }
+    });
+
+    it('resolves through the campaign locale fallback', () => {
+        const en = { offer: '30% off', code: 'MYIP30' };
+        const zh = { offer: '首单 7 折', code: 'MYIP30' };
+        const banner = { copy: { en: { coupon: en }, zh: { coupon: zh } } };
+        assert.deepEqual(bannerCoupon(bannerCopy(banner, 'zh').coupon), zh);
+        assert.deepEqual(bannerCoupon(bannerCopy(banner, 'fr').coupon), en);
+    });
+});
+
 describe('bannerLink', () => {
     it('appends prefixed utm params and utm_content=lang, keeping existing query', () => {
         const url = new URL(bannerLink(external, 'zh'));
@@ -94,10 +116,10 @@ describe('bannerLink', () => {
         assert.equal(url.searchParams.get('utm_content'), 'zh');
     });
 
-    it('works with an empty or missing utm object', () => {
-        const url = new URL(bannerLink({ url: 'https://x.example.com/' }, 'en'));
-        assert.equal(url.searchParams.get('utm_content'), 'en');
-        assert.equal([...url.searchParams.keys()].length, 1);
+    it('leaves the url as written with an empty or missing utm object', () => {
+        const url = 'https://x.example.com/?affid=1';
+        assert.equal(bannerLink({ url }, 'en'), url);
+        assert.equal(bannerLink({ url, utm: {} }, 'en'), url);
     });
 });
 
@@ -127,10 +149,11 @@ describe('pickBanners', () => {
 });
 
 describe('banner arrays and presentation options', () => {
-    it('keeps array order and limits display to two without mutating the data', () => {
-        const campaigns = [external, internal, { ...internal, id: 'third' }];
-        assert.deepEqual(pickBanners({ './ipinfo.js': { default: campaigns } }, 'ipinfo'), [external, internal]);
-        assert.equal(campaigns.length, 3);
+    it('keeps array order and limits display to four without mutating the data', () => {
+        const campaigns = [external, internal, ...['third', 'fourth', 'fifth'].map((id) => ({ ...internal, id }))];
+        assert.equal(MAX_BANNERS, 4);
+        assert.deepEqual(pickBanners({ './ipinfo.js': { default: campaigns } }, 'ipinfo'), campaigns.slice(0, 4));
+        assert.equal(campaigns.length, 5);
         assert.deepEqual(pickBanners({ './ipinfo.js': { default: [] } }, 'ipinfo'), []);
         assert.deepEqual(pickBanners({ './ipinfo.js': { default: [external] } }, 'ipinfo'), [external]);
     });
@@ -190,7 +213,7 @@ describe('banner data files', () => {
             const data = mod.default;
             if (data === null) continue; // explicitly disabled slot — valid
             const banners = Array.isArray(data) ? data : [data];
-            assert.ok(banners.length <= 2, `${file}: at most two banners per section`);
+            assert.ok(banners.length <= MAX_BANNERS, `${file}: at most ${MAX_BANNERS} banners per section`);
             for (const banner of banners) {
                 assert.ok(banner && typeof banner === 'object' && !Array.isArray(banner),
                     `${file}: each banner must be an object`);
@@ -226,6 +249,9 @@ describe('banner data files', () => {
                     if (copy.pricing !== undefined) {
                         assert.ok(typeof copy.pricing === 'string' || bannerPricing(copy.pricing)?.amount,
                             `${file}: copy.${lang}.pricing must be a string or a structured price with a non-empty amount`);
+                    }
+                    if (copy.coupon !== undefined) {
+                        assert.ok(bannerCoupon(copy.coupon), `${file}: copy.${lang}.coupon needs a non-empty code and a string offer`);
                     }
                 }
                 ids.push(banner.id);

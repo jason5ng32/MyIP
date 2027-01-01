@@ -144,6 +144,10 @@ chrome); tools register at setup, callers `waitForAppCommand` first.
   when its `status` is `ok`. `ASNConnectivity.vue` gets `:bordered="false"`
   (the card draws the border) and keeps its expand-to-drawer; its defaults
   keep IPCard / QueryIP unchanged.
+- Declared upstreams (ASPA) show on this page only: a muted check on the
+  declared badges plus the block under the neighbour lists (`aspaView`), which
+  states what is declared and observed, never a verdict on a difference. The
+  IP card's graph carries no ASPA mark.
 - `peeringdb` is operator self-reporting: vocabularies → locale keys
   (`PEERING_ENUMS`), names / cities as written. `ASN_PROFILE_TIMEOUT_MS` stays
   above the largest backend section deadline (tested).
@@ -292,6 +296,11 @@ fingerprinted on its first argument — name the failure there; `utils/getips/`
 failures stay `console.warn`. Replay shows page text unmasked by design (input
 masked; in the privacy policy). Extension noise is dropped (`utils/extension-noise.js`:
 extension-scheme `denyUrls` + unhandled rejections through an extension frame).
+An error whose stack has no frame of ours is sent with the tag
+`third_party_code: true` (`utils/third-party-errors.js`), never by a list of
+names: `vite.config.js` stamps a key into every chunk, only in builds that
+upload source maps, and the tagging is compiled in only there. `index.html`'s
+inline scripts carry no key (tagged); an event without frames gets no tag.
 No backend 5xx capture; envelopes: `/api/monitoring`.
 
 ## UI system
@@ -339,7 +348,8 @@ Every "business state → color" mapping goes through `use-status-tone.js`
 ### Canonical patterns — copy the named exemplar, don't re-invent
 
 - **Trigger button** — `variant="action"` + `<Spinner v-if />` + `:disabled` (QueryIP, Whois).
-- **Input + icon trigger** — flex row, compact icon Button, no text label (QueryIP).
+- **Input + icon trigger** — flex row, compact icon Button, no text label,
+  named by `:aria-label` (QueryIP).
 - **AutoFill-proof inputs** — all six on every free-form Input: `autocomplete`
   / `autocorrect` / `autocapitalize="off"`, `spellcheck="false"`,
   `data-1p-ignore`, `data-lpignore="true"`; placeholders avoid "address / 地址

@@ -64,7 +64,7 @@ export const FESTIVAL_STATUSES = [
         ],
     },
     { id: 'thanksgiving', emoji: '🦃', nth: { month: 11, weekday: 4, n: 4 } },
-    { id: 'christmas', emoji: '🎄', effect: 'fall', effectEmoji: '❄️', yearly: { from: '12-25', to: '12-25' } },
+    { id: 'christmas', emoji: '🎄', effect: 'fall', effectEmoji: '❄️', yearly: { from: '12-24', to: '12-25' } },
     { id: 'newyear', emoji: '🎉', effect: 'fireworks', yearly: { from: '12-31', to: '01-01' } },
     { id: 'privacyday', emoji: '🕵️', yearly: { from: '01-28', to: '01-28' } },
     {

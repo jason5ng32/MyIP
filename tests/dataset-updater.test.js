@@ -596,12 +596,14 @@ describe('watchDatasets', () => {
         try {
             await sleep(150); // the poll's first reading: a write before it raises no event
             for (const file of row.files) fs.writeFileSync(path.join(row.dir, file), `${file}\n`);
+            fs.chmodSync(path.join(row.dir, 'a.txt'), 0o444);
             await waitFor(() => log.reloads.length >= 1);
             await sleep(150); // and no retry without a change
             assert.equal(log.reloads.length, 1, 'tried once, failed');
             fail = false;
-            // Fix permissions: mtime and size unchanged, ctime moves.
-            fs.chmodSync(path.join(row.dir, 'a.txt'), 0o600);
+            // Fix permissions: mtime and size unchanged, ctime moves. Read-only
+            // to writable is the one mode change Windows has too.
+            fs.chmodSync(path.join(row.dir, 'a.txt'), 0o666);
             await waitFor(() => log.reloads.length >= 2);
             assert.equal(log.reloads.length, 2, 'retried');
         } finally {

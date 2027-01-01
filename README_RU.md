@@ -22,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md) | [العربية](README_AR.md) | [বাংলা](README_BN.md)
 
 Универсальный набор IP-инструментов с открытым исходным кодом: определение IP по нескольким источникам, проверка доступности сайтов, обнаружение утечек WebRTC и DNS, тест скорости, MTR, проверка цензуры, Whois и многое другое — разворачивается на своём сервере одной командой Docker.
 
@@ -40,7 +40,7 @@
 
 * 🛜 **Карточки IP**: определяют ваши IPv4 и IPv6 по нескольким независимым источникам одновременно — страна, регион, город, ASN, организация и местный часовой пояс IP-адреса.
 * 🔍 **Проверка IP**: показывает те же подробные сведения о любом интересующем вас IP-адресе.
-* 📸 **История снимков**: каждый раз, когда открывается главная страница, сохраняет результаты её тестов — сведения об IP, доступность, WebRTC, тест утечки DNS, тест скорости — в виде снимка. Сравнивайте любые два и читайте различия построчно, как diff кода; важные снимки можно переименовать или закрепить — данные хранятся только в вашем браузере.
+* 📸 **История снимков**: сохраняет результаты тестов главной страницы — сведения об IP, доступность, WebRTC, тест утечки DNS, тест скорости — в виде снимка каждый раз, когда они меняются, или при каждом посещении, если вам так удобнее. Сравнивайте любые два и читайте различия построчно, как diff кода; важные снимки можно переименовать или закрепить — данные хранятся только в вашем браузере.
 * 🖥️ **Цифровой отпечаток браузера**: рассчитывает отпечаток браузера несколькими способами и показывает, что именно делает вас узнаваемым.
 
 ### 🕵️ Утечки и приватность
@@ -80,25 +80,40 @@
 * ⚡ **Сочетания клавиш**: есть у каждой функции — нажмите `?`, чтобы увидеть список.
 * 🔤 **Несколько языков**: интерфейс доступен на 6 языках, а чтобы добавить свой, достаточно одного языкового пакета.
 
-## 📕 Использование
+### 🎈 Просто для удовольствия
 
-### Использование Docker
+* 🧬 **Атлас киберархетипов**: описание вашего подключения и браузера в духе MBTI — четыре черты, код из четырёх букв и один из 16 иллюстрированных архетипов.
+
+## 📕 Развёртывание и конфигурация
+
+### Развёртывание с Docker
 
 Одна команда — и всё готово:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Или нажмите кнопку «Deploy with Docker» в верхней части этой страницы.
+Приложение будет работать на порту 18966. Предпочитаете Docker Compose? → [Развёртывание с Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Развёртывание в среде Node
+### Развёртывание с Node.js и pnpm
 
-Убедитесь, что Node.js установлен, затем клонируйте репозиторий:
+Убедитесь, что установлен Node.js 26 или новее, затем клонируйте репозиторий:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Создайте файл конфигурации и заполните параметры, описанные [ниже](#конфигурация):
+
+```bash
+cp .env.example .env
 ```
 
 Установите зависимости и соберите проект. Проект использует pnpm — если он ещё не установлен, сначала установите его (npm входит в состав Node, поэтому эта команда всегда доступна):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-Приложение будет работать на порту 18966.
+Приложение будет работать на порту 18966. Чтобы приложение работало постоянно через pm2, см. [Развёртывание с Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Конфигурация
+### Конфигурация
+
+Для обоих способов развёртывания нужны одни и те же два параметра:
 
 > [!IMPORTANT]
 > **Учётные данные MaxMind GeoLite2 обязательны.** Они обеспечивают геолокацию IP и запросы ASN — без них источник MaxMind возвращает 503. Они бесплатны: → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` обязателен на реальном домене.** Это список разрешённых хостов для backend API — без него любой запрос с домена, отличного от localhost, получает 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` обязателен, если вы открываете MyIP не только через `localhost`.** Укажите домен или IP-адрес, по которому вы открываете MyIP, без `https://` и порта; несколько значений разделяйте запятыми. Без него любой запрос к API с другого адреса получает 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Всё остальное — необязательные ключи API, безопасность, логирование, Sentry, домены curl API — описано в [справочнике переменных окружения](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,44 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [Руководство разработчика](https://docs.ipcheck.ing/developer) — развёртывание, настройка, архитектура и участие в разработке
 * [База знаний](https://docs.ipcheck.ing/knowledge-base) — как пользоваться каждым инструментом, пошаговая диагностика сети и сетевые концепции
-
-## 🤝 Участие в проекте
-
-Мы рады вашему участию! У нас есть подборка задач для новичков — с точными путями к файлам, критериями приёмки и тестами, которые ведут вас к зелёной сборке:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — добавьте DNS-резолвер своей страны, расширьте подборки сайтов, переведите README на свой язык, улучшите переводы и не только
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — улучшите существующий перевод интерфейса или добавьте испанский, немецкий или японский: новый язык принимается, когда перевод **полный и проверен носителем языка**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — настройка окружения, соглашения и процесс работы с PR (направляйте их в ветку `dev`)
-
-## 👩🏻‍💻 Расширенное использование
-
-<details>
-<summary>Правила прокси для одновременной проверки реального IP и IP через прокси</summary>
-
-Если вы выходите в интернет через прокси, добавьте это правило в конфигурацию прокси (адаптировав его под свой клиент). Такая настройка позволяет проверять и ваш реальный IP, и IP при использовании прокси:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
 
 ## 💖 Спонсоры и поддержка
 
@@ -219,6 +188,14 @@ MyIP бесплатный и с открытым исходным кодом, н
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Менеджер паролей и секретов для людей и команд.</sub> |
 
 Хотите поддержать MyIP? [Стать спонсором](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Участие в проекте
+
+Мы рады вашему участию! У нас есть подборка задач для новичков — с точными путями к файлам, критериями приёмки и тестами, которые ведут вас к зелёной сборке:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — добавьте DNS-резолвер своей страны, расширьте подборки сайтов, переведите README на свой язык, улучшите переводы и не только
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — улучшите существующий перевод интерфейса или добавьте испанский, немецкий или японский: новый язык принимается, когда перевод **полный и проверен носителем языка**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — настройка окружения, соглашения и процесс работы с PR (направляйте их в ветку `dev`)
 
 ## 📄 Лицензия
 

@@ -2,13 +2,19 @@
     <!-- Toasts sit in the bottom-right corner (wrapper default) but *to the
          left* of the FAB column — stacked above them would vary with screen
          height, and only-offset-from-bottom wouldn't track the FAB column's
-         shift on wide screens. The CSS rule below handles both. -->
-    <Sonner />
+         shift on wide screens. The CSS rule below handles both.
+         A modal overlay (Dialog / Sheet / Drawer) dismisses itself on a
+         press outside it; as a branch of the dismissable layers, the toaster
+         counts as inside them. -->
+    <DismissableLayerBranch class="contents">
+        <Sonner />
+    </DismissableLayerBranch>
 </template>
 
 <script setup>
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { DismissableLayerBranch } from 'reka-ui';
 import { useMainStore } from '@/store';
 import { Sonner, toast } from '@/components/ui/sonner';
 import { useToastQueue } from '@/composables/use-toast-queue.js';
@@ -95,9 +101,13 @@ useToastQueue({
 
   If the FAB dimensions change (different button size, 3rd FAB added, or
   the content-max-width constant moves off 1600px), revisit these numbers.
+
+  `pointer-events: auto`: a modal overlay sets `pointer-events: none` on
+  <body>, which the toaster would inherit, leaving its buttons and swipe dead.
 -->
 <style>
 [data-sonner-toaster] {
     right: calc(max(0px, (100vw - 1600px) / 2) + 66px) !important;
+    pointer-events: auto;
 }
 </style>

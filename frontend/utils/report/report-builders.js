@@ -274,9 +274,9 @@ const buildRuletest = (payload) => {
     };
 };
 
-// browserinfo:finished — { userAgent, otherInfos } (ua-parser result + the
-// component's otherInfos block). Fingerprint data is deliberately never
-// forwarded by the component.
+// browserinfo:finished — { userAgent: { browser, os, engine }, otherInfos:
+// { timezone, languages, display } }, the tool's resolved values. Feature
+// values and raw readings are never forwarded by the tool.
 const nameVersion = (part) => {
     const picked = compact({ name: clip(part?.name, 64), version: clip(part?.version, 32) });
     return Object.keys(picked).length ? picked : undefined;
@@ -285,13 +285,6 @@ const buildBrowserinfo = (payload) => {
     const ua = payload?.userAgent;
     const other = payload?.otherInfos;
     if (!ua && !other) return null;
-    const connection = other?.connection
-        ? compact({
-            effectiveType: clip(other.connection.effectiveType, 16),
-            downlink: finiteNum(other.connection.downlink, 0, 100000),
-            rtt: clampInt(other.connection.rtt, 0, 600000),
-        })
-        : undefined;
     const section = compact({
         browser: nameVersion(ua?.browser),
         os: nameVersion(ua?.os),
@@ -307,7 +300,6 @@ const buildBrowserinfo = (payload) => {
                 pixelRatio: finiteNum(other.display.pixelRatio, 0, 100),
             })
             : undefined,
-        connection,
     });
     return Object.keys(section).length ? section : null;
 };

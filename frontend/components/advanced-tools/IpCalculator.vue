@@ -25,7 +25,7 @@
                     <Calculator class="size-4 shrink-0" />
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
 
             <!-- Example inputs: one per accepted syntax, tap to run. Collapsed by
                  default; the chevron turns from › to ⌄ via data-state. -->
@@ -196,7 +196,8 @@ const onPrefixCommit = (prefix) => {
     a.split = a.cidr;
     // Preserve the host address, not the subnet's network address, in the URL.
     const ip = a.address.family === 4 ? a.address.canonical : a.address.compressed;
-    query.value = `${ip}/${a.cidr.prefix}`;
+    const zone = result.value.zone;
+    query.value = `${ip}${zone ? `%${zone}` : ''}/${a.cidr.prefix}`;
     picked.value = '';
     syncQuery();
 };

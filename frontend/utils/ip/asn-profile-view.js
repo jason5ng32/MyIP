@@ -42,7 +42,7 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 /* ------------------------------------------------------------------ */
 
 // Cache-buster: bump on response-shape changes (sent as `v=`).
-export const ASN_PROFILE_VERSION = 6;
+export const ASN_PROFILE_VERSION = 7;
 
 // Client budget for the one request: above the backend's largest
 // per-section deadline (DEADLINES in server/asn-profile.js).
@@ -229,17 +229,39 @@ export const countryShareRows = (countries, limit = 10) => {
 
 const NEIGHBOUR_KINDS = ['providers', 'peers', 'customers'];
 
+// Badge data; `declared` marks an upstream the AS declares in ASPA.
+const neighbourLabel = (item) => ({
+    asn: item.asn,
+    label: item.name || `AS${item.asn}`,
+    ...(item.declared && { declared: true }),
+});
+
 // One group per relationship kind: full count, the first `preview` names
 // (ASN when as2org has none) and how many more there are.
 export const neighbourGroups = (neighbours, preview = 8) => NEIGHBOUR_KINDS.map((kind) => {
     const list = Array.isArray(neighbours?.[kind]) ? neighbours[kind] : [];
     const count = Number.isFinite(neighbours?.counts?.[kind]) ? neighbours.counts[kind] : list.length;
-    const names = list.slice(0, preview).map((item) => ({
-        asn: item.asn,
-        label: item.name || `AS${item.asn}`,
-    }));
+    const names = list.slice(0, preview).map(neighbourLabel);
     return { kind, count, names, more: Math.max(0, count - names.length) };
 });
+
+// The ASPA block: null when the backend holds no ASPA data, else
+//   state     'unpublished' (no record) · 'none' (declares no upstreams) · 'declared'
+//   count, observed   upstreams declared, and how many of them are observed
+//   names, more       declared but not observed
+export const aspaView = (neighbours, preview = 8) => {
+    const aspa = neighbours?.aspa;
+    if (aspa === undefined) return null;
+    if (aspa === null) return { state: 'unpublished', count: 0, observed: 0, names: [], more: 0 };
+    const names = (aspa.only || []).slice(0, preview).map(neighbourLabel);
+    return {
+        state: aspa.count === 0 ? 'none' : 'declared',
+        count: aspa.count,
+        observed: aspa.observed,
+        names,
+        more: Math.max(0, aspa.onlyCount - names.length),
+    };
+};
 
 /* ------------------------------------------------------------------ */
 /* Reputation                                                          */

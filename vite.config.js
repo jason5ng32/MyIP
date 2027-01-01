@@ -3,7 +3,6 @@ import { createRequire } from 'node:module';
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import { CodeInspectorPlugin } from 'code-inspector-plugin';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { PREFS_STORAGE_KEY } from './frontend/data/default-preferences.js';
 import { LOCALE_CODES, FULL_LOCALE_CODES } from './common/locale-registry.js';
@@ -154,7 +153,7 @@ const flagIconsPlugin = () => {
   };
 };
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode, command }) => {
   // Empty prefix: load every .env key for the config itself (the client still
   // only sees VITE_*); real environment variables win over .env.
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
@@ -165,12 +164,30 @@ export default defineConfig(({ mode }) => {
   // Maps go to Sentry, then get deleted from dist/ — users never download them.
   const sentryUploadEnabled = !!env.SENTRY_AUTH_TOKEN
     && (env.SENTRY_ENVIRONMENT || 'production') === 'production';
+  // Stamped into every chunk by the plugin below, so the SDK can tell our stack
+  // frames from third-party ones. Empty in a build the plugin doesn't run in:
+  // sentry-init.js then leaves the tagging out.
+  const sentryApplicationKey = sentryUploadEnabled ? 'myip' : '';
 
   const backEndPort = parseInt(env.BACKEND_PORT || 11966, 10);
   const frontEndPort = parseInt(env.FRONTEND_PORT || 18966, 10);
   const firebaseAuthTarget = firebaseAuthProxyTarget(env.VITE_FIREBASE_PROJECT_ID);
 
+  // Dev-server only, so a build never loads it (its import reads localStorage,
+  // which makes Node print a warning).
+  const codeInspectorPlugin = command === 'serve'
+    && (await import('code-inspector-plugin')).CodeInspectorPlugin({
+      bundler: 'vite',
+      hideDomPathAttr: true,
+      behavior: {
+        copy: '{file}',
+      },
+    });
+
   return {
+    define: {
+      __SENTRY_APPLICATION_KEY__: JSON.stringify(sentryApplicationKey),
+    },
     plugins: [
       vue({
         template: {
@@ -184,13 +201,7 @@ export default defineConfig(({ mode }) => {
       localeStripPlugin(),
       localePreloadPlugin(),
       flagIconsPlugin(),
-      CodeInspectorPlugin({
-        bundler: 'vite',
-        hideDomPathAttr: true,
-        behavior: {
-          copy: '{file}',
-        },
-      }),
+      codeInspectorPlugin,
       precompressPlugin(),
       // Must stay last so it sees the final emitted chunks. Release name
       // defaults to the current git commit SHA; the plugin injects the same
@@ -199,12 +210,10 @@ export default defineConfig(({ mode }) => {
         org: env.SENTRY_ORG,
         project: env.SENTRY_PROJECT_FRONTEND,
         authToken: env.SENTRY_AUTH_TOKEN,
+        applicationKey: sentryApplicationKey,
         telemetry: false,
         sourcemaps: {
-          // Rolldown's module-loading runtime chunk has no source to map —
-          // skip it so every build doesn't warn about its missing .map
-          ignore: ['**/rolldown-runtime*.js'],
-          filesToDeleteAfterUpload: ['dist/**/*.map'],
+          delete: true,
         },
       }),
     ],
@@ -218,17 +227,6 @@ export default defineConfig(({ mode }) => {
       // don't generate them at all (they'd end up publicly served from dist/)
       sourcemap: sentryUploadEnabled ? 'hidden' : false,
       rollupOptions: {
-        // @vueuse/core ships a couple of /* #__PURE__ */ comments in positions
-        // Rolldown (Vite 8's new bundler) can't interpret. They're harmless —
-        // just slightly less aggressive tree-shaking for those call sites —
-        // but the warnings clutter every build. Filter them out and let
-        // everything else through. Drop this once @vueuse/core fixes positions.
-        onwarn(warning, defaultHandler) {
-          if (warning.code === 'INVALID_ANNOTATION' && warning.id?.includes('@vueuse/core')) {
-            return;
-          }
-          defaultHandler(warning);
-        },
         output: {
           assetFileNames: (assetInfo) => {
             if (assetInfo.fileName && (assetInfo.fileName.endsWith('.woff') || assetInfo.fileName.endsWith('.woff2'))) {

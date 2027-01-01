@@ -13,7 +13,7 @@
 // to http:// or in a loop: any of those fails like a block and reads as
 // "blocked". Bump ADBLOCK_PROBES_VERSION whenever the list changes.
 
-export const ADBLOCK_PROBES_VERSION = '2026-12-02';
+export const ADBLOCK_PROBES_VERSION = '2026-12-29';
 
 export const ADBLOCK_PROBE_GROUPS = [
     {
@@ -31,6 +31,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'trade-desk', name: 'The Trade Desk', targets: ['js.adsrvr.org', 'insight.adsrvr.org', 'match.adsrvr.org'] },
             { id: 'magnite', name: 'Magnite', targets: ['fastlane.rubiconproject.com', 'pixel.rubiconproject.com'] },
             { id: 'pubmatic', name: 'PubMatic', targets: ['ads.pubmatic.com', 'image6.pubmatic.com', 'hbopenbid.pubmatic.com'] },
+            { id: 'openx', name: 'OpenX', targets: ['us-u.openx.net', 'rtb.openx.net'] },
             { id: 'adroll', name: 'AdRoll', targets: ['d.adroll.com', 's.adroll.com'] },
             { id: 'yahoo', name: 'Yahoo', targets: ['ads.yahoo.com', 'analytics.yahoo.com', 'gemini.yahoo.com'] },
             { id: 'applovin', name: 'AppLovin', targets: ['d.applovin.com', 'ms.applovin.com', 'rt.applovin.com'] },
@@ -42,6 +43,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'index-exchange', name: 'Index Exchange', targets: ['htlb.casalemedia.com'] },
             { id: 'id5', name: 'ID5', targets: ['api.id5-sync.com'] },
             { id: 'teads', name: 'Teads', targets: ['sync.teads.tv'] },
+            { id: 'adform', name: 'Adform', targets: ['track.adform.net', 'adx.adform.net'] },
         ],
     },
     {
@@ -53,6 +55,7 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'firebase-analytics', name: 'Firebase Analytics', targets: ['app-measurement.com', 'firebaselogging-pa.googleapis.com'] },
             { id: 'clarity', name: 'Microsoft Clarity', targets: ['www.clarity.ms', 'c.clarity.ms'] },
             { id: 'hotjar', name: 'Hotjar', targets: ['static.hotjar.com', 'script.hotjar.com', 'insights.hotjar.com'] },
+            { id: 'contentsquare', name: 'Contentsquare', targets: ['t.contentsquare.net', 'c.contentsquare.net'] },
             { id: 'adobe-analytics', name: 'Adobe Analytics', targets: ['assets.adobedtm.com', 'dpm.demdex.net'] },
             { id: 'hubspot', name: 'HubSpot', targets: ['js.hs-analytics.net', 'track.hubspot.com'] },
             { id: 'mixpanel', name: 'Mixpanel', targets: ['api-js.mixpanel.com', 'cdn.mxpnl.com'] },
@@ -72,6 +75,8 @@ export const ADBLOCK_PROBE_GROUPS = [
             { id: 'cnzz', name: 'CNZZ', targets: ['w.cnzz.com', 's11.cnzz.com', 's4.cnzz.com'] },
             { id: '51la', name: '51.LA', targets: ['js.users.51.la'] },
             { id: 'growingio', name: 'GrowingIO', targets: ['api.growingio.com', 'assets.growingio.com'] },
+            { id: 'heap', name: 'Heap', targets: ['cdn.heapanalytics.com', 'heapanalytics.com'] },
+            { id: 'quantcast', name: 'Quantcast', targets: ['pixel.quantserve.com', 'rules.quantcount.com'] },
         ],
     },
     {

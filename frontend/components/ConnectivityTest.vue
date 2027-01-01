@@ -33,7 +33,7 @@
           <JnTooltip :text="t('Tooltips.RefreshConnectivityTests')" side="left">
             <Button size="icon" variant="outline" class="shrink-0 cursor-pointer"
               :class="lists.length > 1 ? 'rounded-l-none' : ''" @click="handelCheckStart('manual')"
-              aria-label="Refresh Connectivity Test">
+              :aria-label="t('Tooltips.RefreshConnectivityTests')">
               <component :is="isStarted ? RotateCw : Play" />
             </Button>
           </JnTooltip>
@@ -447,7 +447,7 @@ const grid = createGridPublisher({
 // verdict lands (success, failure or timeout), then reported.
 const checkConnectivityHandler = async (test, onTestComplete = () => { }, isManualRun) => {
   grid.requestStarted();
-  let isSuccess = false;
+  let isSuccess;
   try {
     isSuccess = await probeTarget(test, isManualRun);
   } finally {

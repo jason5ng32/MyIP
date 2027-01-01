@@ -66,6 +66,8 @@ describe('classification', () => {
     assert.equal(classifyConnectivity(lone).status, 'empty');
     assert.equal(classifyConnectivity({ ...lone, edges: [{}] }).status, 'ok');
     assert.equal(classifyConnectivity({ ...lone, neighbours: { counts: { peers: 2 } } }).status, 'ok');
+    assert.equal(classifyConnectivity({ ...lone, neighbours: { ...lone.neighbours, aspa: null } }).status, 'empty');
+    assert.equal(classifyConnectivity({ ...lone, neighbours: { ...lone.neighbours, aspa: { count: 0 } } }).status, 'ok');
   });
 
   it('rank: null record or null rank is empty', () => {

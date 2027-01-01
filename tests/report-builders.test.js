@@ -95,20 +95,15 @@ const PAYLOADS = {
     },
     'browserinfo:finished': {
         userAgent: {
-            ua: 'Mozilla/5.0 …',
-            browser: { name: 'Chrome', version: '138.0.0.0', major: '138' },
-            engine: { name: 'Blink', version: '138.0.0.0' },
-            os: { name: 'macOS', version: '15.5' },
+            browser: { name: 'Chrome', version: '138.0.7204.101' },
+            engine: { name: 'Blink', version: '138.0.7204.101' },
+            os: { name: 'macOS', version: '15.5.0' },
             device: { vendor: 'Apple', model: 'Macintosh' },
-            cpu: { architecture: 'arm64' },
         },
         otherInfos: {
-            cookieEnabled: true, cpucores: 10,
             languages: ['zh-CN', 'en'],
             timezone: 'Asia/Hong_Kong',
             display: { width: 1512, height: 982, colorDepth: 30, pixelRatio: 2 },
-            connection: { effectiveType: '4g', downlink: 10, rtt: 50, saveData: false },
-            touchPoints: 0, doNotTrack: null, pdfViewer: true,
         },
     },
     'invisibility:result': {
@@ -414,9 +409,14 @@ describe('cleaning rules', () => {
     it('browserinfo picks name/version pairs and drops fingerprint-adjacent noise', () => {
         const { build } = REPORT_EVENT_BUILDERS['browserinfo:finished'];
         const section = build(PAYLOADS['browserinfo:finished']);
-        assert.deepEqual(section.browser, { name: 'Chrome', version: '138.0.0.0' });
+        assert.deepEqual(section.browser, { name: 'Chrome', version: '138.0.7204.101' });
+        assert.deepEqual(section.os, { name: 'macOS', version: '15.5.0' });
         assert.equal('device' in section, false);
-        assert.deepEqual(section.connection, { effectiveType: '4g', downlink: 10, rtt: 50 });
+        assert.equal('connection' in section, false);
+        assert.deepEqual(section.display, { width: 1512, height: 982, pixelRatio: 2 });
+        // An OS whose version the browser does not provide travels by name alone.
+        const noVersion = build({ userAgent: { os: { name: 'macOS' } } });
+        assert.deepEqual(noVersion.os, { name: 'macOS' });
     });
 
     it('enhanceddnsleak derives DNSSEC posture and normalizes geo', () => {

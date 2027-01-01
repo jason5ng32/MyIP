@@ -19,14 +19,14 @@
                     v-model="queryMAC" @keyup.enter="onSubmit" :aria-invalid="errorMsg !== ''" />
                 <Button variant="action"
                     :disabled="macCheckStatus === 'running' || !queryMAC.trim()"
-                    @click="onSubmit" class="cursor-pointer">
+                    @click="onSubmit" class="cursor-pointer" :aria-label="t('macchecker.Lookup')">
                     <Spinner v-if="macCheckStatus === 'running'" />
                     <template v-else>
                         <Search class="size-4 shrink-0" />
                     </template>
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
 
             <!-- Example inputs, tap to run. Collapsed by default; the chevron
                  turns from › to ⌄ via data-state. -->

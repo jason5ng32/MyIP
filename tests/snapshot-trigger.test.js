@@ -71,8 +71,6 @@ describe('snapshot trigger — always', () => {
 });
 
 describe('snapshot trigger — ipinfo', () => {
-    const changed = (fields) => with_({ cards: [{ ...BASE.cards[0], ...fields }, BASE.cards[1]] });
-
     it('fires on any compared card field', () => {
         const full = with_({ cards: [{
             ...BASE.cards[0], timezone: 'Asia/Singapore', abuseLevel: 'low', anonymityProtocol: 'OpenVPN', anonymityProvider: 'Other',

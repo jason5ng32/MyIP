@@ -22,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md) | [العربية](README_AR.md) | [বাংলা](README_BN.md)
 
 一个开源的一站式 IP 工具箱：多来源 IP 查询、连通性测试、WebRTC 与 DNS 泄露检测、网速测试、MTR、封锁检测、Whois 等等 —— 一条 Docker 命令即可自行部署。
 
@@ -40,7 +40,7 @@
 
 * 🛜 **IP 卡片**：从多个相互独立的来源并列检测你的 IPv4 和 IPv6 —— 国家、地区、城市、ASN、组织，以及该 IP 所在地的时区。
 * 🔍 **IP 查询**：查询任意一个你感兴趣的 IP 地址的同样详细的信息。
-* 📸 **快照记录**：每次打开首页时，把首页各项测试的结果（IP 信息、网络连通性、WebRTC、DNS 泄露测试、网速测试）保存为一份快照。任选两份对比，像代码 diff 一样逐行查看差异；重要的快照可以命名或固定 —— 数据只存在你的浏览器里。
+* 📸 **快照记录**：把首页各项测试的结果（IP 信息、网络连通性、WebRTC、DNS 泄露测试、网速测试）保存为快照：默认在结果有变化时记录，也可以设为每次访问都记录。任选两份对比，像代码 diff 一样逐行查看差异；重要的快照可以命名或固定 —— 数据只存在你的浏览器里。
 * 🖥️ **浏览器指纹**：用多种方式计算你的浏览器指纹，并展示是什么让你变得可被识别。
 
 ### 🕵️ 泄露与隐私
@@ -80,25 +80,40 @@
 * ⚡ **快捷键**：每个功能都有对应的快捷键 —— 按 `?` 查看列表。
 * 🔤 **多语言**：界面内置 6 种语言，添加你的语言只需一个语言包。
 
-## 📕 如何使用
+### 🎈 趣味工具
 
-### 使用 Docker
+* 🧬 **赛博人格图鉴**：用类似 MBTI 的方式解读你的网络连接与浏览器 —— 四项特征、一个四字母代码，对应 16 种带插画的赛博人格之一。
+
+## 📕 部署与配置
+
+### 使用 Docker 部署
 
 一条命令即可运行：
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-或者点击本页顶部的「Deploy with Docker」按钮。
+程序会运行在 18966 端口。想用 Docker Compose？→ [Docker 部署指南](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### 在 Node 环境部署
+### 使用 Node.js 和 pnpm 部署
 
-确保你已经安装了 Node.js，然后克隆代码：
+确保你已经安装了 Node.js 26 或更高版本，然后克隆代码：
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+创建配置文件，然后填写[下方](#配置)说明的设置：
+
+```bash
+cp .env.example .env
 ```
 
 安装与构建。本项目使用 pnpm —— 如果你还没有，请先安装（npm 随 Node 一起提供，这条命令一定能用）：
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-程序会运行在 18966 端口。
+程序会运行在 18966 端口。想用 pm2 让它常驻运行，请看 [Node.js 部署指南](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs)。
 
-## ⚙️ 配置
+### 配置
+
+两种部署方式都需要这两项设置：
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2 凭证是必需的。** 它为 IP 地理位置与 ASN 查询提供数据 —— 不配置时，MaxMind 数据源会返回 503。凭证是免费的：→ [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **在真实域名上部署时，`ALLOWED_DOMAINS` 是必需的。** 它是后端 API 的主机名白名单 —— 不配置时，来自非 localhost 域名的每个请求都会收到 403。→ [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **除非你只通过 `localhost` 访问，否则必须设置 `ALLOWED_DOMAINS`。** 填写你打开 MyIP 时用的域名或 IP 地址，不带 `https://` 和端口，多个用英文逗号分隔。不设置时，来自其他地址的每个 API 请求都会收到 403。 → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 其余全部是可选配置 —— 第三方 API Key、安全、日志、Sentry、curl API 域名等，详见[环境变量参考](https://docs.ipcheck.ing/developer/reference/environment-variables)。
 
@@ -142,44 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [开发者指南](https://docs.ipcheck.ing/developer) —— 部署、配置、架构说明与参与贡献
 * [知识库](https://docs.ipcheck.ing/knowledge-base) —— 每个工具的使用说明、网络问题排查步骤、网络概念科普
-
-## 🤝 参与贡献
-
-欢迎参与贡献！我们维护着一批对新手友好的任务，每条都写明了具体文件路径、验收标准，并有测试引导你完成一次绿色构建：
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) —— 添加你所在国家的 DNS 解析服务、添加精选网站列表、把 README 翻译成你的语言、润色翻译等
-* 🌐 [TRANSLATING.md](TRANSLATING.md) —— 改进现有的 UI 翻译，或新增西班牙语、德语、日语：新语言需**完整翻译并经母语者审阅**后才会合并
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) —— 环境搭建、开发约定与 PR 流程（请将 PR 提交到 `dev` 分支）
-
-## 👩🏻‍💻 高级用法
-
-<details>
-<summary>同时查询真实 IP 与代理 IP 的代理规则</summary>
-
-如果你在通过代理上网，可以考虑在你的代理配置里增加下面的规则（请根据你使用的客户端进行修改）。这样就可以同时查询你的真实 IP 和使用代理时的 IP：
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
 
 ## 💖 赞助商与支持者
 
@@ -219,6 +188,14 @@ MyIP 免费且开源，但它的运行离不开真实的服务器、数据源和
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>面向个人与团队的密码与机密管理。</sub> |
 
 有意赞助 MyIP？[成为赞助者](https://github.com/sponsors/jason5ng32)
+
+## 🤝 参与贡献
+
+欢迎参与贡献！我们维护着一批对新手友好的任务，每条都写明了具体文件路径、验收标准，并有测试引导你完成一次绿色构建：
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) —— 添加你所在国家的 DNS 解析服务、添加精选网站列表、把 README 翻译成你的语言、润色翻译等
+* 🌐 [TRANSLATING.md](TRANSLATING.md) —— 改进现有的 UI 翻译，或新增西班牙语、德语、日语：新语言需**完整翻译并经母语者审阅**后才会合并
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) —— 环境搭建、开发约定与 PR 流程（请将 PR 提交到 `dev` 分支）
 
 ## 📄 开源协议
 

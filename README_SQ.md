@@ -22,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md) | [العربية](README_AR.md) | [বাংলা](README_BN.md)
 
 Një kuti mjetesh IP gjithëpërfshirëse dhe me burim të hapur: kërkim IP nga shumë burime, teste lidhshmërie, zbulim i rrjedhjeve WebRTC dhe DNS, test shpejtësie, MTR, kontrolle censure, Whois e shumë të tjera — e vetë-strehueshme me një komandë të vetme Docker.
 
@@ -40,7 +40,7 @@ Mund ta ruani demon te faqeshënuesit ose të vendosni instancën tuaj.
 
 * 🛜 **Kartat e IP-së**: Zbulojnë IPv4 dhe IPv6 tuaj nga disa burime të pavarura krah për krah — shtetin, rajonin, qytetin, ASN-në, organizatën dhe zonën kohore lokale të IP-së.
 * 🔍 **Kërkimi i IP-së**: Kërkon të njëjtin informacion të detajuar për çdo adresë IP për të cilën jeni kureshtarë.
-* 📸 **Historiku i fotografive të çastit**: Sa herë që faqja kryesore hapet, ruan rezultatet e testeve të saj — informacionin e IP-së, lidhshmërinë, WebRTC, testin e rrjedhjes DNS, testin e shpejtësisë — si një fotografi të çastit. Krahasoni çdo dy prej tyre dhe lexoni ndryshimet rresht pas rreshti, si një diff kodi; emërtoni ose fiksoni ato që kanë rëndësi — të ruajtura vetëm në shfletuesin tuaj.
+* 📸 **Historiku i fotografive të çastit**: Ruan rezultatet e testeve të faqes kryesore — informacionin e IP-së, lidhshmërinë, WebRTC, testin e rrjedhjes DNS, testin e shpejtësisë — si një fotografi të çastit sa herë që ato ndryshojnë, ose në çdo vizitë nëse e parapëlqeni. Krahasoni çdo dy prej tyre dhe lexoni ndryshimet rresht pas rreshti, si një diff kodi; emërtoni ose fiksoni ato që kanë rëndësi — të ruajtura vetëm në shfletuesin tuaj.
 * 🖥️ **Gjurma e shfletuesit**: Llogarit gjurmën e shfletuesit tuaj në disa mënyra dhe tregon çfarë ju bën të identifikueshëm.
 
 ### 🕵️ Rrjedhjet dhe privatësia
@@ -80,25 +80,40 @@ Mund ta ruani demon te faqeshënuesit ose të vendosni instancën tuaj.
 * ⚡ **Shkurtoret e tastierës**: Çdo funksion ka një të tillë — shtypni `?` për të parë listën.
 * 🔤 **Shumë gjuhë**: Ndërfaqja vjen në 6 gjuhë, dhe shtimi i gjuhës suaj kërkon vetëm një paketë lokalizimi.
 
-## 📕 Si ta përdorni
+### 🎈 Thjesht për qejf
 
-### Me Docker
+* 🧬 **Atlasi i arketipeve kibernetike**: Një lexim në stilin MBTI i lidhjes dhe shfletuesit tuaj — katër tipare, një kod me katër shkronja dhe një nga 16 arketipet e ilustruara.
+
+## 📕 Vendosja dhe konfigurimi
+
+### Vendosja me Docker
 
 Një komandë dhe jeni gati:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Ose klikoni butonin "Deploy with Docker" në krye të kësaj faqeje.
+Programi do të ekzekutohet në portën 18966. Preferoni Docker Compose? → [Deploy with Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Vendosja në një mjedis Node
+### Vendosja me Node.js dhe pnpm
 
-Sigurohuni që keni të instaluar Node.js, pastaj klononi kodin:
+Sigurohuni që keni të instaluar Node.js 26 ose më të ri, pastaj klononi kodin:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Krijoni skedarin e konfigurimit, pastaj plotësoni cilësimet e përshkruara [më poshtë](#konfigurimi):
+
+```bash
+cp .env.example .env
 ```
 
 Instaloni dhe ndërtoni. Ky projekt përdor pnpm — nëse nuk e keni, instalojeni së pari (npm vjen me Node, ndaj kjo komandë funksionon gjithmonë):
@@ -114,25 +129,17 @@ Ekzekutoni:
 pnpm start
 ```
 
-Programi do të ekzekutohet në portën 18966.
+Programi do të ekzekutohet në portën 18966. Për ta mbajtur në punë me pm2, shihni [Deploy with Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs).
 
-## ⚙️ Konfigurimi
+### Konfigurimi
+
+Të dyja mënyrat e vendosjes kërkojnë të njëjtat dy cilësime:
 
 > [!IMPORTANT]
 > **Kredencialet e MaxMind GeoLite2 janë të detyrueshme.** Ato mundësojnë gjeolokacionin e IP-ve dhe kërkimet ASN — pa to, burimi MaxMind kthen 503. Janë falas: → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **`ALLOWED_DOMAINS` është i detyrueshëm në një domen real.** Është lista e lejuar e emrave të hosteve për API-në e backend-it — pa të, çdo kërkesë nga një domen që nuk është localhost merr 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`ALLOWED_DOMAINS` është i detyrueshëm, përveç nëse përdorni vetëm `localhost`.** Vendosni domenin ose adresën IP me të cilën hapni MyIP, pa `https://` dhe pa portë; ndajini me presje nëse janë disa. Pa të, çdo kërkesë API nga një adresë tjetër merr 403. → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Gjithçka tjetër — çelësat opsionalë API, siguria, regjistrimi, Sentry, domenet e API-së curl — është dokumentuar te [Environment Variables reference](https://docs.ipcheck.ing/developer/reference/environment-variables).
 
@@ -142,44 +149,6 @@ Udhëzuesit e plotë ndodhen në Qendrën e Dokumentacionit të MyIP: **[docs.ip
 
 * [Developer Guide](https://docs.ipcheck.ing/developer) — vendosja, konfigurimi, arkitektura dhe kontributi
 * [Knowledge Base](https://docs.ipcheck.ing/knowledge-base) — si të përdorni çdo mjet, diagnostikimi i rrjetit hap pas hapi dhe konceptet e rrjetit
-
-## 🤝 Kontributi
-
-Kontributet janë të mirëpritura! Mbajmë një grup të kuruar detyrash të përshtatshme për fillestarët — secila me shtigje të sakta skedarësh, kritere pranimi dhe teste që ju udhëheqin drejt një ndërtimi të suksesshëm:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — shtoni një zgjidhës DNS nga shteti juaj, shtoni lista të kuruara faqesh, përktheni README-në në gjuhën tuaj, përmirësoni përkthimet e të tjera
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — përmirësoni një përkthim ekzistues të ndërfaqes, ose shtoni spanjishten, gjermanishten a japonishten: një gjuhë e re bashkohet kur është **e plotë dhe e rishikuar nga një folës amtar**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — konfigurimi, konventat dhe si rrjedhin PR-të (synoni degën `dev`)
-
-## 👩🏻‍💻 Përdorimi i avancuar
-
-<details>
-<summary>Rregulla proxy për të kontrolluar njëkohësisht IP-në tuaj të vërtetë dhe IP-në e proxy-t</summary>
-
-Nëse përdorni një proxy për t'u lidhur me internetin, mendoni të shtoni këtë rregull në konfigurimin e proxy-t tuaj (përshtateni sipas klientit tuaj). Ky konfigurim ju lejon të kontrolloni si IP-në tuaj të vërtetë, ashtu edhe IP-në kur përdorni proxy-n:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
 
 ## 💖 Sponsorët dhe mbështetësit
 
@@ -219,6 +188,14 @@ Mbështetësit i ofrojnë MyIP shërbime ose kredite falas për mjetet dhe infra
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Menaxher fjalëkalimesh dhe sekretesh për individë dhe ekipe.</sub> |
 
 Jeni të interesuar të sponsorizoni MyIP? [Bëhu sponsor](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Kontributi
+
+Kontributet janë të mirëpritura! Mbajmë një grup të kuruar detyrash të përshtatshme për fillestarët — secila me shtigje të sakta skedarësh, kritere pranimi dhe teste që ju udhëheqin drejt një ndërtimi të suksesshëm:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — shtoni një zgjidhës DNS nga shteti juaj, shtoni lista të kuruara faqesh, përktheni README-në në gjuhën tuaj, përmirësoni përkthimet e të tjera
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — përmirësoni një përkthim ekzistues të ndërfaqes, ose shtoni spanjishten, gjermanishten a japonishten: një gjuhë e re bashkohet kur është **e plotë dhe e rishikuar nga një folës amtar**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — konfigurimi, konventat dhe si rrjedhin PR-të (synoni degën `dev`)
 
 ## 📄 Licenca
 

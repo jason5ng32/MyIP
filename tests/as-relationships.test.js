@@ -1,14 +1,14 @@
-// Tests for server/as-relationships.js — relationship counts that follow
-// the /api/asn-connectivity graph's own misinference rule: a distrusted
-// non-Tier-1 provider is not counted (and not reclassified). The hypergiant
-// fixture checks lists and graph agree; the graph itself is
-// buildTopology, unchanged and covered in asn-connectivity.test.js.
+// Tests for server/as-relationships.js — the upstream rule the
+// /api/asn-connectivity graph and the relationship counts share: a distrusted
+// non-Tier-1 provider is dropped (not reclassified) unless the AS declares it
+// in ASPA, and declared providers stand in where CAIDA has none. The walk
+// itself is covered in asn-connectivity.test.js.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
     TIER1_PEERING_TRUSTED, TIER1_ADJACENCY_TRUSTED, distrustsNonTier1Providers,
-    countedRelationships,
+    countedRelationships, upstreamsOf,
 } from '../server/as-relationships.js';
 import { buildTopology, buildNeighbours, fillNeighbourNames } from '../api/asn-connectivity.js';
 
@@ -84,7 +84,49 @@ describe('countedRelationships', () => {
     });
 });
 
+describe('upstreamsOf with ASPA declarations', () => {
+    const declaring = (base, aspas) => ({ ...base, declaredProvidersOf: (asn) => aspas[asn] ?? null });
+
+    it('keeps a distrusted provider the AS declares, and only that one', () => {
+        const twoNoisy = makeRel({
+            tier1s: CLIQUE,
+            p2c: [[101, HYPER], [REGIONAL, HYPER], [501, HYPER]],
+            p2p: CLIQUE.slice(1, 7).map((t) => [HYPER, t]),
+        });
+        assert.deepEqual(upstreamsOf(HYPER, declaring(twoNoisy, { [HYPER]: [REGIONAL, 999] })),
+            [101, REGIONAL]);
+        assert.deepEqual(upstreamsOf(HYPER, declaring(twoNoisy, {})), [101]);
+    });
+
+    it('a trusted AS keeps CAIDA\'s providers whatever it declares', () => {
+        assert.deepEqual(upstreamsOf(REGIONAL, declaring(rel, { [REGIONAL]: [777] })), [101]);
+        assert.deepEqual(upstreamsOf(REGIONAL, declaring(rel, { [REGIONAL]: [] })), [101]);
+    });
+
+    it('declared providers stand in only where CAIDA has none', () => {
+        const unseen = declaring(rel, { 64500: [REGIONAL, 101], 64501: [] });
+        assert.deepEqual(upstreamsOf(64500, unseen), [REGIONAL, 101]);
+        assert.deepEqual(upstreamsOf(64501, unseen), []);
+        assert.deepEqual(upstreamsOf(64502, unseen), []);
+    });
+
+    it('a Tier 1 never gets upstreams from its declaration', () => {
+        assert.deepEqual(upstreamsOf(102, declaring(rel, { 102: [REGIONAL] })), []);
+    });
+
+    it('a stand-in upstream that CAIDA has as a peer counts as transit only', () => {
+        const peered = declaring(makeRel({ p2p: [[64500, 20], [64500, 40]] }), { 64500: [20] });
+        assert.deepEqual(countedRelationships(64500, peered), { providers: [20], peers: [40], customers: [] });
+    });
+});
+
 describe('lists and graph agree', () => {
+    it('a declared provider is both counted and drawn', () => {
+        const declared = { ...rel, declaredProvidersOf: (asn) => (asn === HYPER ? [REGIONAL] : null) };
+        assert.equal(buildNeighbours(HYPER, declared, () => null).counts.providers, 1);
+        assert.ok(buildTopology(HYPER, declared).edges.some((e) => e.from === HYPER && e.to === REGIONAL && e.kind === 'transit'));
+    });
+
     it('hypergiant: no upstream in the counts, none drawn', () => {
         const neighbours = buildNeighbours(HYPER, rel, () => null);
         assert.deepEqual(neighbours.counts, { providers: 0, peers: 8, customers: 1 });
@@ -105,5 +147,11 @@ describe('fillNeighbourNames', () => {
         assert.equal(neighbours.providers[0].name, 'From graph');
         assert.equal(neighbours.peers[0].name, 'Kept');
         assert.equal(neighbours.customers[0].name, null);
+    });
+
+    it('fills the declared-only list too', () => {
+        const neighbours = { providers: [], peers: [], customers: [], aspa: { only: [{ asn: 1, name: null }] } };
+        fillNeighbourNames(neighbours, [{ asn: 1, name: 'From graph' }]);
+        assert.equal(neighbours.aspa.only[0].name, 'From graph');
     });
 });

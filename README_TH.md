@@ -22,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md) | [العربية](README_AR.md) | [বাংলা](README_BN.md)
 
 กล่องเครื่องมือ IP แบบโอเพนซอร์สที่รวมทุกอย่างไว้ในที่เดียว: ตรวจ IP จากหลายแหล่ง, ทดสอบการเชื่อมต่อ, ตรวจจับ WebRTC และ DNS รั่ว, ทดสอบความเร็ว, MTR, ตรวจการเซ็นเซอร์, Whois และอีกมากมาย ติดตั้งบนเซิร์ฟเวอร์ของคุณเองได้ด้วยคำสั่ง Docker เพียงคำสั่งเดียว
 
@@ -40,7 +40,7 @@
 
 * 🛜 **IP Cards**: ตรวจ IPv4 และ IPv6 ของคุณจากหลายแหล่งที่เป็นอิสระต่อกันแล้วแสดงเทียบกัน พร้อมประเทศ ภูมิภาค เมือง ASN องค์กร และเขตเวลาท้องถิ่นของ IP นั้น
 * 🔍 **ค้นหา IP**: ดูข้อมูลละเอียดแบบเดียวกันของ IP ใดก็ได้ที่คุณอยากรู้
-* 📸 **ประวัติ Snapshot**: ทุกครั้งที่เปิดหน้าแรก จะบันทึกผลการทดสอบของหน้าแรก (ข้อมูล IP การเชื่อมต่อ WebRTC ทดสอบ DNS รั่ว ทดสอบความเร็ว) เป็น snapshot เลือกสองชุดใดก็ได้มาเทียบ แล้วอ่านความต่างทีละบรรทัดเหมือน diff ของโค้ด ตั้งชื่อหรือปักหมุดชุดที่สำคัญได้ ข้อมูลเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น
+* 📸 **ประวัติ Snapshot**: บันทึกผลการทดสอบของหน้าแรก (ข้อมูล IP การเชื่อมต่อ WebRTC ทดสอบ DNS รั่ว ทดสอบความเร็ว) เป็น snapshot ทุกครั้งที่ผลเปลี่ยนไป หรือทุกครั้งที่เข้าชมหากต้องการ เลือกสองชุดใดก็ได้มาเทียบ แล้วอ่านความต่างทีละบรรทัดเหมือน diff ของโค้ด ตั้งชื่อหรือปักหมุดชุดที่สำคัญได้ ข้อมูลเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น
 * 🖥️ **Browser Fingerprint**: คำนวณลายนิ้วมือเบราว์เซอร์ของคุณด้วยหลายวิธี และแสดงว่าอะไรบ้างที่ทำให้คุณถูกระบุตัวตนได้
 
 ### 🕵️ การรั่วไหลและความเป็นส่วนตัว
@@ -80,25 +80,40 @@
 * ⚡ **คีย์ลัด**: ทุกฟังก์ชันมีคีย์ลัด กด `?` เพื่อดูรายการทั้งหมด
 * 🔤 **หลายภาษา**: หน้าเว็บมีให้ 6 ภาษา และเพิ่มภาษาของคุณได้ด้วยไฟล์ภาษาเพียงชุดเดียว
 
-## 📕 วิธีใช้งาน
+### 🎈 เพื่อความสนุก
 
-### ใช้ Docker
+* 🧬 **Cyber Archetype Atlas**: อ่านบุคลิกจากการเชื่อมต่อและเบราว์เซอร์ของคุณในสไตล์ MBTI ได้ลักษณะ 4 ด้าน รหัส 4 ตัวอักษร และ 1 ใน 16 บุคลิกพร้อมภาพประกอบ
+
+## 📕 การติดตั้งและการตั้งค่า
+
+### ติดตั้งด้วย Docker
 
 คำสั่งเดียวก็พร้อมใช้งาน:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-หรือกดปุ่ม "Deploy with Docker" ที่ด้านบนของหน้านี้
+โปรแกรมจะทำงานที่พอร์ต 18966 ถ้าต้องการใช้ Docker Compose → [ติดตั้งด้วย Docker](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### ติดตั้งในสภาพแวดล้อม Node
+### ติดตั้งด้วย Node.js และ pnpm
 
-ตรวจให้แน่ใจว่าติดตั้ง Node.js แล้ว จากนั้น clone โค้ด:
+ตรวจให้แน่ใจว่าติดตั้ง Node.js 26 ขึ้นไปแล้ว จากนั้น clone โค้ด:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+สร้างไฟล์ตั้งค่า แล้วกรอกค่าตามที่อธิบายไว้[ด้านล่าง](#การตั้งค่า):
+
+```bash
+cp .env.example .env
 ```
 
 ติดตั้งและ build โปรเจกต์นี้ใช้ pnpm ถ้ายังไม่มี ให้ติดตั้งก่อน (npm มากับ Node อยู่แล้ว คำสั่งนี้จึงใช้ได้เสมอ):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-โปรแกรมจะทำงานที่พอร์ต 18966
+โปรแกรมจะทำงานที่พอร์ต 18966 ถ้าต้องการให้ทำงานต่อเนื่องด้วย pm2 ดู [ติดตั้งด้วย Node.js](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs)
 
-## ⚙️ การตั้งค่า
+### การตั้งค่า
+
+การติดตั้งทั้งสองแบบต้องตั้งค่าสองอย่างนี้เหมือนกัน:
 
 > [!IMPORTANT]
 > **ต้องมีข้อมูลบัญชี MaxMind GeoLite2** ใช้สำหรับระบุตำแหน่ง IP และค้นหา ASN ถ้าไม่มี แหล่งข้อมูล MaxMind จะตอบกลับเป็น 503 สมัครได้ฟรี → [ตั้งค่า MaxMind](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **ต้องตั้ง `ALLOWED_DOMAINS` เมื่อใช้กับโดเมนจริง** เป็นรายการชื่อโฮสต์ที่อนุญาตให้เรียก API หลังบ้าน ถ้าไม่ตั้ง ทุกคำขอจากโดเมนที่ไม่ใช่ localhost จะได้ 403 → [Reverse Proxy และโดเมน](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **ต้องตั้ง `ALLOWED_DOMAINS` เว้นแต่จะใช้ผ่าน `localhost` เท่านั้น** ใส่โดเมนหรือที่อยู่ IP ที่ใช้เปิด MyIP โดยไม่ต้องมี `https://` หรือพอร์ต ถ้ามีหลายค่าให้คั่นด้วยเครื่องหมายจุลภาค ถ้าไม่ตั้ง ทุกคำขอ API จากที่อยู่อื่นจะได้ 403 → [Reverse Proxy และโดเมน](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 การตั้งค่าอื่นทั้งหมด เช่น API key เสริม ความปลอดภัย การเก็บ log, Sentry และโดเมนสำหรับ curl API มีอธิบายไว้ใน[เอกสารอ้างอิงตัวแปรสภาพแวดล้อม](https://docs.ipcheck.ing/developer/reference/environment-variables)
 
@@ -142,44 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [คู่มือนักพัฒนา](https://docs.ipcheck.ing/developer) — การติดตั้ง การตั้งค่า สถาปัตยกรรม และการร่วมพัฒนา
 * [ฐานความรู้](https://docs.ipcheck.ing/knowledge-base) — วิธีใช้เครื่องมือทุกตัว การวินิจฉัยเครือข่ายทีละขั้น และแนวคิดด้านเครือข่าย
-
-## 🤝 ร่วมพัฒนา
-
-ยินดีต้อนรับทุกการมีส่วนร่วม! เราคัดงานที่เหมาะกับมือใหม่ไว้ให้ แต่ละงานระบุไฟล์ที่ต้องแก้ เกณฑ์การรับงาน และมีเทสต์คอยนำทางจนกว่าจะ build ผ่าน:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — เพิ่ม DNS resolver จากประเทศของคุณ เพิ่มรายการเว็บ แปล README เป็นภาษาของคุณ ขัดเกลาคำแปล และอื่น ๆ
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — ปรับปรุงคำแปลหน้าเว็บที่มีอยู่ หรือเพิ่มภาษาสเปน เยอรมัน หรือญี่ปุ่น โดยภาษาใหม่จะถูกรวมเข้าเมื่อ**แปลครบถ้วนและผ่านการตรวจทานโดยเจ้าของภาษา**
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — การเตรียมเครื่อง ข้อตกลงต่าง ๆ และขั้นตอนของ PR (ส่งเข้า branch `dev`)
-
-## 👩🏻‍💻 การใช้งานขั้นสูง
-
-<details>
-<summary>กฎพร็อกซีสำหรับดู IP จริงกับ IP ของพร็อกซีพร้อมกัน</summary>
-
-ถ้าคุณใช้พร็อกซีในการเข้าอินเทอร์เน็ต ลองเพิ่มกฎนี้ในการตั้งค่าพร็อกซี (ปรับตามโปรแกรมที่คุณใช้) จะช่วยให้ดูได้ทั้ง IP จริงและ IP ตอนใช้พร็อกซี:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
 
 ## 💖 ผู้สนับสนุน
 
@@ -219,6 +188,14 @@ Supporters มอบบริการหรือเครดิตให้ My
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>ตัวจัดการรหัสผ่านและข้อมูลลับสำหรับบุคคลและทีม</sub> |
 
 สนใจสนับสนุน MyIP? [มาเป็นผู้สนับสนุน](https://github.com/sponsors/jason5ng32)
+
+## 🤝 ร่วมพัฒนา
+
+ยินดีต้อนรับทุกการมีส่วนร่วม! เราคัดงานที่เหมาะกับมือใหม่ไว้ให้ แต่ละงานระบุไฟล์ที่ต้องแก้ เกณฑ์การรับงาน และมีเทสต์คอยนำทางจนกว่าจะ build ผ่าน:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — เพิ่ม DNS resolver จากประเทศของคุณ เพิ่มรายการเว็บ แปล README เป็นภาษาของคุณ ขัดเกลาคำแปล และอื่น ๆ
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — ปรับปรุงคำแปลหน้าเว็บที่มีอยู่ หรือเพิ่มภาษาสเปน เยอรมัน หรือญี่ปุ่น โดยภาษาใหม่จะถูกรวมเข้าเมื่อ**แปลครบถ้วนและผ่านการตรวจทานโดยเจ้าของภาษา**
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — การเตรียมเครื่อง ข้อตกลงต่าง ๆ และขั้นตอนของ PR (ส่งเข้า branch `dev`)
 
 ## 📄 สัญญาอนุญาต
 

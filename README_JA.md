@@ -22,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md) | [العربية](README_AR.md) | [বাংলা](README_BN.md)
 
 オープンソースのオールインワンIPツールボックスです。複数ソースからのIP確認、接続テスト、WebRTC・DNSリーク検出、スピードテスト、MTR、検閲チェック、Whois検索などに対応し、Dockerコマンド1つでセルフホストできます。
 
@@ -40,7 +40,7 @@
 
 * 🛜 **IPカード**: 複数の独立したソースからIPv4 / IPv6アドレスを並列で検出し、国・地域・都市・ASN・組織名・タイムゾーンを並べて表示します。
 * 🔍 **IPアドレス検索**: 任意のIPアドレスについて同じ詳細情報を照会できます。
-* 📸 **スナップショット履歴**: トップページを開くたびに、IP情報・接続テスト・WebRTC・DNSリークテスト・スピードテストの結果をスナップショットとして保存します。任意の2時点を選んでコードのdiffのように行単位で差分比較でき、重要な履歴には名前付けやピン留めも行えます（すべてブラウザ内にのみ保存）。
+* 📸 **スナップショット履歴**: トップページのIP情報・接続テスト・WebRTC・DNSリークテスト・スピードテストの結果を、変化があるたびに（お好みで訪問のたびに）スナップショットとして保存します。任意の2時点を選んでコードのdiffのように行単位で差分比較でき、重要な履歴には名前付けやピン留めも行えます（すべてブラウザ内にのみ保存）。
 * 🖥️ **ブラウザフィンガープリント**: 複数の手法でブラウザフィンガープリントを算出し、どの要素が識別に使われ得るかを表示します。
 
 ### 🕵️ リーク検証とプライバシー
@@ -80,25 +80,40 @@
 * ⚡ **キーボードショートカット**: すべての機能にショートカットを用意しています（`?` キーで一覧表示）。
 * 🔤 **多言語対応**: UIは6言語に対応しており、ロケールパックを1つ追加するだけで新しい言語に対応できます。
 
-## 📕 使い方
+### 🎈 お楽しみツール
 
-### Dockerを使う場合
+* 🧬 **サイバーアーキタイプ図鑑**: 接続環境とブラウザをMBTI風に読み解きます。4つの特性と4文字のコードから、イラスト付きの16タイプのうち1つがわかります。
+
+## 📕 デプロイと設定
+
+### Dockerでデプロイする
 
 コマンド1つで起動します:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-または、このページ上部の「Deploy with Docker」ボタンをクリックしてください。
+プログラムはポート `18966` で起動します。Docker Composeを使う場合 → [Dockerでのデプロイ](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Node環境でデプロイする場合
+### Node.jsとpnpmでデプロイする
 
-Node.jsがインストールされていることを確認し、リポジトリをクローンします:
+Node.js 26以降がインストールされていることを確認し、リポジトリをクローンします:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+設定ファイルを作成し、[下記](#設定)の項目を記入します:
+
+```bash
+cp .env.example .env
 ```
 
 依存関係をインストールしてビルドします。このプロジェクトはpnpmを使用しています。未インストールの場合は先にインストールしてください（Nodeに同梱されているnpmで導入できます）:
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-プログラムはポート `18966` で起動します。
+プログラムはポート `18966` で起動します。pm2で常時稼働させる方法は [Node.jsでのデプロイ](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs) を参照してください。
 
-## ⚙️ 設定
+### 設定
+
+どちらの方法でも、次の2つの設定が必要です:
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2の認証情報が必須です。** IPジオロケーションおよびASN検索に使用され、未設定の場合MaxMindソースは503を返します。無料で取得できます → [MaxMind Setup](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **実ドメインで運用する場合は `ALLOWED_DOMAINS` の設定が必須です。** バックエンドAPIの許可ホスト名リストであり、未設定だとlocalhost以外のドメインからのリクエストはすべて403になります。 → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **`localhost` だけで使う場合を除き、`ALLOWED_DOMAINS` の設定が必須です。** MyIPを開くときに使うドメインまたはIPアドレスを、`https://` とポート番号を付けずに指定します。複数ある場合はカンマで区切ります。未設定だと、それ以外のアドレスからのAPIリクエストはすべて403になります。 → [Reverse Proxy & Domains](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 その他の設定（任意のAPIキー、セキュリティ、ログ、Sentry、curl API用ドメインなど）は [環境変数リファレンス](https://docs.ipcheck.ing/developer/reference/environment-variables) を参照してください。
 
@@ -142,44 +149,6 @@ docker run -d -p 18966:18966 \
 
 * [開発者ガイド](https://docs.ipcheck.ing/developer) — デプロイ、設定、アーキテクチャ、コントリビュート方法
 * [ナレッジベース](https://docs.ipcheck.ing/knowledge-base) — 各ツールの使い方、ネットワーク診断の手順、ネットワーク基礎知識
-
-## 🤝 コントリビュート
-
-コントリビューションを歓迎します！初心者向けのタスクを厳選して公開しており、変更対象ファイル・受け入れ条件・テストが明記されています:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — お住まいの国のDNSリゾルバ追加、サイトリスト追加、READMEの翻訳、翻訳のブラッシュアップなど
-* 🌐 [TRANSLATING.md](TRANSLATING.md) — 既存のUI翻訳の改善、またはスペイン語・ドイツ語・日本語の追加: 新しい言語は**すべて翻訳され、ネイティブスピーカーのレビューを受けたうえで**マージされます
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — セットアップ手順、規約、PRの流れ（宛先ブランチは `dev` です）
-
-## 👩🏻‍💻 高度な使い方
-
-<details>
-<summary>プロキシ経由のIPと実際のIPを同時に確認するためのプロキシルール</summary>
-
-プロキシ経由でインターネットに接続している場合、プロキシ設定に以下のルールを追加すると（ご利用のクライアントに合わせて調整してください）、実際のIPとプロキシ利用時のIPの両方を確認できます:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
 
 ## 💖 スポンサー & サポーター
 
@@ -219,6 +188,14 @@ MyIPは無料のオープンソースソフトウェアですが、実際のサ�
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>個人・チーム向けのパスワード管理およびシークレット管理。</sub> |
 
 MyIPへのスポンサーをご希望の方は [スポンサーになる](https://github.com/sponsors/jason5ng32) をご覧ください。
+
+## 🤝 コントリビュート
+
+コントリビューションを歓迎します！初心者向けのタスクを厳選して公開しており、変更対象ファイル・受け入れ条件・テストが明記されています:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue) — お住まいの国のDNSリゾルバ追加、サイトリスト追加、READMEの翻訳、翻訳のブラッシュアップなど
+* 🌐 [TRANSLATING.md](TRANSLATING.md) — 既存のUI翻訳の改善、またはスペイン語・ドイツ語・日本語の追加: 新しい言語は**すべて翻訳され、ネイティブスピーカーのレビューを受けたうえで**マージされます
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — セットアップ手順、規約、PRの流れ（宛先ブランチは `dev` です）
 
 ## 📄 ライセンス
 

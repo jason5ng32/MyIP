@@ -4,6 +4,7 @@
     "SignInWithGoogle": "Sign In with Google",
     "SignInWithGithub": "Sign In with GitHub",
     "SignOut": "Sign Out",
+    "Menu": "User menu",
     "SignInToView": "Sign In to View",
     "SignInToUse": "Please sign in to use",
     "InvalidUserToken": "Invalid User Token",
@@ -202,6 +203,7 @@
   "nav": {
     "id": "nav",
     "Navigation": "Navigation",
+    "Breadcrumb": "Breadcrumb",
     "Home": "Home",
     "IPInfo": "IP Infos",
     "Connectivity": "Connectivity",
@@ -461,70 +463,175 @@
     "get6and4": "Get the preferred network exit IP address of the local machine"
   },
   "browserinfo": {
-    "Title": "Browser Information",
-    "Note": "This page displays two types of browser information: basic information derived from the browser's User Agent, and a browser fingerprint calculated through various data metrics. Browser fingerprints are akin to the fingerprints on your palm; the more information your browser exposes, the higher your uniqueness to websites, making you more easily trackable. Sometimes, even switching to incognito mode or changing browsers may not alter your fingerprint.",
-    "Note2": "The methods for calculating browser fingerprints are diverse, and different technical approaches may lead to inconsistent results. Here, we use a relatively simple method for calculation.",
+    "Title": "Browser Info & Fingerprint",
+    "Note": "This page shows what your browser reports about itself and its device, grouped by topic. Values a browser doesn't provide are marked as not provided rather than guessed. The encrypted connection card shows the connection between this browser and a public test endpoint, not this site. The fingerprint section explains how stable parameters like these combine into an identifier.",
+    "calError": "Failed to calculate browser information, please refresh and try again.",
+    "hero": {
+      "ua": "User-Agent string",
+      "uaNote": "The identity string this browser sends with every request. Parts of it, such as the system version, can be fixed values; the tiles above show what the browser reports otherwise.",
+      "copyUa": "Copy the User-Agent string",
+      "tiles": {
+        "system": "System",
+        "device": "Device",
+        "screen": "Screen",
+        "language": "Language",
+        "timeZone": "Time zone"
+      }
+    },
+    "connection": {
+      "title": "Encrypted connection",
+      "note": "Key exchange is how the browser and the server agree on the keys that encrypt the connection.",
+      "tiles": {
+        "kex": "Key exchange",
+        "tls": "TLS"
+      },
+      "kexKind": {
+        "pq": "Hybrid post-quantum",
+        "pqDraft": "Hybrid post-quantum (draft)"
+      }
+    },
+    "groups": {
+      "system": "Browser & system",
+      "language": "Language & region",
+      "screen": "Screen & display",
+      "hardware": "Hardware & input",
+      "privacy": "Privacy & storage"
+    },
+    "rows": {
+      "browser": "Browser",
+      "engine": "Engine",
+      "os": "Operating system",
+      "architecture": "Architecture",
+      "model": "Model",
+      "deviceType": "Device type",
+      "languages": "Languages",
+      "intlLocale": "Formatting locale",
+      "timeZone": "Time zone",
+      "utcOffset": "UTC offset",
+      "dateSample": "Date format",
+      "numberSample": "Number format",
+      "screenSize": "Screen (CSS pixels)",
+      "pixelRatio": "Pixel ratio",
+      "physicalSize": "Screen (device pixels)",
+      "availSize": "Available screen area",
+      "windowSize": "Window",
+      "colorDepth": "Color depth",
+      "colorGamut": "Color gamut",
+      "dynamicRange": "Dynamic range",
+      "colorScheme": "Color scheme preference",
+      "reducedMotion": "Reduced motion preference",
+      "contrast": "Contrast preference",
+      "forcedColors": "Forced colors",
+      "cores": "Logical processors",
+      "deviceMemory": "Device memory",
+      "gpu": "GPU",
+      "touchPoints": "Touch points",
+      "pointer": "Pointer",
+      "hover": "Hover",
+      "cookies": "Cookies",
+      "gpc": "Global Privacy Control",
+      "dnt": "Do Not Track",
+      "localStorage": "Local storage",
+      "indexedDB": "IndexedDB",
+      "pdfViewer": "Built-in PDF viewer"
+    },
+    "note": {
+      "uaSays": "UA string says {value}",
+      "uaFrozen": "UA string says {value}, a fixed value",
+      "versionNotProvided": "Version not provided by this browser",
+      "probablyIpad": "Probably an iPad; the UA string reports a Mac",
+      "estimated": "Estimated from touch support",
+      "zoom": "Changes with page zoom",
+      "computed": "Screen size × pixel ratio",
+      "capped": "As reported; some browsers cap it"
+    },
+    "value": {
+      "notProvided": "Not provided",
+      "bits": "{n}-bit",
+      "memory": "{n} GB",
+      "bool": {
+        "enabled": {
+          "yes": "Enabled",
+          "no": "Disabled"
+        },
+        "onOff": {
+          "yes": "On",
+          "no": "Off"
+        },
+        "available": {
+          "yes": "Available",
+          "no": "Not available"
+        },
+        "supported": {
+          "yes": "Supported",
+          "no": "Not supported"
+        },
+        "yesNo": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "deviceType": {
+        "desktop": "Desktop",
+        "mobile": "Mobile",
+        "tablet": "Tablet",
+        "smarttv": "Smart TV",
+        "console": "Game console",
+        "wearable": "Wearable",
+        "xr": "XR headset",
+        "embedded": "Embedded device"
+      },
+      "dnt": {
+        "on": "On",
+        "off": "Off",
+        "unset": "Not set"
+      }
+    },
+    "features": {
+      "title": "Feature support",
+      "count": "{n} of {total}",
+      "notSupported": "not supported"
+    },
+    "fingerprint": {
+      "title": "Browser fingerprint",
+      "explain": "Sites can combine the stable parameters above with how this browser draws canvas, audio and fonts into an identifier that recognizes the same browser again without cookies. This value is what this page computes the same way.",
+      "compare": "Each chip is that group's part of the value. Open this page in another browser or a private window to compare which parts change.",
+      "unavailable": "Computing this value needs an HTTPS page.",
+      "rawData": "Raw rendering data",
+      "parts": {
+        "system": "System",
+        "language": "Region",
+        "screen": "Screen",
+        "hardware": "Hardware",
+        "privacy": "Privacy",
+        "features": "Features",
+        "rendering": "Rendering"
+      },
+      "components": {
+        "canvas": "Canvas",
+        "webgl": "WebGL",
+        "audio": "Audio",
+        "fonts": "Fonts",
+        "math": "Math",
+        "speech": "Speech synthesis"
+      }
+    },
     "browser": {
-      "Infos": "Browser Information",
       "browserName": "Browser Name",
       "engineName": "Engine",
       "osName": "Operating System",
-      "deviceVendor": "Manufacturer",
-      "cpuArchitecture": "CPU Architecture",
-      "gpu": "GPU",
-      "cpuCores": "CPU Cores",
-      "languages": "Languages",
       "timezone": "Timezone",
+      "languages": "Languages",
       "display": "Display",
-      "connection": "Connection",
-      "touchPoints": "Touch Points",
-      "doNotTrack": "Do Not Track",
-      "doNotTrackOn": "On",
-      "doNotTrackOff": "Off",
-      "doNotTrackUnset": "Not Set",
-      "pdfViewer": "PDF Viewer",
-      "pdfViewerYes": "Yes",
-      "pdfViewerNo": "No",
-      "cookieEnabled": "Cookies Enabled",
-      "cookieEnabledTrue": "Yes",
-      "cookieEnabledFalse": "No"
-    },
-    "fingerprint": {
-      "Infos": "Fingerprint Information",
-      "fingerprint": "Fingerprint Code",
-      "changeOption": "You can try changing the data used to calculate the browser fingerprint to observe variations (remember to compare it in incognito mode).",
-      "browserTips": "Some browsers, such as Safari, protect users from tracking by generating different fingerprint values each time, even when the same data is selected."
-    },
-    "options": {
-      "audio": "Audio",
-      "canvas": "Canvas",
-      "fonts": "Fonts",
-      "hardware": "Hardware",
-      "locales": "Languages",
-      "permissions": "Permissions",
-      "plugins": "Plugins",
-      "screen": "Screen",
-      "system": "Browser Version",
-      "webgl": "WebGL",
-      "math": "Math",
-      "intl": "Intl Formatters",
-      "mediaDevices": "Media Devices",
-      "speech": "Speech Synthesis",
-      "mathml": "MathML",
-      "webrtc": "WebRTC"
-    },
-    "components": {
-      "title": "Fingerprint Components",
-      "note": "Each component below contributes to the hash above. Toggle items in the Fingerprint panel to exclude them from the fingerprint."
-    },
-    "calError": "Failed to calculate browser information, please refresh and try again.",
-    "calculating": "Calculating..."
+      "connection": "Connection"
+    }
   },
   "censorshipcheck": {
     "Title": "Censorship Check",
     "Note": "Look up where a website has been blocked or interfered with over the past 30 days — and how — based on open data from OONI's global volunteer network. You can then verify suspicious regions with a Globalping realtime probe test. In some countries, internet censorship is clearly defined by law, while in others it is more vague.",
     "Note2": "Please enter a URL or domain name to start the lookup:",
     "Placeholder": "URL or Domain Name",
+    "Lookup": "Look up",
     "Country": "Region",
     "Status": "Status",
     "City": "City",
@@ -558,6 +665,7 @@
   },
   "invisibilitytest": {
     "Title": "Invisibility Test",
+    "Run": "Run test",
     "Note": "When you use a proxy or VPN, do the websites you visit really not know that you are using a proxy? Are you truly invisible? We will use various methods to try to calculate the vulnerabilities in your disguise and find evidence that you are using a proxy. Although some test results may not be completely accurate, this test is still highly informative.",
     "Note2": "After clicking Run, the system will run a script that usually completes all tests within 10 seconds. During this process, your IP information, browser information, etc. will be collected and analyzed in the background.",
     "fetchError": "Unable to fetch test results",
@@ -939,6 +1047,7 @@
   },
   "ipblocklist": {
     "Title": "IP Blocklist Check",
+    "Run": "Check blocklists",
     "Note": "Checks an IP against about 80 public blocklists in two groups. Real-time blocklists (DNSBLs) are queried live by mail servers, forums and online services to decide whether to accept a connection or a message; threat intelligence lists are published feeds of abusive addresses, open proxies, VPN servers and Tor exits that firewalls and security services load. Being listed is often why emails get rejected, sign-ups get blocked or a site keeps asking for CAPTCHAs.",
     "Note2": "Each listing falls into one of three kinds. Abuse means a list has recorded spam, attacks or a compromised device at this address. Anonymity means the address is known as a proxy, VPN, relay or Tor exit, which is expected when you use one and isn't a bad record by itself. Advisory entries flag the wider network, such as a dynamic range or a whole provider, rather than this address. Shared, cloud and VPN addresses often turn up somewhere, so treat a listing as a signal rather than a verdict; where a list offers a removal page, it's linked next to the listing.",
     "SelectIPLabel": "Pick an IP to check",
@@ -1161,7 +1270,7 @@
     "IpCalculator": "Subnet math, notation conversion and IPv6 insight for any IP, prefix or range",
     "BulkLookup": "Look up IPs in bulk, straight from pasted logs",
     "Snapshots": "View and compare the differences between multiple test results",
-    "BrowserInfo": "Check browser information and fingerprint",
+    "BrowserInfo": "See what your browser reports about itself and its device",
     "AdblockTest": "Check what your ad blocker, DNS filter or VPN actually blocks",
     "SecurityChecklist": "Guide to securing your digital life",
     "PersonaCheck": "Compare what sites see against the country you want to look local to",
@@ -1173,6 +1282,7 @@
     "Note": "Query the manufacturer of a physical address (MAC address), whether it is unicast/multicast, global/local, etc. Supports querying with a complete 12-digit address or just the prefix. You can also use this tool to verify if the physical address you generated meets your needs.",
     "Note2": "Please enter a physical address to start the query:",
     "Placeholder": "F0:2F:4B:01:0A:AA",
+    "Lookup": "Look up",
     "invalidMAC": "Invalid physical address",
     "fetchError": "Unable to fetch query results",
     "company": "Manufacturer",
@@ -1552,6 +1662,7 @@
     "Note2": "Please enter a domain name, IP or AS number (e.g. AS13335) to start the query:",
     "Note3": "Whois information contains various types of fields. The following is the raw text information",
     "Placeholder": "Domain, IP or AS number",
+    "Lookup": "Look up",
     "invalidURL": "Invalid domain name, IP or AS number",
     "reservedIP": "Private or reserved IP addresses have no public registry record, so there is nothing to look up.",
     "noData": "No Whois or RDAP data is published for this query. Some top-level domains do not offer a public lookup service.",
@@ -1637,12 +1748,20 @@
     },
     "connectivity": {
       "title": "Connectivity",
-      "desc": "Upstreams sell this AS transit, peers exchange traffic with it directly, customers buy transit from it — counted from CAIDA's relationship data, the same reading the graph below uses. The customer cone is how many ASes it reaches through its customers (CAIDA AS Rank). The graph draws only the main paths to Tier 1 networks, so the upstream count can exceed the nodes drawn.",
+      "desc": "Upstreams sell this AS transit, peers exchange traffic with it directly, customers buy transit from it — counted from CAIDA's relationship data, or from the AS's own ASPA record where CAIDA lists no upstreams; the graph below uses the same reading. The customer cone is how many ASes it reaches through its customers (CAIDA AS Rank). The graph draws only the main paths to Tier 1 networks, so the upstream count can exceed the nodes drawn.",
       "cone": "Customer cone (ASes)",
       "providers": "Upstreams",
       "peers": "Peers",
       "customers": "Customers",
-      "none": "None observed"
+      "none": "None observed",
+      "aspa": {
+        "title": "Declared upstreams (ASPA)",
+        "declaredSummary": "Upstreams declared by this AS: {count}. Observed: {observed}.",
+        "noneSummary": "This AS declares that it has no upstream providers.",
+        "unpublishedSummary": "This AS has not published an ASPA record.",
+        "only": "Declared but not observed",
+        "declared": "Declared in ASPA"
+      }
     },
     "peering": {
       "title": "Peering & facilities",
@@ -1751,15 +1870,30 @@
   },
   "dnsresolver": {
     "Title": "DNS Resolution",
-    "Note": "Resolve one domain against well-known public DNS providers around the world at the same time — over both classic DNS and DNS-over-HTTPS — and compare what each one answers. When the answers differ between providers or regions, it usually means a CDN is steering traffic to a nearby node, a cache somewhere is stale, or the record is being filtered or redirected along the way. Pick a record type, enter a domain or URL, and run the query: each row shows which country the resolver sits in, and the table can be filtered by region.",
+    "Note": "Resolve one domain against well-known public resolvers around the world at the same time, over both classic DNS and DNS-over-HTTPS, and see how many different answers come back. Resolvers that return the same records are grouped together, and for addresses each IP shows the country it is registered in and the network it belongs to. Answers can differ for ordinary reasons: a CDN may hand each resolver a node near it, a cache may keep an earlier answer until its TTL runs out, or a resolver may filter or redirect the record. The By resolver view lists every resolver's answer one by one and can be filtered by region.",
     "Note2": "Please enter a URL or domain name to start resolution:",
     "Placeholder": "URL or Domain Name",
+    "Lookup": "Look up",
     "invalidURL": "Invalid URL or Domain Name",
     "fetchError": "Unable to fetch resolution results",
     "Provider": "DNS Provider",
     "Result": "Resolution Result",
     "Record": "Record",
     "AllRegions": "All Regions",
+    "ResolvedBy": "Resolved by {count} resolver | Resolved by {count} resolvers",
+    "NoAnswer": "No answer",
+    "View": {
+      "Label": "Result view",
+      "ByAnswer": "By answer",
+      "ByResolver": "By resolver"
+    },
+    "Column": {
+      "Country": "Country",
+      "Asn": "ASN",
+      "Org": "Organization",
+      "Ttl": "TTL",
+      "Reason": "Reason"
+    },
     "HintWithCode": "{hint} ({code})",
     "Failure": {
       "nodata": {
@@ -1795,12 +1929,41 @@
   "ruletest": {
     "Title": "Rule Test",
     "Name": "Test",
-    "Note": "Rule test is used to determine if the proxy software's domain-based rules are set correctly. Before conducting the test, you need to refer to the card below and set different domain-based routing rules for the {n} different URLs of IPCheck.ing in your proxy software. Usually, the rule settings may use a format like: DOMAIN, ptest-3.ipcheck.ing, POLICY. The specific format may vary depending on the proxy software you are using.",
+    "Note": "Rule Test shows which exit each of {n} test hostnames actually leaves through. The {n} entries below are {n} different hostnames. For the most useful result, first give them different routes with per-domain rules in your software, then run the test. The setup guide has rules you can copy.",
     "StatusWait": "Awaiting Test",
     "StatusTesting": "Testing…",
     "StatusError": "Test Error",
     "Country": "Proxy region",
-    "RefreshAll": "Refresh All"
+    "Run": "Run test",
+    "RunAgain": "Run again",
+    "GuideToggle": "View setup guide",
+    "Progress": "{done} of {total} entries returned; the remaining {pending} are in progress.",
+    "Guide": {
+      "Formats": {
+        "rules": "Rule lines",
+        "yaml": "YAML list",
+        "json": "JSON",
+        "hosts": "Hostnames"
+      },
+      "Hints": {
+        "rules": "One rule per line, for software that reads a text rule list.",
+        "yaml": "The same rules as a YAML list, for software configured through a YAML file.",
+        "json": "The same rules as a JSON array, for software configured through a JSON file; field names may differ.",
+        "hosts": "One hostname per line, for software configured through a settings screen: add each one as a domain rule."
+      },
+      "Note": "Replace {placeholder} with your own route or policy names, and give different hostnames different routes. Exact syntax depends on your software.",
+      "Copy": "Copy"
+    },
+    "Summary": {
+      "Entries": "Entries tested",
+      "Answered": "Entries answered",
+      "Exits": "Distinct exits",
+      "Regions": "Distinct regions",
+      "Networks": "Distinct networks",
+      "IPv4": "Entries over IPv4",
+      "IPv6": "Entries over IPv6",
+      "SameExit": "Every entry that answered left through the same exit: either no per-domain rule took effect, or all rules point to the same route."
+    }
   },
   "Tooltips": {
     "RefreshIPCard": "Refresh IP Card",
@@ -1820,6 +1983,7 @@
     "Snapshots": "View Snapshot History",
     "ShareReport": "Create Diagnostic Report",
     "QueryIP": "Query IP Address",
+    "MoreActions": "More actions",
     "GithubLink": "View Source Code on GitHub"
   },
   "report": {
@@ -1895,6 +2059,7 @@
   },
   "ipInfos": {
     "Title": "IP Infos",
+    "LocationMap": "Location map",
     "Notes": "The program will first check your IP address from several different probes (including IPv4 and IPv6), and then query the corresponding geographical data from the IP lookup data source you selected. If there is only 1 IP stack, the source without data will be displayed as empty.",
     "Source": "IP Probe",
     "Country": "Region",
@@ -2229,6 +2394,9 @@
       "indonesia": "Indonesia Essentials",
       "france": "France Essentials",
       "japan": "Japan Essentials",
+      "bangladesh": "Bangladesh Essentials",
+      "usa": "US Essentials",
+      "saudi-arabia": "Saudi Arabia Essentials",
       "ai": "AI Services",
       "social": "Social & Messaging",
       "productivity": "Work & Productivity",
@@ -2339,6 +2507,7 @@
     "UseStored": "Use a stored IP",
     "id": "pingtest",
     "Title": "Global Latency Test",
+    "Run": "Run test",
     "Note": "Ping test is a network tool used to measure the round-trip time of data packets between two endpoints (servers). It is a key metric for evaluating network performance.",
     "Note2": "In the test below, IPCheck.ing uses Globalping's worldwide probes to send small packets of data from servers around the world to your IP address, measuring the time it takes for these packets to travel from the server to your device and back. Through these Ping tests from different geographical locations, you can gain a comprehensive view of the speed and stability of your device's connection to the global network.",
     "Note3": "Please select your IP address for testing.",
@@ -2358,6 +2527,7 @@
     "EnterIPPlaceholder": "e.g. 1.1.1.1",
     "UseStored": "Use a stored IP",
     "Title": "MTR Test",
+    "Run": "Run test",
     "Note": "The MTR (My Traceroute) test uses Globalping's worldwide probes to perform detailed route tracing of your IP address from servers located in different continents and regions around the world. MTR combines the functionality of traditional traceroute and ping commands to diagnose the quality and performance of network connections in real-time.",
     "Note2": "This process covers the complete path from various geographical locations to your network environment, providing information on latency and packet loss for each hop. Whether it's congestion in the routing path, latency issues at a specific node, or packet loss during transmission, the MTR test provides critical diagnostic information.",
     "Note3": "Please select your IP address for testing.",
@@ -2440,7 +2610,7 @@
     "MacChecker": "Open MAC lookup panel",
     "IpCalculator": "Open IP Calculator panel",
     "BulkLookup": "Open Bulk IP Lookup panel",
-    "BrowserInfo": "Open Browser Info panel",
+    "BrowserInfo": "Open Browser Info & Fingerprint",
     "AdblockTest": "Open Ad & Tracker Blocking Test panel",
     "SecurityChecklist": "Open Security Checklist panel",
     "PersonaCheck": "Open In-depth Persona Check panel",
@@ -2543,5 +2713,8 @@
   },
   "cyberatlas": {
     "Title": "Cyber Archetype Atlas"
+  },
+  "banner": {
+    "Sponsored": "Sponsored"
   }
 }

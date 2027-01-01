@@ -12,14 +12,14 @@
                     :disabled="whoisCheckStatus === 'running'" :placeholder="t('whois.Placeholder')"
                     v-model="queryURLorIP" @keyup.enter="onSubmit" :aria-invalid="errorMsg !== ''" />
                 <Button variant="action" :disabled="whoisCheckStatus === 'running' || !queryURLorIP" @click="onSubmit"
-                    class="cursor-pointer">
+                    class="cursor-pointer" :aria-label="t('whois.Lookup')">
                     <Spinner v-if="whoisCheckStatus === 'running'" />
                     <template v-else>
                         <Search class="size-4 shrink-0" />
                     </template>
                 </Button>
             </div>
-            <p v-if="errorMsg" class="text-sm text-destructive">{{ errorMsg }}</p>
+            <p v-if="errorMsg" role="alert" class="text-sm text-destructive">{{ errorMsg }}</p>
         </div>
 
         <!-- Result area -->
@@ -68,6 +68,7 @@ import { trackEvent } from '@/utils/analytics';
 import { emitAppEvent } from '@/utils/app-events.js';
 import { isValidIP, isValidDomain, isUsablePublicIP } from '@/utils/ip/valid-ip.js';
 import { parseAsnInput } from '@/utils/ip/asn-input.js';
+import { parseWhoisDomain } from '@/utils/features/whois-domain.js';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -84,17 +85,6 @@ const providers = ref([]);
 const type = ref('');
 const whoisResults = ref({});
 
-const formatURL = (domain) => {
-    if (!domain.match(/^https?:\/\//)) domain = 'http://' + domain;
-    try {
-        const url = new URL(domain);
-        const parts = url.hostname.split('.');
-        const mainDomain = parts.slice(-2).join('.');
-        if (isValidDomain(mainDomain)) return mainDomain;
-    } catch { /* noop */ }
-    return false;
-};
-
 const validInput = (input) => {
     // `AS` + digits is an AS number; a bare number is not accepted.
     const asn = parseAsnInput(input, { requirePrefix: true });
@@ -102,9 +92,10 @@ const validInput = (input) => {
         type.value = 'asn';
         return `AS${asn}`;
     }
-    if (formatURL(input)) {
+    const domain = parseWhoisDomain(input);
+    if (domain) {
         type.value = 'domain';
-        return formatURL(input);
+        return domain;
     } else if (isValidIP(input)) {
         // only publicly routable space has a registry record
         if (!isUsablePublicIP(input)) {
@@ -167,7 +158,7 @@ const getWhoisResults = async (query) => {
 const getProviders = (data) => {
     if (type.value === 'domain') {
         for (const [key] of Object.entries(data)) {
-            if (key.match(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i)) {
+            if (isValidDomain(key)) {
                 if (data[key].__raw) providers.value.push(key);
             }
         }

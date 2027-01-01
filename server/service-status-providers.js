@@ -11,8 +11,8 @@
 // `page` — public status page; also the base for incident detail links
 //          (`${page}/incidents/${incidentId}`), since incident.io's feed omits
 //          a usable shortlink.
-// `components` — optional row selector (include / exclude / flatten / rename /
-//                indicator); see selectComponents in service-status-transform.js.
+// `components` — optional row selector (include / top / flatten / exclude /
+//                rename / indicator); see selectComponents in service-status-transform.js.
 // `platform` — 'incident.io': components come from the native `/proxy/<host>`
 //              structure, since the compat summary flattens groups away.
 //
@@ -95,6 +95,27 @@ export const STATUS_PROVIDERS = [
     // The page names itself "MongoDB Cloud" and lists Atlas, Charts, Search and
     // the rest as ten flat top-level rows — default selector fits.
     { id: 'mongodb', name: 'MongoDB Cloud', api: 'https://status.mongodb.com', page: 'https://status.mongodb.com' },
+    // Jira's own product page (the status.atlassian.com hub carries no components);
+    // twelve flat top-level rows — default selector fits.
+    { id: 'jira', name: 'Jira', api: 'https://jira-software.status.atlassian.com', page: 'https://jira-software.status.atlassian.com' },
+    // Two top-level region groups (US, Europe) — default selector fits.
+    { id: 'postman', name: 'Postman', api: 'https://status.postman.com', page: 'https://status.postman.com' },
+    { id: 'circleci', name: 'CircleCI', api: 'https://status.circleci.com', page: 'https://status.circleci.com' },
+    { id: 'tailscale', name: 'Tailscale', api: 'https://status.tailscale.com', page: 'https://status.tailscale.com', platform: 'incident.io' },
+    { id: '1password', name: '1Password', api: 'https://status.1password.com', page: 'https://status.1password.com' },
+    { id: 'zapier', name: 'Zapier', api: 'https://status.zapier.com', page: 'https://status.zapier.com', platform: 'incident.io' },
+    // status.zoom.us only redirects here. The rows are a whitelist of core
+    // products, group headers among them.
+    {
+        id: 'zoom', name: 'Zoom', api: 'https://www.zoomstatus.com', page: 'https://www.zoomstatus.com',
+        components: {
+            top: [
+                'Zoom Meetings', 'Zoom Chat', 'Zoom Phone - Global', 'Zoom Rooms', 'Zoom Mail',
+                'Zoom Events', 'Zoom Whiteboard', 'Zoom Clips', 'Zoom CX - Global',
+                'Zoom AI Services (ZAS)', 'Zoom Developer Platform', 'Zoom Website',
+            ],
+        },
+    },
 ];
 
 // Whitelist used by requireValidProviderId() — the per-provider detail

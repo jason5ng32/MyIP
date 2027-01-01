@@ -11,8 +11,8 @@
                         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore
                         data-lpignore="true" class="font-mono" />
                     <Button id="sumitQueryButton" type="button" variant="action"
-                        :disabled="!isValidIP(inputIP) || isChecking === 'running'" @click="submitQuery"
-                        class="cursor-pointer">
+                        :disabled="!foundIP || isChecking === 'running'" @click="submitQuery"
+                        class="cursor-pointer" :aria-label="t('Tooltips.QueryIP')">
                         <Spinner v-if="isChecking === 'running'" />
                         <template v-else>
                             <Search class="size-4 shrink-0" />
@@ -21,7 +21,7 @@
                 </div>
 
                 <!-- Error message -->
-                <p v-if="modalQueryError" class="text-sm text-destructive">{{ modalQueryError }}</p>
+                <p v-if="modalQueryError" role="alert" class="text-sm text-destructive">{{ modalQueryError }}</p>
 
                 <!-- Query result: Hero IP (no Copy / Map) + shared IpDetailPanel -->
                 <div v-if="modalQueryResult" class="rounded-lg border bg-card overflow-hidden">
@@ -58,7 +58,8 @@
 // `result` ({ ip, sourceId, data }).
 import { ref, computed, watch, nextTick } from 'vue';
 import { useMainStore } from '@/store';
-import { isValidIP, isUsablePublicIP } from '@/utils/ip/valid-ip.js';
+import { isUsablePublicIP } from '@/utils/ip/valid-ip.js';
+import { firstIP } from '@/utils/ip/ip-lookup-extract.js';
 import { toApiTag } from '@/utils/locale-registry.js';
 import FitText from '@/components/widgets/FitText.vue';
 import { HERO_TIERS } from '@/composables/use-fit-text.js';
@@ -90,6 +91,8 @@ const isDarkMode = computed(() => store.isDarkMode);
 const lang = computed(() => store.lang);
 
 const inputIP = ref('');
+// The IP to look up, picked out of whatever was typed or pasted.
+const foundIP = computed(() => firstIP(inputIP.value));
 const modalQueryResult = ref(null);
 const modalQueryError = ref('');
 const isChecking = ref('idle');
@@ -118,15 +121,17 @@ const rejectQuery = (message) => {
 };
 
 const submitQuery = async () => {
-    if (!isValidIP(inputIP.value)) return rejectQuery(t('ipcheck.Error'));
+    const ip = foundIP.value;
+    if (!ip) return rejectQuery(t('ipcheck.Error'));
+    inputIP.value = ip;
     // Only publicly routable space has geolocation, so answer here rather
     // than walking every geo source to collect the same "no data" from each.
-    if (!isUsablePublicIP(inputIP.value)) return rejectQuery(t('ipcheck.reservedIP'));
+    if (!isUsablePublicIP(ip)) return rejectQuery(t('ipcheck.reservedIP'));
 
     modalQueryError.value = '';
     modalQueryResult.value = null;
     isChecking.value = 'running';
-    await fetchIPForModal(inputIP.value);
+    await fetchIPForModal(ip);
 };
 
 const setOpen = (val) => emit('update:open', val);

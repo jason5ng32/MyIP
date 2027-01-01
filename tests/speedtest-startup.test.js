@@ -14,6 +14,12 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
+// Finish the preview with the download sample the formal run needs.
+const finishPreview = ({ engines: [preview] }) => {
+  preview.results.raw.download = { results: { 1e5: { timings: [{}] } } };
+  preview.onFinish(preview.results);
+};
+
 const fixture = ({ sizes } = {}) => {
   const chartLoad = deferred();
   const connectionLoads = [];
@@ -22,7 +28,7 @@ const fixture = ({ sizes } = {}) => {
   let chartLoads = 0;
 
   class Engine {
-    constructor() { this.results = { raw: {} }; this.plays = 0; engines.push(this); }
+    constructor() { this.results = { raw: {}, getDownloadBandwidth: () => 90e6 }; this.plays = 0; engines.push(this); }
     play() { this.plays++; }
     pause() { this.paused = true; }
   }
@@ -92,7 +98,7 @@ test('progress appears immediately, never regresses across handoff or resume, an
   assert.equal(run.state.speedTest.progress, 5);
   run.engines[0].onResultsChange();
   assert.equal(run.state.speedTest.progress, 5);
-  run.engines[0].onFinish(run.engines[0].results);
+  finishPreview(run);
   run.engines[1].onResultsChange();
   assert.equal(run.state.speedTest.progress, 5, 'empty formal results preserve startup progress');
   run.engines[1].results.raw.latency = { started: true, finished: true };
@@ -132,7 +138,7 @@ test('progress text follows phases and preserves the paused phase', async () => 
   assert.equal(run.linkFlow.value, 'ping');
   run.engines[0].onPhaseChange({ measurement: { type: 'download' } });
   assert.equal(run.progressLabel.value, 'speedtest.phases.probe');
-  run.engines[0].onFinish(run.engines[0].results);
+  finishPreview(run);
   run.engines[1].onPhaseChange({ measurement: { type: 'latency' } });
   assert.equal(run.progressLabel.value, 'speedtest.phases.latency');
   assert.equal(run.linkFlow.value, 'ping');
@@ -233,7 +239,7 @@ test('isMetricActive highlights only the channels matching the live measurement 
   assert.equal(run.isMetricActive('downloadSpeed'), true);
   assert.equal(run.isMetricActive('uploadSpeed'), false);
 
-  run.engines[0].onFinish(run.engines[0].results);
+  finishPreview(run);
   run.engines[1].onPhaseChange({ measurement: { type: 'latency' } });
   assert.equal(run.isMetricActive('latency'), true);
   assert.equal(run.isMetricActive('jitter'), true);
@@ -363,15 +369,19 @@ test('post-run helpers map 5-tier quality levels, bufferbloat deltas, and 4th cl
   assert.equal(formatLoadedDelta(0), '0');
 
   await run.speedTestController();
-  run.engines[0].results.raw = { download: { results: { 1e5: { timings: [{ transferSize: 100_200 }] } } } };
+  run.engines[0].results.raw.download = { results: { 1e5: { timings: [{ transferSize: 100_200 }] } } };
   run.engines[0].onFinish(run.engines[0].results);
 
   const formal = run.engines[1];
   formal.results = {
     raw: {
+      latency: { results: { timings: [{}] } },
       download: { results: { 50e6: { timings: [{ transferSize: 50_000_500 }] } } },
       upload: { results: { 15e6: { timings: [{ transferSize: 250 }] } } },
     },
+    getUnloadedLatency: () => 15,
+    getDownloadBandwidth: () => 300e6,
+    getUploadBandwidth: () => 20e6,
     getSummary: () => ({
       download: 300e6,
       upload: 20e6,
@@ -400,6 +410,34 @@ test('post-run helpers map 5-tier quality levels, bufferbloat deltas, and 4th cl
   assert.equal(run.state.speedTest.upLoadedJitter, 6.12);
   assert.equal(run.state.speedTest.transferredBytes, 100_200 + 50_000_500 + 15_000_250);
   assert(Number.isFinite(run.state.speedTest.activeDurationMs));
+  run.unmount();
+});
+
+test('a failed request only warns; the finish gives the verdict and a failed run logs one error', async (t) => {
+  const warns = t.mock.method(console, 'warn', () => {}).mock;
+  const errors = t.mock.method(console, 'error', () => {}).mock;
+  const run = fixture();
+  await run.speedTestController();
+  run.engines[0].onError('Connection error while measuring latency: lost');
+  assert.equal(run.state.speedTest.status, 'running');
+  finishPreview(run);
+  const [, formal] = run.engines;
+  formal.onError('Connection error while measuring upload: lost');
+  assert.equal(run.state.speedTest.status, 'running');
+  assert.equal(warns.callCount(), 2);
+  assert.equal(errors.callCount(), 0);
+  formal.onFinish(formal.results);
+  assert.equal(run.state.speedTest.status, 'error');
+  assert.equal(errors.callCount(), 1);
+  assert.equal(errors.calls[0].arguments[0], 'Speed Test Error: ');
+  assert.match(errors.calls[0].arguments[1], /^no latency \/ download \/ upload samples; last error: /);
+
+  // A retry starts over, and ICE errors stay logged as errors without a verdict.
+  await run.speedTestController();
+  assert.equal(run.state.speedTest.status, 'running');
+  run.engines[2].onError('Connection error while measuring packet loss: ICE connection timeout!');
+  assert.equal(run.state.speedTest.status, 'running');
+  assert.equal(errors.callCount(), 2);
   run.unmount();
 });
 

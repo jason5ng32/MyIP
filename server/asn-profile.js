@@ -33,7 +33,7 @@ const UPSTREAM_DEFAULT_MS = 8000; // fetchUpstream's default
 //   radar        parallel Radar segment calls at the Radar timeout
 //   prefixes     one Radar pfx2as call (Radar timeout) + local MaxMind
 //   whois        IANA bootstrap (default, cached 24 h), then RDAP autnum
-//   connectivity local CAIDA + RIPEstat name fallback (3 s, in parallel)
+//   connectivity local CAIDA + ASPA, RIPEstat name fallback (3 s, in parallel)
 //   rank / reputation  ASRank GraphQL / IPCheck.ing API
 //   peeringdb    local index, no I/O
 export const INNER_TIMEOUTS = {
@@ -104,7 +104,8 @@ export const classifyConnectivity = (body) => {
     const counts = body?.neighbours?.counts || {};
     const neighbours = (counts.providers || 0) + (counts.peers || 0) + (counts.customers || 0);
     const edges = Array.isArray(body?.edges) ? body.edges.length : 0;
-    return result(edges || neighbours ? 'ok' : 'empty', body);
+    // An ASPA record is an answer on its own (it may declare no upstreams).
+    return result(edges || neighbours || body?.neighbours?.aspa ? 'ok' : 'empty', body);
 };
 
 export const classifyRank = (record) => result(record?.rank != null ? 'ok' : 'empty', record);

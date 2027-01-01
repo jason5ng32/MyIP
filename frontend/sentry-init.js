@@ -11,6 +11,7 @@ import { onAppEvent } from '@/utils/app-events';
 import { isValidIP } from '@/utils/ip/valid-ip.js';
 import { readAccountId } from '@/utils/auth-hint.js';
 import { EXTENSION_URL_PATTERNS, isExtensionRejection } from '@/utils/extension-noise.js';
+import { thirdPartyTagOptions } from '@/utils/third-party-errors.js';
 
 const env = import.meta.env ?? {};
 
@@ -73,6 +74,12 @@ const initSentry = (app, router, earlyErrors = []) => {
             }),
             // console.error() → grouped Issues (tagged logger:console).
             Sentry.captureConsoleIntegration({ levels: ['error'] }),
+            // Tags errors with no frame of ours `third_party_code: true`; they
+            // are still sent. Only in builds whose chunks carry the key
+            // (vite.config.js) — elsewhere every error would look third-party.
+            ...(__SENTRY_APPLICATION_KEY__
+                ? [Sentry.thirdPartyErrorFilterIntegration(thirdPartyTagOptions(__SENTRY_APPLICATION_KEY__))]
+                : []),
         ],
         // 10% trace sampling: pageload / navigation transactions and Web
         // Vitals are statistical, so a sample keeps Insights meaningful

@@ -143,6 +143,26 @@ export const formatLoadedDelta = (delta) => {
   return delta > 0 ? `+${delta}` : `${delta}`;
 };
 
+// Preview requests are two pings and 100 KB: one still open after this long counts as failed.
+const PREVIEW_REQUEST_TIMEOUT_MS = 15_000;
+// Requests failing in a row for this long, without one sample between them, end the run: a blocked or rate-limited
+// network takes seconds to fail each request, and the engine would go through all of them.
+const STALL_FAILURES = 3;
+const STALL_MS = 15_000;
+
+// Why a finished run has no result, or null. Single failed requests don't matter as long as every type has a sample;
+// the preview only needs its download reading.
+export const getSpeedTestFailure = (raw = {}, { isProbe = false } = {}) => {
+  if (raw.error) return raw.error;
+  const counts = getSpeedTestSampleCounts(raw);
+  const missing = (isProbe ? ['download'] : ['latency', 'download', 'upload']).filter((type) => !counts[type]);
+  return missing.length ? `no ${missing.join(' / ')} samples` : null;
+};
+
+export const isPacketLossError = (error) => typeof error === 'string' && error.includes('ICE');
+const isLoadedLatencyError = (error) => typeof error === 'string' && error.includes('measuring loaded latency');
+
+// `onError` reports each failed request while the run goes on; `onFinish(results, failure)` carries the verdict.
 export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = {}) => {
   // Snapshot options so the formal test uses the selection made at startup.
   const measurements = [
@@ -154,7 +174,8 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
   let isProbe = true;
   let running = false;
   let disposed = false;
-  let failed = false;
+  let lastError = null;
+  let streak = { failures: 0, since: 0, samples: 0 };
   let activeStartedAt = null;
   let accumulatedActiveMs = 0;
   let probeTransferredBytes = 0;
@@ -178,6 +199,16 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
     engine.onError = () => {};
   };
 
+  const resetStreak = (samples = 0) => { streak = { failures: 0, since: now(), samples }; };
+
+  // Count a failed request; true once the run is stalled.
+  const noteFailure = () => {
+    const samples = Object.values(getSpeedTestSampleCounts(engine.results.raw)).reduce((sum, n) => sum + n, 0);
+    if (!streak.failures || samples > streak.samples) resetStreak(samples);
+    streak.failures += 1;
+    return streak.failures >= STALL_FAILURES && now() - streak.since >= STALL_MS;
+  };
+
   const session = {
     get results() { return engine.results; },
     get isProbe() { return isProbe; },
@@ -196,6 +227,7 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
     play() {
       if (disposed || running) return;
       running = true;
+      resetStreak();
       startActiveClock();
       session.onRunningChange(true);
       engine.play();
@@ -216,7 +248,16 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
     },
   };
 
+  const finish = (results, failure) => {
+    stopActiveClock();
+    running = false;
+    if (!failure) return session.onFinish(results, null);
+    const detail = lastError && lastError !== failure ? `; last error: ${lastError}` : '';
+    return session.onFinish(results, `${isProbe ? 'preview: ' : ''}${failure}${detail}`);
+  };
+
   const prepare = () => {
+    resetStreak();
     const current = new Engine({
       autoStart: false,
       ...(isProbe ? {
@@ -226,6 +267,7 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
         ],
         // Even a fast preview must produce a reading; only the formal run is logged.
         bandwidthMinRequestDuration: 0,
+        abortRequestDuration: PREVIEW_REQUEST_TIMEOUT_MS,
         measureDownloadLoadedLatency: false,
         measureUploadLoadedLatency: false,
         logAimApiUrl: null,
@@ -241,24 +283,30 @@ export const createSpeedTestSession = (Engine, packages, { now = defaultNow } = 
     };
     current.onError = (error) => {
       if (!isCurrent()) return;
-      failed = true;
       session.onError(error);
+      if (isPacketLossError(error)) return;
+      lastError = error;
+      // Pings under load are a side measurement, and after a fatal error the engine finishes by itself.
+      if (isLoadedLatencyError(error) || current.results.raw.error || !noteFailure()) return;
+      session.destroy();
+      finish(current.results, 'requests kept failing');
     };
     current.onFinish = (results) => {
       if (!isCurrent()) return;
       // Flush queued final samples before replacing the engine's result object.
       session.onResultsChange();
-      if (isProbe && !failed) {
-        probeTransferredBytes += sumSpeedTestTransferredBytes(results?.raw);
-        detach();
-        isProbe = false;
-        prepare();
-        if (running) engine.play();
-      } else {
-        stopActiveClock();
-        running = false;
-        session.onFinish(results);
+      const failure = getSpeedTestFailure(results?.raw, { isProbe });
+      if (!isProbe || failure) {
+        finish(results, failure);
+        return;
       }
+      probeTransferredBytes += sumSpeedTestTransferredBytes(results?.raw);
+      detach();
+      isProbe = false;
+      // A preview's failed request doesn't explain a formal run's failure.
+      lastError = null;
+      prepare();
+      if (running) engine.play();
     };
   };
 

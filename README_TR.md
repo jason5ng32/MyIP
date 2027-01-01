@@ -22,7 +22,7 @@
 ![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
 [![CI](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jason5ng32/MyIP/actions/workflows/ci.yml)
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Русский](README_RU.md) | [Français](README_FR.md) | [Português (BR)](README_PT-BR.md) | [Shqip](README_SQ.md) | [ไทย](README_TH.md) | [हिन्दी](README_HI.md) | [Türkçe](README_TR.md) | [Español](README_ES.md) | [日本語](README_JA.md) | [فارسی](README_FA.md) | [العربية](README_AR.md) | [বাংলা](README_BN.md)
 
 Açık kaynaklı, hepsi bir arada IP araç kutusu: birden fazla kaynaktan IP sorgulama, bağlantı testleri, WebRTC ve DNS sızıntısı tespiti, hız testi, MTR, sansür kontrolleri, Whois ve daha fazlası. Tek bir Docker komutuyla kendi sunucunuzda çalıştırabilirsiniz.
 
@@ -40,7 +40,7 @@ Demoyu yer imlerinize ekleyebilir veya kendiniz kurabilirsiniz.
 
 * 🛜 **IP Kartları**: IPv4 ve IPv6 adresinizi birbirinden bağımsız birden fazla kaynaktan yan yana algılar: ülke, bölge, şehir, ASN, kuruluş ve IP'nin yerel saat dilimi.
 * 🔍 **IP Sorgula**: Merak ettiğiniz herhangi bir IP adresi için aynı ayrıntılı bilgiyi getirir.
-* 📸 **Anlık Görüntü Geçmişi**: Ana sayfa her açıldığında, testlerinin sonuçlarını (IP bilgileri, bağlantı, WebRTC, DNS sızıntı testi, hız testi) bir anlık görüntü olarak kaydeder. İstediğiniz ikisini karşılaştırıp farkları bir kod diff'i gibi satır satır okuyun; önemli olanları adlandırın veya sabitleyin. Yalnızca tarayıcınızda saklanır.
+* 📸 **Anlık Görüntü Geçmişi**: Ana sayfa testlerinin sonuçlarını (IP bilgileri, bağlantı, WebRTC, DNS sızıntı testi, hız testi) değiştikçe veya isterseniz her ziyarette bir anlık görüntü olarak kaydeder. İstediğiniz ikisini karşılaştırıp farkları bir kod diff'i gibi satır satır okuyun; önemli olanları adlandırın veya sabitleyin. Yalnızca tarayıcınızda saklanır.
 * 🖥️ **Tarayıcı Parmak İzi**: Tarayıcı parmak izinizi birden fazla yöntemle hesaplar ve sizi tanınabilir kılan öğeleri gösterir.
 
 ### 🕵️ Sızıntılar ve Gizlilik
@@ -80,25 +80,40 @@ Demoyu yer imlerinize ekleyebilir veya kendiniz kurabilirsiniz.
 * ⚡ **Klavye Kısayolları**: Her işlevin bir kısayolu vardır; listeyi görmek için `?` tuşuna basın.
 * 🔤 **Çoklu Dil**: Arayüz 6 dilde sunulur ve kendi dilinizi eklemek tek bir dil paketi gerektirir.
 
-## 📕 Nasıl Kullanılır
+### 🎈 Sadece Eğlence İçin
 
-### Docker ile
+* 🧬 **Siber Arketip Atlası**: Bağlantınızın ve tarayıcınızın MBTI tarzı bir yorumu: dört özellik, dört harfli bir kod ve 16 resimli arketipten biri.
+
+## 📕 Kurulum ve Yapılandırma
+
+### Docker ile Kurulum
 
 Tek komutla başlayın:
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker run -d -p 18966:18966 \
+  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
+  -e ALLOWED_DOMAINS="your-domain.com" \
+  --name myip --restart always \
+  jason5ng32/myip:latest
 ```
 
-Ya da bu sayfanın üstündeki "Deploy with Docker" düğmesine tıklayın.
+Program 18966 numaralı bağlantı noktasında çalışacaktır. Docker Compose mu tercih ediyorsunuz? → [Docker ile Kurulum](https://docs.ipcheck.ing/developer/getting-started/deploy-with-docker)
 
-### Node Ortamında Kurulum
+### Node.js ve pnpm ile Kurulum
 
-Node.js'in kurulu olduğundan emin olun, ardından kodu klonlayın:
+Node.js 26 veya daha yeni bir sürümün kurulu olduğundan emin olun, ardından kodu klonlayın:
 
 ```bash
-git clone https://github.com/jason5ng32/MyIP.git
+git clone --filter=blob:none https://github.com/jason5ng32/MyIP.git
 cd MyIP
+```
+
+Yapılandırma dosyanızı oluşturun, ardından [aşağıda](#yapılandırma) açıklanan ayarları doldurun:
+
+```bash
+cp .env.example .env
 ```
 
 Kurun ve derleyin. Bu proje pnpm kullanır; yoksa önce kurun (npm, Node ile birlikte gelir, bu yüzden bu komut her zaman çalışır):
@@ -114,25 +129,17 @@ pnpm install && pnpm run build
 pnpm start
 ```
 
-Program 18966 numaralı bağlantı noktasında çalışacaktır.
+Program 18966 numaralı bağlantı noktasında çalışacaktır. pm2 ile sürekli çalışır durumda tutmak için [Node.js ile Kurulum](https://docs.ipcheck.ing/developer/getting-started/deploy-with-nodejs) sayfasına bakın.
 
-## ⚙️ Yapılandırma
+### Yapılandırma
+
+Her iki kurulum yöntemi de aynı iki ayarı gerektirir:
 
 > [!IMPORTANT]
 > **MaxMind GeoLite2 kimlik bilgileri gereklidir.** IP konum bulma ve ASN sorgularını bunlar sağlar; olmazsa MaxMind kaynağı 503 döndürür. Ücretsizdir: → [MaxMind Kurulumu](https://docs.ipcheck.ing/developer/getting-started/maxmind-setup)
 
 > [!WARNING]
-> **Gerçek bir alan adında `ALLOWED_DOMAINS` gereklidir.** Arka uç API'sinin ana bilgisayar adı izin listesidir; olmazsa localhost dışındaki bir alan adından gelen her istek 403 alır. → [Ters Proxy ve Alan Adları](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
-
-```bash
-docker run -d -p 18966:18966 \
-  -e MAXMIND_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
-  -e MAXMIND_LICENSE_KEY="YOUR_LICENSE_KEY" \
-  -e DATASET_AUTO_UPDATE="true" \
-  -e ALLOWED_DOMAINS="your-domain.com" \
-  --name myip --restart always \
-  jason5ng32/myip:latest
-```
+> **Yalnızca `localhost` kullanmıyorsanız `ALLOWED_DOMAINS` gereklidir.** MyIP'yi açtığınız alan adını veya IP adresini `https://` ve bağlantı noktası olmadan yazın; birden fazlaysa virgülle ayırın. Olmazsa başka bir adresten gelen her API isteği 403 alır. → [Ters Proxy ve Alan Adları](https://docs.ipcheck.ing/developer/getting-started/reverse-proxy-and-domains)
 
 Geri kalan her şey (isteğe bağlı API anahtarları, güvenlik, günlükleme, Sentry, curl API alan adları) [Ortam Değişkenleri başvurusunda](https://docs.ipcheck.ing/developer/reference/environment-variables) belgelenmiştir.
 
@@ -142,44 +149,6 @@ Tüm kılavuzlar MyIP Belge Merkezi'nde: **[docs.ipcheck.ing](https://docs.ipche
 
 * [Geliştirici Kılavuzu](https://docs.ipcheck.ing/developer): dağıtım, yapılandırma, mimari ve katkıda bulunma
 * [Bilgi Bankası](https://docs.ipcheck.ing/knowledge-base): her aracın kullanımı, adım adım ağ tanılama ve ağ kavramları
-
-## 🤝 Katkıda Bulunma
-
-Katkılar memnuniyetle karşılanır! Başlangıç dostu görevlerden oluşan özenle seçilmiş bir liste tutuyoruz; her birinde tam dosya yolları, kabul ölçütleri ve sizi yeşil bir derlemeye ulaştıran testler var:
-
-* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): ülkenizden bir DNS çözücü ekleyin, hazır site listeleri ekleyin, README'yi kendi dilinize çevirin, çevirileri iyileştirin ve daha fazlası
-* 🌐 [TRANSLATING.md](TRANSLATING.md): mevcut bir arayüz çevirisini iyileştirin ya da İspanyolca, Almanca veya Japonca ekleyin; yeni bir dil, **eksiksiz olduğunda ve ana dili bu olan biri tarafından gözden geçirildiğinde** birleştirilir
-* 📄 [CONTRIBUTING.md](CONTRIBUTING.md): kurulum, kurallar ve PR'ların nasıl ilerlediği (`dev` dalını hedefleyin)
-
-## 👩🏻‍💻 Gelişmiş Kullanım
-
-<details>
-<summary>Gerçek IP'nizi ve proxy IP'nizi aynı anda kontrol etmek için proxy kuralları</summary>
-
-İnternete proxy ile bağlanıyorsanız, proxy yapılandırmanıza şu kuralı eklemeyi düşünün (istemcinize göre değiştirin). Bu düzenleme, hem gerçek IP'nizi hem de proxy kullanırkenki IP'nizi kontrol etmenizi sağlar:
-
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-DOMAIN,ptest-9.ipcheck.ing,Proxy9
-DOMAIN,ptest-10.ipcheck.ing,Proxy10
-DOMAIN,ptest-11.ipcheck.ing,Proxy11
-DOMAIN,ptest-12.ipcheck.ing,Proxy12
-```
-
-</details>
 
 ## 💖 Sponsorlar ve Destekçiler
 
@@ -219,6 +188,14 @@ Destekçiler, projenin dayandığı araçlar ve altyapı için MyIP’ye ücrets
 | <a href="https://www.1password.com"><img src="https://res.ipcheck.ing/img/1password_logo.png" alt="1Password" height="30" /></a> | <sub>Bireyler ve ekipler için parola ve gizli bilgi yönetimi.</sub> |
 
 MyIP'ye sponsor olmak mı istiyorsunuz? [Sponsor olun](https://github.com/sponsors/jason5ng32)
+
+## 🤝 Katkıda Bulunma
+
+Katkılar memnuniyetle karşılanır! Başlangıç dostu görevlerden oluşan özenle seçilmiş bir liste tutuyoruz; her birinde tam dosya yolları, kabul ölçütleri ve sizi yeşil bir derlemeye ulaştıran testler var:
+
+* 🏷️ [Good first issues](https://github.com/jason5ng32/MyIP/labels/good%20first%20issue): ülkenizden bir DNS çözücü ekleyin, hazır site listeleri ekleyin, README'yi kendi dilinize çevirin, çevirileri iyileştirin ve daha fazlası
+* 🌐 [TRANSLATING.md](TRANSLATING.md): mevcut bir arayüz çevirisini iyileştirin ya da İspanyolca, Almanca veya Japonca ekleyin; yeni bir dil, **eksiksiz olduğunda ve ana dili bu olan biri tarafından gözden geçirildiğinde** birleştirilir
+* 📄 [CONTRIBUTING.md](CONTRIBUTING.md): kurulum, kurallar ve PR'ların nasıl ilerlediği (`dev` dalını hedefleyin)
 
 ## 📄 Lisans
 

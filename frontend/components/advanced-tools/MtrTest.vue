@@ -23,7 +23,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <Select v-if="!manualMode" v-model="selectedIP" :disabled="mtrCheckStatus === 'running'">
-                    <SelectTrigger id="mtrIP" aria-label="Select IP to MTR" data-page-focus class="flex-1 min-w-0">
+                    <SelectTrigger id="mtrIP" :aria-label="t('mtrtest.SelectIP')" data-page-focus class="flex-1 min-w-0">
                         <SelectValue :placeholder="t('mtrtest.SelectIP')" class="truncate font-mono" />
                     </SelectTrigger>
                     <SelectContent>
@@ -42,7 +42,7 @@
                     autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"
                     @keyup.enter="startmtrCheck" />
                 <Button variant="action"
-                    :disabled="!canRun"
+                    :disabled="!canRun" :aria-label="t('mtrtest.Run')"
                     :title="overLimit ? t('globalping.GroupFull', { max: GLOBALPING_MAX_COUNTRIES }) : ''"
                     @click="startmtrCheck" class="cursor-pointer">
                     <Spinner v-if="mtrCheckStatus === 'running'" />

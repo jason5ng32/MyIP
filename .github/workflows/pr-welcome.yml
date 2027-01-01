@@ -45,7 +45,7 @@ jobs:
               '',
               'This project has a single maintainer, so reviews are usually quick but not instant — expect a response within a day or two. A couple of things that speed a merge up:',
               '',
-              '- `pnpm check` green locally (tests + build) is the fastest path through review.',
+              '- `pnpm check` green locally (lint + tests + build) is the fastest path through review.',
               `- Conventions live in [AGENTS.md](${repoUrl}/blob/dev/AGENTS.md); translation PRs additionally in [TRANSLATING.md](${repoUrl}/blob/dev/TRANSLATING.md).`,
               "- If the checks tab says a workflow is *awaiting approval*, that's normal for first-time contributors — the maintainer approves it as part of the review.",
               '',
