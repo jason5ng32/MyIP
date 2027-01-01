@@ -79,6 +79,8 @@ const createDefaultCard = () => ({
   mapUrl_dark: "",
   // Id of the geo source that answered (data/ip-databases.js).
   geoSourceId: undefined,
+  // Nothing more will land on this card: geo data arrived, failed or was skipped.
+  settled: false,
   // Extended fields, cleared so a refresh or source switch drops them.
   ...Object.fromEntries(ADVANCED_CARD_FIELDS.map((field) => [field, undefined])),
 });
@@ -161,6 +163,7 @@ const detailsKey = (sourceID, ip) => `${sourceID}|${ip}`;
 
 // Settle a card's fetch status — drives the global IPInfo loading indicator.
 const markFetched = (cardID) => {
+  ipDataCards[cardID].settled = true;
   fetchStatus[cardID] = { [cardID]: true };
   trackFetchStatus(fetchStatus);
 };
@@ -401,10 +404,12 @@ const fetchIPDetails = async (cardIndex, ip, sourceID = null) => {
 // Each card queries independently in parallel — no probe — so a slow or failing
 // card never blocks the rest.
 const selectIPGeoSource = async () => {
-  // Clear stale detail fields, keep IP + map.
+  // Clear stale detail fields, keep IP + map. A card whose IP is not public is
+  // not queried below, so it stays settled.
   ipDataCards.forEach((card) => {
     const { ip, mapUrl, mapUrl_dark } = card;
-    Object.assign(card, createDefaultCard(), { ip, mapUrl, mapUrl_dark });
+    const settled = card.settled && !isUsablePublicIP(ip);
+    Object.assign(card, createDefaultCard(), { ip, mapUrl, mapUrl_dark, settled });
   });
   ipDataCache.clear();
 
@@ -418,7 +423,8 @@ const selectIPGeoSource = async () => {
     ipDataCards
       .map((card, index) => ({ card, index }))
       .filter(({ card }) => isUsablePublicIP(card.ip))
-      .map(({ card, index }) => fetchIPDetails(index, card.ip, chosenSource))
+      .map(({ card, index }) => fetchIPDetails(index, card.ip, chosenSource)
+        .finally(() => { card.settled = true; }))
   );
 };
 
