@@ -102,7 +102,7 @@ const props = defineProps({
 defineEmits(['refresh-card']);
 
 // Three state check: has data (normal) / error / loading
-const hasData = computed(() => Boolean(props.card.asn));
+const hasData = computed(() => props.card.settled && isValidIP(props.card.ip));
 const isErrorState = computed(() =>
     props.card.ip === t('ipInfos.IPv4Error') || props.card.ip === t('ipInfos.IPv6Error')
 );
