@@ -2618,17 +2618,6 @@
     "date": "Beta",
     "content": [
       {
-        "type": "fix",
-        "change": {
-          "en": "IP Calculator keeps both the IPv6 zone and the prefix length when you paste an address or adjust the slider",
-          "zh": "在 IP 计算器中粘贴地址或调整滑块时，IPv6 区域标识和前缀长度都会保留",
-          "zh-TW": "在 IP 計算器中貼上位址或調整滑桿時，會同時保留 IPv6 區域識別碼和前綴長度",
-          "fr": "Le calculateur IP conserve la zone IPv6 et la longueur du préfixe quand vous collez une adresse ou déplacez le curseur",
-          "ru": "IP-калькулятор сохраняет зону IPv6 и длину префикса при вставке адреса или перемещении ползунка",
-          "pt-BR": "A calculadora de IP mantém a zona IPv6 e o comprimento do prefixo ao colar um endereço ou ajustar o controle deslizante"
-        }
-      },
-      {
         "type": "improve",
         "change": {
           "en": "Browser Info & Fingerprint, rebuilt: your browser, system, screen and hardware at a glance, with feature support, a fingerprint summary and the encryption your connection uses",
