@@ -80,7 +80,7 @@ async function refreshProvider(provider, previous) {
 
 // Refresh every provider and publish a new snapshot once all have settled.
 // `spacingMs` staggers the providers' starts; 0 starts them all at once.
-export async function refreshServiceStatus({ spacingMs = 0 } = {}) {
+export const refreshServiceStatus = async ({ spacingMs = 0 } = {}) => {
     const prevById = new Map(snapshot.providers.map((p) => [p.id, p]));
     const providers = await Promise.all(
         STATUS_PROVIDERS.map(async (p, index) => {
@@ -90,7 +90,7 @@ export async function refreshServiceStatus({ spacingMs = 0 } = {}) {
     );
     snapshot = { updatedAt: new Date().toISOString(), providers };
     return snapshot;
-}
+};
 
 // Lightweight overview: every provider's status light and latest open
 // incident start, without the heavier components / incidents arrays. Served
