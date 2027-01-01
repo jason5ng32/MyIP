@@ -40,7 +40,7 @@ No dudes en guardar la demo en favoritos o en desplegar la tuya propia.
 
 * 🛜 **Tarjetas de IP**: Detecta tu IPv4 e IPv6 desde múltiples fuentes independientes, una junto a otra — país, región, ciudad, ASN, organización y la zona horaria local de la IP.
 * 🔍 **Consultar IP**: Obtiene esa misma información detallada para cualquier dirección IP que te despierte curiosidad.
-* 📸 **Historial de instantáneas**: Cada vez que se abre la página principal, guarda los resultados de sus pruebas — información de IP, conectividad, WebRTC, prueba de fuga de DNS, test de velocidad — como una instantánea. Compara dos cualesquiera y lee las diferencias línea por línea, como un diff de código; pon nombre o fija las que te importen — se guardan solo en tu navegador.
+* 📸 **Historial de instantáneas**: Guarda los resultados de las pruebas de la página principal — información de IP, conectividad, WebRTC, prueba de fuga de DNS, test de velocidad — como una instantánea cada vez que cambian, o en cada visita si lo prefieres. Compara dos cualesquiera y lee las diferencias línea por línea, como un diff de código; pon nombre o fija las que te importen — se guardan solo en tu navegador.
 * 🖥️ **Huella del navegador**: Calcula la huella de tu navegador de varias formas y muestra qué es lo que te hace identificable.
 
 ### 🕵️ Fugas y privacidad
