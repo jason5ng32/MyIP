@@ -4,16 +4,17 @@
          height, and only-offset-from-bottom wouldn't track the FAB column's
          shift on wide screens. The CSS rule below handles both.
          A modal overlay (Dialog / Sheet / Drawer) dismisses itself on a
-         pointerdown reaching the document from outside it; stopping it here
-         keeps a toast click from closing the overlay underneath. -->
-    <div class="contents" @pointerdown.stop>
+         press outside it; as a branch of the dismissable layers, the toaster
+         counts as inside them. -->
+    <DismissableLayerBranch class="contents">
         <Sonner />
-    </div>
+    </DismissableLayerBranch>
 </template>
 
 <script setup>
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { DismissableLayerBranch } from 'reka-ui';
 import { useMainStore } from '@/store';
 import { Sonner, toast } from '@/components/ui/sonner';
 import { useToastQueue } from '@/composables/use-toast-queue.js';
