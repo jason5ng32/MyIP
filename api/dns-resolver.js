@@ -98,9 +98,9 @@ export const formatSoaRecord = (record) => [
     record.minttl,
 ].join(' ');
 
-// DoH endpoints write a TXT record either bare or as quoted character-strings
-// in DNS presentation form (`"a" "b"`, with `\"` and `\DDD` escapes).
-const QUOTED_RUN = /^"(?:[^"\\]|\\.)*"(?:\s+"(?:[^"\\]|\\.)*")*$/;
+// DoH endpoints write a TXT record bare or as quoted character-strings, spaced
+// or adjacent (`"a" "b"`, `"a""b"`), with `\"` and `\DDD` escapes.
+const QUOTED_RUN = /^"(?:[^"\\]|\\.)*"(?:\s*"(?:[^"\\]|\\.)*")*$/;
 const QUOTED_PART = /"((?:[^"\\]|\\.)*)"/g;
 const TXT_ESCAPE = /\\(?:([01]\d\d|2[0-4]\d|25[0-5])|(.))/g;
 

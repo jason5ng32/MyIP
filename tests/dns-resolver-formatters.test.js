@@ -103,6 +103,8 @@ describe('TXT decoding', () => {
     it('unquotes a run of character-strings and joins them', () => {
         assert.equal(unquoteTxt('"v=spf1 -all"'), 'v=spf1 -all');
         assert.equal(unquoteTxt('"v=DKIM1; p=abc" "def"'), 'v=DKIM1; p=abcdef');
+        assert.equal(unquoteTxt('"a""b"'), 'ab');
+        assert.equal(unquoteTxt('"v=DKIM1; p=abc""def"'), 'v=DKIM1; p=abcdef');
         assert.equal(unquoteTxt('"say \\"hi\\""'), 'say "hi"');
         assert.equal(unquoteTxt('" hello "'), ' hello ');
         assert.equal(unquoteTxt('""'), '');
@@ -117,7 +119,7 @@ describe('TXT decoding', () => {
     });
 
     it('decodes DoH values, never UDP ones nor other types', async (t) => {
-        assert.deepEqual(await doh('"a" "b"', 'bare', '""'), { result: ['ab', 'bare', ''], status: 'ok' });
+        assert.deepEqual(await doh('"a" "b"', '"c""d"', 'bare', '""'), { result: ['ab', 'cd', 'bare', ''], status: 'ok' });
         assert.deepEqual(await udp(t, ['"hello"'], ['']), { result: ['"hello"', ''], status: 'ok' });
         globalThis.fetch = async () => new Response(JSON.stringify({
             Status: 0, Answer: [{ type: 257, data: '"a" "b"' }],
@@ -128,6 +130,7 @@ describe('TXT decoding', () => {
     it('lets the same record group across transports, and only the same one', async (t) => {
         assert.equal(groupCount(await udp(t, [' hello ']), await doh('" hello "')), 1);
         assert.equal(groupCount(await udp(t, ['v=DKIM1; p=abc', 'def']), await doh('"v=DKIM1; p=abc" "def"')), 1);
+        assert.equal(groupCount(await udp(t, ['v=DKIM1; p=abc', 'def']), await doh('"v=DKIM1; p=abc""def"')), 1);
         assert.equal(groupCount(await udp(t, ['']), await doh('""')), 1);
         assert.equal(groupCount(await udp(t, ['"hello"']), await doh('"\\"hello\\""')), 1);
         assert.equal(groupCount(await udp(t, ['"hello"']), await doh('"hello"')), 2);
