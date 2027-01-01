@@ -17,6 +17,7 @@ const INCIDENT_LIMIT = 10;
 //   (default)            top-level rows: group headers + ungrouped components
 //   { flatten: true }    every leaf, group headers dropped
 //   { include: [names] } ordered whitelist by component name
+//   { top: [names] }     ordered whitelist of top-level rows, group headers included
 //   { exclude: [id|name] } final filter on top of any mode (drops junk rows)
 //   { indicator: 'components' } card light from the selected rows, not the page's
 //   { rename: { id: label } } display label by component id, after selection
@@ -25,6 +26,9 @@ function selectComponents(raw, selector = {}) {
     if (Array.isArray(selector.include)) {
         const byName = new Map(raw.filter((c) => !c?.group).map((c) => [c?.name, c]));
         picked = selector.include.map((name) => byName.get(name)).filter(Boolean);
+    } else if (Array.isArray(selector.top)) {
+        const byName = new Map(raw.filter((c) => !c?.group_id).map((c) => [c?.name, c]));
+        picked = selector.top.map((name) => byName.get(name)).filter(Boolean);
     } else if (selector.flatten) {
         picked = raw.filter((c) => !c?.group); // all leaves, drop group headers
     } else {

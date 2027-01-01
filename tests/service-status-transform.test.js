@@ -57,6 +57,15 @@ describe('normalizeSummary', () => {
         assert.equal(out.components[0].status, 'partial_outage');
     });
 
+    it('top selector whitelists top-level rows by name in the given order', () => {
+        const out = normalizeSummary(GROUPED, { top: ['Standalone', 'Search', 'Missing', 'Core'] });
+        // 'Search' is a child row and 'Missing' isn't present → both dropped.
+        assert.deepEqual(out.components.map((c) => c.name), ['Standalone', 'Core']);
+        // Exclude still applies on top.
+        const excluded = normalizeSummary(GROUPED, { top: ['Standalone', 'Core'], exclude: ['g1'] });
+        assert.deepEqual(excluded.components.map((c) => c.name), ['Standalone']);
+    });
+
     it('exclude drops rows by id or name, on top of any mode', () => {
         // Default mode keeps top-level [Core, Standalone]; exclude Core by id.
         const byId = normalizeSummary(GROUPED, { exclude: ['g1'] });
