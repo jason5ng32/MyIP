@@ -97,4 +97,21 @@ describe('trace fetch', () => {
         assert.equal(await fetchConnectionTrace(answer('tls=TLSv1.3', { ok: false })), null);
         assert.equal(await fetchConnectionTrace(async () => { throw new Error('offline'); }), null);
     });
+
+    it('gives up on a body that stalls after the headers', { timeout: 2000 }, async () => {
+        let signal;
+        const stalled = async (url, init) => {
+            signal = init.signal;
+            return {
+                ok: true,
+                text: () => new Promise((resolve, reject) => {
+                    signal.addEventListener('abort', () => {
+                        reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+                    }, { once: true });
+                }),
+            };
+        };
+        assert.equal(await fetchConnectionTrace(stalled, { timeoutMs: 20 }), null);
+        assert.equal(signal.aborted, true);
+    });
 });

@@ -157,14 +157,19 @@ export const collectSnapshot = async () => {
 
 /**
  * The connection fields between this browser and the test endpoint, or
- * null when it does not answer with a trace (blocked, offline).
+ * null when it does not answer with a trace (blocked, offline, too slow).
  */
-export const fetchConnectionTrace = async (fetcher = fetchWithTimeout) => {
+export const fetchConnectionTrace = async (fetcher = fetchWithTimeout, { timeoutMs = TRACE_TIMEOUT_MS } = {}) => {
+    // One deadline for the request and the body read.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        const res = await fetcher(TRACE_URL, { timeoutMs: TRACE_TIMEOUT_MS, cache: 'no-store' });
+        const res = await fetcher(TRACE_URL, { timeoutMs, cache: 'no-store', signal: controller.signal });
         if (!res?.ok) return null;
         return readConnectionTrace(await res.text());
     } catch {
         return null;
+    } finally {
+        clearTimeout(timer);
     }
 };
