@@ -54,6 +54,22 @@ for (const [input, prefix, expected] of [
     });
 }
 
+test('a scoped IPv6 query keeps the zone separate from the prefix', () => {
+    const run = fixture('2001:db8::1%eth0/56');
+    assert.equal(run.result.value.analysis.cidr.prefix, 56);
+    assert.equal(run.result.value.zone, 'eth0');
+    assert.equal(calculate('2001:db8::1%eth0/129').reason, 'cidr-prefix');
+});
+
+test('committing a prefix keeps the IPv6 zone in the share URL', () => {
+    const run = fixture('2001:db8::1%3');
+    run.onPrefixCommit(128);
+    assert.equal(run.route.query.q, '2001:db8::1%3/128');
+    const shared = calculate(run.route.query.q);
+    assert.equal(shared.zone, '3');
+    assert.deepEqual(shared.analysis.cidr, run.result.value.analysis.cidr);
+});
+
 test('a prefix commit without an address result leaves the URL alone', () => {
     for (const input of ['invalid', '10.0.0.1-10.0.0.10']) {
         const run = fixture(input);

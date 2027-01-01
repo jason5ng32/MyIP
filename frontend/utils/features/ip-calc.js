@@ -496,9 +496,10 @@ const normalize = (raw) => {
     if (/^\[.*\]$/.test(input)) input = input.slice(1, -1).trim();
     let zone = null;
     if (input.includes(':') && input.includes('%') && !/\s/.test(input)) {
-        const at = input.indexOf('%');
-        zone = input.slice(at + 1);
-        input = input.slice(0, at);
+        // The zone ends before the prefix length (RFC 4007 section 11.7) or a list separator.
+        const token = /%[^/,;]*/.exec(input)[0];
+        zone = token.slice(1);
+        input = input.replace(token, '');
     }
     return { input: input.replace(/\s+/g, ' '), zone };
 };
