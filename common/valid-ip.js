@@ -48,10 +48,10 @@ const isValidIPv6 = (ip) => isValidIP(ip) && isIPv6(ip);
 // — so a DNS lookup can reach them. This is intentionally a surface-level
 // check: it accepts "foo.example" and doesn't know about public suffixes,
 // because every caller also routes through `new URL()` parsing first.
-function isValidDomain(domain) {
+const isValidDomain = (domain) => {
     if (typeof domain !== 'string') return false;
     return /^_?[a-z0-9-]+(\._?[a-z0-9-]+)*\.(?:[a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/i.test(domain);
-}
+};
 
 // IPv4 blocks outside publicly routable space: the RFC 1918 private ranges
 // plus loopback, link-local, CGNAT, documentation, benchmarking, multicast

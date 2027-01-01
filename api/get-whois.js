@@ -11,10 +11,10 @@ import logger from '../server/logger.js';
 
 // Labels neither open nor close on a hyphen, but may hold a run of them:
 // internationalized names arrive in punycode (`xn--bcher-kva.de`), TLD included.
-function isValidDomain(domain) {
+const isValidDomain = (domain) => {
     const domainPattern = /^([a-z0-9]+(-+[a-z0-9]+)*\.)+([a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/i;
     return domainPattern.test(domain);
-}
+};
 
 // A whoiser.domain() response is considered usable if at least one of
 // its WHOIS-server keys carries a non-empty `__raw` text block. An

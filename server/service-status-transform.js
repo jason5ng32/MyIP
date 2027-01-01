@@ -21,7 +21,7 @@ const INCIDENT_LIMIT = 10;
 //   { exclude: [id|name] } final filter on top of any mode (drops junk rows)
 //   { indicator: 'components' } card light from the selected rows, not the page's
 //   { rename: { id: label } } display label by component id, after selection
-function selectComponents(raw, selector = {}) {
+const selectComponents = (raw, selector = {}) => {
     let picked;
     if (Array.isArray(selector.include)) {
         const byName = new Map(raw.filter((c) => !c?.group).map((c) => [c?.name, c]));
@@ -46,7 +46,7 @@ function selectComponents(raw, selector = {}) {
         picked = picked.map((c) => (Object.hasOwn(rename, c?.id) ? { ...c, name: rename[c.id] } : c));
     }
     return picked;
-}
+};
 
 // Severity order for "worst status"; an unknown string ranks below operational.
 const STATUS_RANK = { operational: 0, under_maintenance: 1, degraded_performance: 2, partial_outage: 3, major_outage: 4 };

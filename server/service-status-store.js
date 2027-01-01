@@ -125,7 +125,7 @@ export async function bootstrapServiceStatus() {
 
 // Start the 5-minute refresh loop. Idempotent; timer is unref'd so it never
 // keeps the process alive on its own.
-export function startServiceStatusPolling() {
+export const startServiceStatusPolling = () => {
     if (schedulerStarted) return;
     schedulerStarted = true;
     // withCronMonitor reports ok/error check-ins to Sentry Crons (no-op
@@ -142,4 +142,4 @@ export function startServiceStatusPolling() {
     };
     setInterval(tick, REFRESH_INTERVAL_MS).unref?.();
     logger.info(`🗓️  Service status auto refresh every ${REFRESH_INTERVAL_MS / 60000} minutes (${STATUS_PROVIDERS.length} providers)`);
-}
+};
