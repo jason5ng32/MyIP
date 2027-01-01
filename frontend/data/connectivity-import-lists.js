@@ -332,6 +332,12 @@ export const IMPORT_LISTS = [
             { id: 'boursorama', name: 'Boursorama', url: 'https://www.boursorama.com/favicon.ico' },
             { id: 'amazon-fr', name: 'Amazon.fr', url: 'https://www.amazon.fr/favicon.ico' },
             { id: 'google-fr', name: 'Google.fr', url: 'https://www.google.fr/favicon.ico' },
+            { id: 'idfm', name: 'Île-de-France Mobilités', url: 'https://www.iledefrance-mobilites.fr/favicon-32x32.png' },
+            { id: 'free-fr', name: 'Free', url: 'https://www.free.fr/favicon.ico' },
+            { id: 'sfr', name: 'SFR', url: 'https://www.sfr.fr/favicon.ico' },
+            { id: 'credit-agricole', name: 'Crédit Agricole', url: 'https://www.credit-agricole.fr/favicon.ico' },
+            { id: 'meteo-france', name: 'Météo-France', url: 'https://meteofrance.com/sites/default/files/favicon_0.png' },
+            { id: 'franceinfo', name: 'franceinfo', url: 'https://www.franceinfo.fr/favicon.ico' },
         ],
     },
     {
